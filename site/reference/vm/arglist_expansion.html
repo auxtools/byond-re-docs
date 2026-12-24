@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Argument frame construction (arglist expansion and padding)</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Argument frame construction (arglist expansion and padding)"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-05T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Argument frame construction (arglist expansion and padding)"/><meta name="twitter:description" content="How BYOND turns the arguments at a call site into the args array a proc body reads."/><meta property="og:description" content="How BYOND turns the arguments at a call site into the args array a proc body reads."/><meta property="og:image:alt" content="How BYOND turns the arguments at a call site into the args array a proc body reads."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/arglist_expansion"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/arglist_expansion"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/vm/arglist_expansion"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="How BYOND turns the arguments at a call site into the args array a proc body reads."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/vm/arglist_expansion" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-69" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-69" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Argument frame construction (arglist expansion and padding)</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Argument frame construction (arglist expansion and padding)</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-05</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/proc_instance" class="internal internal-link note-properties-link">reference/structs/proc_instance.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/execution_model" class="internal internal-link note-properties-link">reference/vm/execution_model.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/opcodes" class="internal internal-link note-properties-link">reference/vm/opcodes.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../structs/byond_proc_frame_layout" class="internal internal-link note-properties-link">structs/byond_proc_frame_layout.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-05T00:00:00.000Z">Dec 05, 2026</time><span>19 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>How BYOND turns the arguments at a call site into the <code>args</code> array a proc body<br/>
+reads. Two rules, and both are load-bearing for anything that replaces the<br/>
+interpreter for a proc: a native hook runs <em>instead of</em> the frame setup that<br/>
+applies them.</p></div>
+<div class="el-p"><p>Every row below was measured against a running DreamDaemon 516.1669, then<br/>
+matched against the disassembly. Where the two could disagree the measurement<br/>
+is what this doc records.</p></div>
+<div class="el-h2"><h2 id="rule-1---the-frame-is-padded-to-the-declared-parameter-count" data-heading="Rule 1 - the frame is padded to the declared parameter count"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Rule 1 - the frame is padded to the declared parameter count<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#rule-1---the-frame-is-padded-to-the-declared-parameter-count" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>PI.args</code> is sized to <code>max(declared parameter count, supplied argument count)</code><br/>
+and zero-filled, on <strong>every</strong> call, arglist or not. The <code>Arg(n)</code> opcode has no<br/>
+bounds check against <code>PI.arg_count</code> (<code>PI+0x2C</code>), so that padding is the only<br/>
+thing keeping a read of an omitted optional parameter inside the allocation.</p></div>
+<div class="el-p"><p>Measured with <code>/proc/plain(a, b)</code> and <code>/proc/plain3(a, b, c)</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Call</th><th><code>args.len</code></th></tr></thead><tbody><tr><td><code>plain()</code></td><td>2</td></tr><tr><td><code>plain(1)</code></td><td>2</td></tr><tr><td><code>plain(1, 2)</code></td><td>2</td></tr><tr><td><code>plain(1, 2, 3)</code></td><td>3</td></tr><tr><td><code>plain3(1)</code></td><td>3</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 data-heading="Rule 2 - arglist() is expanded by the callee's frame setup, not the caller" id="rule-2---arglist-is-expanded-by-the-callees-frame-setup-not-the-caller"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Rule 2 - <code>arglist()</code> is expanded by the callee’s frame setup, not the caller<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#rule-2---arglist-is-expanded-by-the-callees-frame-setup-not-the-caller" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>f(arglist(L))</code> reaches <code>call_proc_by_id</code> as <strong>one</strong> argument - <code>L</code> itself -<br/>
+with a flag saying “expand me”. It is <code>ExecutionContext_init</code> that expands it,<br/>
+so anything intercepting the call earlier sees <code>argc == 1</code> and a list where the<br/>
+first parameter belongs. This is the shape <code>SEND_SIGNAL</code>, <code>Callback.Invoke</code> and<br/>
+<code>INVOKE_ASYNC</code> all arrive in.</p></div>
+<div class="el-h3"><h3 data-heading="The discriminator is a flag, not the argument's tag" id="the-discriminator-is-a-flag-not-the-arguments-tag"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The discriminator is a flag, not the argument’s tag<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-discriminator-is-a-flag-not-the-arguments-tag" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Bit 3 (<code>0x08</code>) of <code>call_proc_by_id</code>’s <code>proc_type</code> argument, set by the call site<br/>
+and cleared once expansion runs. Measured across four call shapes against the<br/>
+same proc:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Call shape</th><th><code>proc_type</code></th></tr></thead><tbody><tr><td><code>d.p(1, 2)</code></td><td><code>0x02</code></td></tr><tr><td><code>d.p(arglist(L))</code></td><td><code>0x0A</code></td></tr><tr><td><code>call(d, &quot;p&quot;)(1, 2)</code></td><td><code>0x03</code></td></tr><tr><td><code>call(d, &quot;p&quot;)(arglist(L))</code></td><td><code>0x0B</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The low bits say how the proc was named; bit 3 is independent of them and of<br/>
+the argument’s tag. <strong>BYOND never inspects the tag</strong>: <code>arglist(list(...))</code><br/>
+carries List (<code>0x0F</code>) and <code>arglist(args)</code> carries ArgList (<code>0x10</code>), and both<br/>
+expand. So “argc is 1 and slot 0 is list-like” is not a substitute - a<br/>
+multi-parameter proc handed one genuine list is an ordinary positional call and<br/>
+must bind that list to its first parameter.</p></div>
+<div class="el-h4"><h4 id="global-calls-set-the-same-bit-5161687-read-from-disassembly" data-heading="Global calls set the same bit (516.1687, read from disassembly)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Global calls set the same bit (516.1687, read from disassembly)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#global-calls-set-the-same-bit-5161687-read-from-disassembly" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-p"><p>Every row above has a datum receiver. A <strong>global</strong> call takes a different route -<br/>
+its own opcode with its own handler - so it needed its own reading rather than an<br/>
+assumption that the two behave alike. The opcode dispatch switch is inline in<br/>
+<code>exec_proc</code> at <code>0x1013EA22</code>; IDA labels each handler block with its case number.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Opcode</th><th>Handler</th><th><code>proc_type</code> pushed</th><th>Argument count</th><th><code>Src</code> points at</th></tr></thead><tbody><tr><td><code>0x30</code> <code>CallGlob</code>, plain <code>f(1, 2)</code></td><td><code>0x10149904</code></td><td><code>0x02</code> (<code>push 2</code> at <code>0x10149953</code>)</td><td>read from bytecode</td><td>the N pushed args</td></tr><tr><td><code>0xCD</code> <code>CallGlobalArgList</code>, <code>f(a = 1)</code> / <code>f(arglist(L))</code></td><td><code>0x1014986B</code></td><td><code>0x0A</code> (<code>push 0Ah</code> at <code>0x101498AE</code>)</td><td><code>1</code>, constant (<code>push 1</code> at <code>0x1014987A</code>)</td><td>1 value, the list</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>0x0A == 0x02 | 0x08</code>: the arglist form adds bit 3 and changes nothing else. The<br/>
+handler does <strong>not</strong> expand the list itself - it passes one argument and leaves<br/>
+the work to the callee’s frame setup, exactly as the datum path does.</p></div>
+<div class="el-p"><p>Corroborated live on the same build: a dmeow-compiled global callee, invoked as<br/>
+<code>f(arglist(L))</code>, receives the <em>expanded</em> arguments. dmeow’s own interceptor<br/>
+replaces BYOND’s frame setup and only expands when it sees bit 3, and a deopt<br/>
+counter around the call confirms the native path really ran rather than the<br/>
+interpreter quietly answering instead.</p></div>
+<div class="el-h4"><h4 id="method-calls-by-name-and-by-id-5161687-read-from-disassembly" data-heading="Method calls by name and by id (516.1687, read from disassembly)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Method calls by name and by id (516.1687, read from disassembly)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#method-calls-by-name-and-by-id-5161687-read-from-disassembly" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-p"><p><code>Call</code> (<code>0x29</code>, handler <code>0x1487E2</code>) and <code>CallStatement</code> (<code>0x2A</code>, <code>0x148848</code>) do<br/>
+no calling themselves. Both set the call flag and run the shared variable reader<br/>
+(<code>variable_kind_get</code>, <code>0x131030</code>), which reads the call target as a variable<br/>
+operand and makes the call. The handlers differ only in whether the result is<br/>
+pushed, and nothing in the reader looks at which opcode ran it.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th><code>DynamicProc</code> (<code>0xFFDD</code>)</th><th><code>StaticProc</code> (<code>0xFFDF</code>)</th></tr></thead><tbody><tr><td>Arm</td><td><code>0x131371</code></td><td><code>0x13145D</code></td></tr><tr><td>Operand</td><td>proc name string id</td><td>proc id</td></tr><tr><td>Extra step</td><td>none</td><td><code>get_proc_array_entry</code>, then the name id at <code>entry+4</code> (<code>0x131476</code>, <code>0x131484</code>), no null check</td></tr><tr><td>Marker check (<code>cmp .., 0xFFFF</code>)</td><td><code>0x131392</code></td><td><code>0x131490</code></td></tr><tr><td><code>proc_type</code> and argc, plain count</td><td><code>2</code>, the count</td><td><code>2</code>, the count</td></tr><tr><td><code>proc_type</code> and argc, 65535 marker</td><td><code>0x0A</code>, 1</td><td><code>0x0A</code>, 1</td></tr><tr><td>Receiver</td><td>the cache register</td><td>the cache register</td></tr><tr><td>Call</td><td><code>0x133020</code>, joined at <code>0x1313CE</code></td><td>same call, same join</td></tr></tbody></table></div></div>
+<div class="el-p"><p>So a static call is a by-name call that skipped the name lookup. Both arms pass<br/>
+the arguments in place (the callee owns them) and write the result into the slot<br/>
+at <code>*[EC+0x2C]</code>. Receiver handling (null raises <code>Cannot execute X.name().</code>, list<br/>
+tags go to the builtin dispatcher) is all inside the shared callee.</p></div>
+<div class="el-p"><p>The callee at <code>0x133020</code> is a twin of <code>call_datum_proc_by_name</code> (<code>0x1332A0</code>), not<br/>
+that function: both reach <code>call_proc_by_id</code>, and they differ in the last argument<br/>
+to the name resolver (<code>1</code> against <code>0</code>), which makes the per-type lookup refuse<br/>
+alias entries registered under a proc’s path basename. Read, not run. It only<br/>
+matters for a proc whose name differs from the last part of its path, and dmeow<br/>
+calls <code>call_datum_proc_by_name</code> for every compiled method call.</p></div>
+<div class="el-h4"><h4 id="new-and--5161687-windows-read-from-disassembly" data-heading="new and ..() (516.1687 Windows, read from disassembly)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>new</code> and <code>..()</code> (516.1687 Windows, read from disassembly)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#new-and--5161687-windows-read-from-disassembly" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-p"><p>Both are an ordinary call with the same flag and a fixed argument count of 1.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Opcode</th><th>Handler</th><th>Calls</th></tr></thead><tbody><tr><td><code>0xCF</code> <code>NewArgList</code></td><td><code>0x14C49F</code></td><td><code>new_dispatcher(&amp;type_slot, &amp;list_slot, 1, 1)</code>. Plain <code>New</code> calls the same function with <code>0</code> as the last argument</td></tr><tr><td><code>0xC9</code> <code>CallParentArgList</code></td><td><code>0x1488F1</code></td><td><code>0x133BE0(frame, (frame.proc_type &amp; 0xEB) \| 8, &amp;list_slot, 1)</code>, which is the <code>CallParentArgs</code> (<code>0x2D</code>) call with bit 3 added</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>new_dispatcher</code>’s last argument is therefore the arglist flag, not a<br/>
+type-coercion flag. With it set (read in the decompilation, not probed):</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>an atom type takes <code>loc</code> from the list’s first entry, or from the <code>loc</code> key;</li>
+<li><span class="list-bullet"></span><code>New()</code> runs with <code>proc_type</code> <code>0x0E</code> instead of <code>0x06</code>, so the callee’s frame<br/>
+setup expands the list as above;</li>
+<li><span class="list-bullet"></span>an empty list calls <code>New()</code> with no arguments (<code>argc = 0</code>), <strong>but still passes<br/>
+<code>proc_type = 0x0E</code> (bit 3 set)</strong>; <code>ExecutionContext_init</code> reads <code>pi->args[0]</code><br/>
+without checking <code>arg_count > 0</code>, reading and <code>dec_ref_count</code>-ing 8 bytes of<br/>
+uninitialized stack memory from <code>call_proc_by_id</code>’s inline buffer (verified in<br/>
+IDA and vanilla <code>dd.exe</code> on 516.1687 W; <code>native_call_hook</code> in<br/>
+<code>crates/dmeow/src/runtime/native_call.rs</code> clears bit 3 when <code>arg_count == 0</code>, for compiled<br/>
+procs only);</li>
+<li><span class="list-bullet"></span><code>/alist</code> and one other builtin type raise <code>arglist not allowed in new %s()</code><br/>
+before touching anything;</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>/image</code> goes to a separate list helper, <code>image_builtin_from_list</code><br/>
+(<code>0x163B80</code>, 516.1687 W; <code>0x3E4920</code> L), which is also what <code>0xD3</code><br/>
+<code>NewImageArgList</code> calls directly. Read in IDA on 2026-10-06, not probed live:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A plain image takes the list over nine slots, in this order: <code>icon</code>, <code>loc</code>,<br/>
+<code>icon_state</code>, <code>layer</code>, <code>dir</code>, <code>pixel_x</code>, <code>pixel_y</code>, <code>pixel_z</code>, <code>pixel_w</code>. A<br/>
+<strong>named</strong> entry is a String that is a key of the list’s assoc part; every<br/>
+other entry fills the next positional slot. Then it calls <code>image_builtin</code>,<br/>
+which runs <code>New()</code> on the new image.</li>
+<li><span class="list-bullet"></span>Errors: <code>too many args</code> (a tenth positional entry), <code>bad arg name '%s'</code>, and<br/>
+<code>positional parameters must precede all named args</code>. All three are skipped<br/>
+when the running proc’s <code>src</code> tag is <code>0x3D</code>, and <code>runtime_error</code> does not<br/>
+always throw, so after one the image can still be built from half-filled<br/>
+slots.</li>
+<li><span class="list-bullet"></span>The list is borrowed by the helper. <code>0xD3</code> releases it afterwards;<br/>
+<code>new_dispatcher</code> does too, <strong>except</strong> that it zeroes the count for an empty<br/>
+list first, so nobody releases an empty list on that path.</li>
+<li><span class="list-bullet"></span>A type with the <code>/mutable_appearance</code> mark takes another arm that runs<br/>
+<code>New()</code> before it can still raise (<code>DMInternalVarException</code>, which DM <code>try</code><br/>
+does not catch - a list whose first entry is not an appearance kills the<br/>
+server in the interpreter).</li>
+</ul>
+</li>
+</ul></div>
+<div class="el-p"><p>Not read: the Linux handlers. dmeow calls the same two functions there.</p></div>
+<div class="el-h3"><h3 id="the-expansion-algorithm" data-heading="The expansion algorithm"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The expansion algorithm<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-expansion-algorithm" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>With <code>P</code> = declared parameter count and <code>L</code> = <code>get_length(source)</code>:</p></div>
+<div class="el-ol"><ol>
+<li>Size the array to <code>max(P, L)</code>, zero-filled.</li>
+<li>Walk entries <code>1..L</code>. An entry is <strong>named</strong> if and only if its tag is String<br/>
+<strong>and</strong> it is a key of the assoc part. Otherwise it is positional.</li>
+<li>Positional entries go to a cursor that only they advance. Named entries go<br/>
+to the matched parameter index and do not advance it, so a named entry may<br/>
+overwrite a slot a positional one already filled.</li>
+<li>The switch to named is <strong>one-way and terminal</strong>. A positional entry after a<br/>
+named one raises <code>positional parameters must precede all named args</code>; a name<br/>
+matching no parameter raises <code>bad arg name '&lt;name>'</code>. Either aborts the call.</li>
+</ol></div>
+<div class="el-p"><p><code>arglist(args)</code> (tag <code>0x10</code>) has no assoc part, so every entry in one is<br/>
+positional.</p></div>
+<div class="el-p"><p><strong>“Is a key” means tree membership, not a non-null lookup.</strong> <code>list(&quot;c&quot; = null)</code><br/>
+is a named argument whose value is null, and <code>get_assoc_element</code> answers Null<br/>
+for that exactly as it does for an absent key - the two are indistinguishable<br/>
+through it. Membership has to come from the assoc tree itself.</p></div>
+<div class="el-h3"><h3 id="measured-table" data-heading="Measured table"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Measured table<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#measured-table" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Receiver <code>/datum/recv/proc/probe(a, b, c)</code>, invoked as<br/>
+<code>call(r, &quot;probe&quot;)(arglist(L))</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th><code>L</code></th><th><code>args</code></th></tr></thead><tbody><tr><td><code>list(1, 2, 3)</code></td><td><code>[1, 2, 3]</code></td></tr><tr><td><code>list(1, 2)</code></td><td><code>[1, 2, null]</code></td></tr><tr><td><code>list(1, 2, 3, 4)</code></td><td><code>[1, 2, 3, 4]</code></td></tr><tr><td><code>list(1, 2, 3, 4, 5)</code></td><td><code>[1, 2, 3, 4, 5]</code></td></tr><tr><td><code>list()</code></td><td><code>[null, null, null]</code></td></tr><tr><td><code>list(null, null, 7)</code></td><td><code>[null, null, 7]</code></td></tr><tr><td><code>list(1, 2, &quot;c&quot; = 3)</code></td><td><code>[1, 2, 3]</code></td></tr><tr><td><code>list(&quot;c&quot; = 3)</code></td><td><code>[null, null, 3]</code></td></tr><tr><td><code>list(&quot;c&quot; = null)</code></td><td><code>[null, null, null]</code> - named, <strong>not</strong> <code>a == &quot;c&quot;</code></td></tr><tr><td><code>list(&quot;b&quot; = 2, &quot;a&quot; = 1)</code></td><td><code>[1, 2, null]</code> - order is irrelevant</td></tr><tr><td><code>list(1, &quot;a&quot; = 9)</code></td><td><code>[9, null, null]</code></td></tr><tr><td><code>list(1, 2, 3, &quot;a&quot; = 9)</code></td><td><code>[9, 2, 3, null]</code> - named overwrites slot 0</td></tr><tr><td><code>list(&quot;c&quot; = 3, &quot;c&quot; = 4)</code></td><td><code>[null, null, 4]</code> - DM collapses the duplicate key</td></tr><tr><td><code>list(&quot;hello&quot;, &quot;world&quot;)</code></td><td><code>[&quot;hello&quot;, &quot;world&quot;, null]</code> - strings, not keys</td></tr><tr><td><code>list(&quot;a&quot;, &quot;b&quot;)</code></td><td><code>[&quot;a&quot;, &quot;b&quot;, null]</code> - matching a parameter <em>name</em> is irrelevant</td></tr><tr><td><code>list(1, &quot;c&quot; = 3, 2)</code></td><td>runtime error, <code>positional parameters must precede all named args</code></td></tr><tr><td><code>list(&quot;a&quot; = 1, 5)</code></td><td>same error</td></tr><tr><td><code>list(&quot;zzz&quot; = 1)</code></td><td>runtime error, <code>bad arg name 'zzz'</code></td></tr><tr><td><code>list(&quot;a&quot; = 1, &quot;b&quot; = 2, &quot;c&quot; = 3, &quot;d&quot; = 4)</code></td><td>runtime error, <code>bad arg name 'd'</code></td></tr><tr><td><code>args</code> of a caller holding <code>[datum, 4, 5]</code></td><td><code>[datum, 4, 5]</code> - tag <code>0x10</code>, all positional</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="addresses-5161669-windows" data-heading="Addresses (516.1669 Windows)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Addresses (516.1669 Windows)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#addresses-5161669-windows" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>What</th><th>Where</th></tr></thead><tbody><tr><td><code>ExecutionContext_init</code></td><td><code>0x1641D0</code></td></tr><tr><td>arglist expansion block</td><td><code>0x164356</code>..<code>0x164579</code></td></tr><tr><td>padding block</td><td><code>0x16457C</code>..<code>0x1645C6</code></td></tr><tr><td>flag test (<code>test byte ptr [edi+4], 8</code>)</td><td><code>0x164356</code></td></tr><tr><td>flag cleared after expansion</td><td><code>0x164380</code></td></tr><tr><td><code>assoc_tree_find</code></td><td><code>0x10D670</code></td></tr><tr><td><code>value_cmp</code></td><td><code>0x24B790</code></td></tr><tr><td><code>Arg(n)</code> handler (unchecked)</td><td><code>0x13088D</code>, inside <code>sub_1305A0</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>assoc_tree_find(root, key_tag, key_data)</code> walks the red-black tree in<br/>
+<a href="../../reference/structs/lists" class="internal internal-link" data-slug="reference/structs/lists">lists.md</a> (<code>key</code> +0, <code>value</code> +8, <code>left</code> +16, <code>right</code> +20),<br/>
+ordering by <code>value_cmp</code>: unsigned tag byte first, then the payload - floats<br/>
+compared as floats, everything else as a raw <code>u32</code>. String keys therefore<br/>
+compare by interned id, not lexically.</p></div>
+<div class="el-h2"><h2 id="how-an-args-value-is-resolved" data-heading="How an args value is resolved"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How an <code>args</code> value is resolved<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-an-args-value-is-resolved" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-blockquote"><blockquote>
+<p>Applies to: 516.1687 Windows, read in IDA on 2026-10-07 (disassembly and<br/>
+decompilation). Nothing here was run live. Linux 516.1687 has the same<br/>
+mechanism; its details are at the end of this section.</p>
+</blockquote></div>
+<div class="el-p"><p>Reading <code>args</code> as a whole value does not build a list. The <code>0xFFCF</code> arm of<br/>
+<code>variable_kind_get</code> (<code>0x131230</code>) pushes <code>{tag 0x10, id}</code>, where the id is the<br/>
+running frame’s <code>ProcInstance+0x1C</code>. The value is a name for a frame, and every<br/>
+operation on it has to find that frame again.</p></div>
+<div class="el-p"><p><strong>There is no table and no shared lookup helper.</strong> Each operation carries its<br/>
+own copy of the same loop:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="mnemonic">mov</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> current_execution_context</span>
+<span data-line><span data-token-type="function">loop</span><span data-token-type="punctuation">:</span> <span data-token-type="mnemonic">mov</span> <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">]</span>          <span data-token-type="comment">; EC+0x00 = PI</span></span>
+<span data-line>      <span data-token-type="mnemonic">cmp</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ecx</span><span data-token-type="punctuation">+</span><span data-token-type="value">1Ch</span><span data-token-type="punctuation">],</span> id       <span data-token-type="comment">; all 32 bits, first match wins</span></span>
+<span data-line>      <span data-token-type="mnemonic">jz</span>  <span data-token-type="function">found</span></span>
+<span data-line>      <span data-token-type="mnemonic">mov</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>        <span data-token-type="comment">; EC+0x04 = parent</span></span>
+<span data-line>      <span data-token-type="mnemonic">test</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="register">eax</span> / <span data-token-type="mnemonic">jnz</span> <span data-token-type="function">loop</span></span></code></pre></figure></div>
+<div class="el-p"><p>On a hit it uses <code>PI+0x2C</code> (the count) and <code>PI+0x30</code> (the array). Those five<br/>
+fields are everything the tag-<code>0x10</code> paths read from a frame, and nothing keeps<br/>
+a frame pointer between two operations.</p></div>
+<div class="el-p"><p>So the value works only while a frame with that id is reachable from<br/>
+<code>current_execution_context</code> through parent links. A sleeping frame does not<br/>
+count. A callee can use its caller’s <code>args</code> because the callee’s own frame links<br/>
+back to the caller.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Site</th><th>What it does</th><th>Hit</th><th>Miss</th></tr></thead><tbody><tr><td><code>get_length</code> <code>0x15DEFA</code></td><td>length</td><td><code>PI+0x2C</code></td><td><strong>0, no error</strong></td></tr><tr><td><code>0x15CFF0</code> case 16 (<code>0x15D532</code>)</td><td>read by 1-based index</td><td>bounds check against <code>PI+0x2C</code>, then <code>PI+0x30[i-1]</code></td><td><code>list index out of bounds</code>, Null</td></tr><tr><td><code>0x175710</code> case 16 (<code>0x175792</code>)</td><td>write by index</td><td><code>value_slot_assign</code> into <code>PI+0x30[i-1]</code></td><td>same error</td></tr><tr><td><code>0x160B70</code></td><td>hands the raw array and count to its one caller (<code>0x1F6620</code>)</td><td>true</td><td>false</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The silent miss on length is the dangerous one: <code>arglist(args)</code> on a value whose<br/>
+frame cannot be found expands to zero arguments and reports nothing.</p></div>
+<div class="el-p"><p>What each list operation does with tag <code>0x10</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Operation</th><th>Function</th><th>Behavior</th></tr></thead><tbody><tr><td><code>length(args)</code>, <code>args.len</code> read</td><td><code>get_length</code> (the <code>.len</code> read reaches it through <code>get_variable</code>’s shared list arm, <code>0x169108</code>)</td><td>the walk above</td></tr><tr><td><code>args[i]</code></td><td><code>get_assoc_element</code></td><td>number key goes to <code>0x15CFF0</code>, then <code>inc_ref_count</code> on the result; a string key raises <code>bad index</code></td></tr><tr><td><code>args[i] = x</code></td><td><code>set_assoc_element</code></td><td>number key goes to <code>0x175710</code>; any other key raises <code>bad index</code></td></tr><tr><td><code>args.len = n</code></td><td><code>set_variable</code> <code>0x16A35F</code> -> <code>list_cut</code></td><td>always <code>special list may not be cut</code></td></tr><tr><td><code>+=</code>, <code>Add</code></td><td><code>append_to_list</code> default arm <code>0x17B4BF</code></td><td>always <code>cannot append to list</code></td></tr><tr><td><code>-=</code>, <code>Remove</code></td><td><code>remove_from_list</code> <code>0x17E57E</code>, <code>list_remove_all_item</code> <code>0x17EA4E</code></td><td>always <code>cannot remove from list</code></td></tr><tr><td><code>Cut</code>, splice</td><td><code>list_cut</code> <code>0x17D2CF</code>, <code>list_splice</code> <code>0x17F4A1</code></td><td>always <code>special list may not be cut</code> / <code>...spliced</code></td></tr><tr><td><code>Copy()</code></td><td><code>copy_list</code> default arm <code>0x17CC21</code></td><td><code>get_length</code>, then one indexed read per item. Builds a real <code>/list</code></td></tr><tr><td>for-in</td><td><code>iter_list_snapshot</code> <code>0x17CDD0</code></td><td><code>copy_list</code>, then iterates the copy</td></tr><tr><td><code>Find</code></td><td><code>0x17D5E0</code> default arm <code>0x17DB25</code></td><td><code>get_length</code>, then one indexed read per index. Identity inferred from its shape</td></tr><tr><td><code>x in args</code></td><td><code>value_in_container</code> <code>0x17F8B0</code> (516.1687 W, read 2026-10-08)</td><td>default arm: <code>get_length</code>, then one indexed read per index, each compared by <code>values_equal</code>. Which elements are tried depends on <code>x</code>’s tag (<code>iter_filter_accepts</code>, <code>0x17F800</code>); for the verbs, contents, overlays and vis-contents families it accepts none, so the answer is false even for an <code>x</code> that is in the list</td></tr><tr><td><code>pick(args)</code></td><td><code>0x16C110</code> (516.1687 W, read 2026-10-08)</td><td>tag <code>0x10</code> is in the list-like set: <code>get_length</code>, <code>pick() from empty list</code> raised on 0, one <code>RandDouble</code> draw, then the indexed read</td></tr><tr><td><code>islist</code></td><td><code>value_is_list</code> <code>0x1798A2</code></td><td>true with no lookup, even for a dead id</td></tr><tr><td><code>arglist(args)</code> in a callee</td><td><code>ExecutionContext_init</code> (<code>0x164840</code> on this build)</td><td>runs after the callee’s frame is current, so the walk starts at the callee and reaches the caller through the parent link</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Nothing can resize the array: every operation that would is in the “always<br/>
+raises” rows. That is also why <code>args.len</code> never changes during a call.</p></div>
+<div class="el-p"><p><strong>Tag <code>0x10</code> is not reference counted.</strong> <code>inc_ref_count</code> case 16 (<code>0x22542E</code>)<br/>
+and <code>dec_ref_count</code> case 16 (<code>0x224D3D</code>) are both the shared do-nothing arm.<br/>
+<code>value_get_ref_count</code> case 16 answers 1 or 0 for “is a frame with this id still<br/>
+findable”, through the wider search below.</p></div>
+<div class="el-p"><p><strong>The wider search is not what list operations use.</strong> <code>find_callee_frame</code><br/>
+(<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>) looks through the live chain, then<br/>
+<code>client_wait_table</code>, then <code>suspended_procs</code>. Its tag-<code>0x10</code> callers are only<br/>
+<code>value_get_ref_count</code> and <code>test_ref</code>. So a value kept past its proc’s return<br/>
+can still report a reference count of 1 while its length reads 0.</p></div>
+<div class="el-p"><p><strong>The parent link.</strong> A fresh call sets <code>EC+4 = current_execution_context</code> and<br/>
+then makes the new EC current (<code>0x164992</code>..<code>0x1649A2</code>). On exit <code>exec_proc</code><br/>
+(<code>0x153C38</code>) sets the global back to the current EC’s parent, reloaded from the<br/>
+chain and not from a saved local. <code>call_proc_by_id</code> builds the PI on its own<br/>
+stack and never touches the EC. So a hand-built frame that is current when a<br/>
+call starts ends up as that callee’s parent, and is current again afterwards.<br/>
+This is what dmeow’s frames rely on.</p></div>
+<div class="el-p"><p><strong>Linux 516.1687:</strong> <code>find_callee_frame</code> (<code>0x3711D0</code>) has the same three stages,<br/>
+and there are four inlined walks, matching the Windows count, with their<br/>
+compares at <code>0x376BD2</code>, <code>0x3C78BD</code>, <code>0x3C7FCD</code> and <code>0x3C89FD</code>. Which one is<br/>
+length, read or write was not mapped.</p></div>
+<div class="el-p"><p><strong>What else reads a live frame’s parent link</strong> (516.1687 W, read in IDA; the<br/>
+Linux equivalents were located but not mapped one for one). Each reads the<br/>
+link while it runs and keeps nothing, except the <code>.caller</code> arm below, which<br/>
+caches the parent’s id in <code>PI+0x20</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Code</th><th>What it does along the chain</th></tr></thead><tbody><tr><td>The park walk (<code>snapshot_proc_with_optional_callers</code>)</td><td>Climbs while the parent is mid-call, see <a href="../../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a> Part 2</td></tr><tr><td><code>find_callee_frame</code> <code>0x161180</code></td><td>Stage one walks the live chain, returns a pointer, stores nothing</td></tr><tr><td>The runtime-error printout, <code>sub_16D240</code></td><td>Keeps context pointers in a local array for that one call. Every frame on the chain is printed, so each needs a valid proc id, file and line</td></tr><tr><td>The catch search: <code>find_ancestor_catch_frame</code> <code>0x134120</code>, <code>sub_163480</code>, <code>runtime_error</code>, <code>sub_135190</code></td><td>Reads each frame’s catch head (<code>+0x74</code>); the ancestor search stops at a frame with <code>ProcInstance+0x04 &amp; 0x10</code></td></tr><tr><td><code>world/Error</code>-on-stack check, <code>sub_1633D0</code></td><td>Compares proc ids</td></tr><tr><td>Erasure: <code>sub_156BF0</code>, <code>sub_156060</code>, and the reference scan <code>sub_172080</code></td><td><strong>Writes</strong>: an erased-reference tag into each frame’s <code>src</code> (<code>ProcInstance+0x10</code>), and nulls matching values inside each frame. Runs while a frame is mid-call</td></tr><tr><td>Chain-length counters: <code>sub_134D60</code>, and inlined copies in <code>runtime_error</code> (<code>0x134EE4</code>) and <code>sub_135190</code> (<code>0x135270</code>)</td><td><strong>Add the live chain’s length to <code>pending_nested_proc_count</code></strong>, on <code>world.Reboot</code>, after too many runtime errors, and on “Maximum recursion level reached” with no catch frame. Every frame on the chain counts, hand-built ones included</td></tr><tr><td>Profiler timer resets, <code>sub_16E680</code> and <code>sub_16DB50</code></td><td><strong>Write</strong> <code>+0x78..+0x8C</code> into every frame on the chain, so a hand-built context has to be a full-size block</td></tr><tr><td><code>GetServerMemUsage</code>’s walk <code>sub_134D10</code>; lookups by frame id in <code>sub_160B70</code>, <code>sub_15CFF0</code>, <code>get_length</code>, <code>sub_175710</code>; world load and shutdown <code>sub_159210</code></td><td>Read only, apart from shutdown writing <code>ProcInstance+0x10</code> along the chain</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>exec_proc</code> itself reloads the current frame from the exiting frame’s link on<br/>
+the way out, and on entry and exit reads and writes the timer words of the<br/>
+immediate parent only. The inventory came from the 86 functions that reference<br/>
+<code>current_execution_context</code>; a chain walker handed its starting frame from<br/>
+somewhere else would have been missed.</p></div>
+<div class="el-h2"><h2 id="how-a-caller-value-is-resolved" data-heading="How a caller value is resolved"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How a <code>caller</code> value is resolved<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-a-caller-value-is-resolved" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-blockquote"><blockquote>
+<p>Applies to: 516.1687 Windows, read in IDA on 2026-10-12 (disassembly). Linux<br/>
+516.1687 has the same mechanism; its addresses are at the end. The var names<br/>
+in the table are inferred from what each arm reads, not from an id table.<br/>
+What a hand-built frame needs was then run live: <code>crates/dmeow/test/tests/caller.dm</code>.</p>
+</blockquote></div>
+<div class="el-p"><p><code>caller</code> and <code>callee</code> are two more words in the same operand range as <code>args</code>:<br/>
+<code>0xFFF0</code> and <code>0xFFF1</code>, cases 35 and 36 of <code>variable_kind_get</code>’s 37-case switch<br/>
+(<code>0x131064</code>). <code>variable_kind_set</code> has 35 cases and no arm for either. Each<br/>
+builds a <code>/callee</code> Value, <code>{tag 0x58, frame id}</code>, and like an <code>args</code> Value it<br/>
+is only a name for a frame.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Word</th><th>Arm</th><th>The id it takes</th></tr></thead><tbody><tr><td><code>caller</code> <code>0xFFF0</code></td><td><code>0x131863</code></td><td><code>current_execution_context -> EC+0x04 -> EC+0x00 -> PI+0x1C</code>: the parent frame’s. Null when the parent link is null. No search</td></tr><tr><td><code>callee</code> <code>0xFFF1</code></td><td><code>0x1318C2</code></td><td>the running frame’s own <code>PI+0x1C</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Both build the Value with <code>make_typed_value</code> (<code>0x24CA00</code>), which turns an id of<br/>
+<code>0xFFFF</code> into null and nothing else. <strong>An id of 0 gives <code>{0x58, 0}</code></strong>, and<br/>
+<code>value_is_true</code> (<code>0x24CC20</code>) calls tag <code>0x58</code> true whatever its data, so a loop<br/>
+that walks until <code>caller</code> is null does not stop at one.</p></div>
+<div class="el-p"><p><strong>Reading a var off the value looks the frame up again.</strong> <code>get_variable</code>’s tag<br/>
+<code>0x58</code> arm (<code>0x169296</code>) calls <code>find_callee_frame(id)</code>. A miss raises <code>bad proc</code><br/>
+and answers null.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Var</th><th>Reads</th></tr></thead><tbody><tr><td><code>src</code></td><td><code>PI+0x10</code></td></tr><tr><td><code>usr</code></td><td><code>PI+0x08</code></td></tr><tr><td><code>args</code></td><td><code>{0x10, the same id}</code></td></tr><tr><td><code>proc</code></td><td><code>{0x26, PI+0x00}</code></td></tr><tr><td><code>file</code></td><td><code>EC+0x08</code> as a string</td></tr><tr><td><code>line</code></td><td><code>EC+0x0C</code> as a number</td></tr><tr><td><code>type</code></td><td>a tag-<code>0x59</code> type value</td></tr><tr><td><code>name</code>, <code>desc</code>, <code>category</code> and one more</td><td><code>get_proc_path_var(PI+0x00)</code>; which string id is which was not mapped</td></tr><tr><td><code>caller</code></td><td>below</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong><code>.caller</code> on a <code>/callee</code> (<code>0x1693DC</code>) has two sources.</strong> The frame it found<br/>
+has a second id at <code>PI+0x20</code>: its caller’s.</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="mnemonic">mov</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ecx</span><span data-token-type="punctuation">+</span><span data-token-type="value">20h</span><span data-token-type="punctuation">]</span>          <span data-token-type="comment">; PI+0x20</span></span>
+<span data-line><span data-token-type="mnemonic">test</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="register">eax</span> / <span data-token-type="mnemonic">jnz</span> <span data-token-type="function">use</span>     <span data-token-type="comment">; nonzero: that is the answer</span></span>
+<span data-line><span data-token-type="mnemonic">mov</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ecx</span><span data-token-type="punctuation">+</span><span data-token-type="value">18h</span><span data-token-type="punctuation">]</span>          <span data-token-type="comment">; else the frame's EC</span></span>
+<span data-line><span data-token-type="mnemonic">mov</span> <span data-token-type="register">edx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>            <span data-token-type="comment">; its parent link</span></span>
+<span data-line><span data-token-type="mnemonic">test</span> <span data-token-type="register">edx</span><span data-token-type="punctuation">,</span> <span data-token-type="register">edx</span> / <span data-token-type="mnemonic">jz</span> <span data-token-type="function">null</span></span>
+<span data-line><span data-token-type="mnemonic">test</span> <span data-token-type="keyword">byte</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">18h</span><span data-token-type="punctuation">],</span> <span data-token-type="value">2</span>      <span data-token-type="comment">; the frame is a parked copy</span></span>
+<span data-line><span data-token-type="mnemonic">jnz</span> <span data-token-type="function">null</span></span>
+<span data-line><span data-token-type="mnemonic">mov</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edx</span><span data-token-type="punctuation">]</span> / <span data-token-type="mnemonic">mov</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">1Ch</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="mnemonic">mov</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ecx</span><span data-token-type="punctuation">+</span><span data-token-type="value">20h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>          <span data-token-type="comment">; remembered for next time</span></span></code></pre></figure></div>
+<div class="el-p"><p>A live frame follows its parent link and stores what it found. A copy the<br/>
+parking walk made cannot, because in a copy <code>EC+0x04</code> points down at the<br/>
+callee’s continuation (<a href="../../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a> § “The <code>parent_context</code><br/>
+field means something different in a snapshot”). So the walk writes the<br/>
+caller’s id into <code>PI+0x20</code> of each copy as it climbs (<code>0x155664</code>), and a copy<br/>
+answers from that alone. The copy bit (<code>0x155629</code>) is still set after the copy<br/>
+is restarted. <strong>Zero in <code>PI+0x20</code> means “none recorded”</strong>, so a copy whose<br/>
+caller had id 0 answers null.</p></div>
+<div class="el-p"><p><strong><code>find_callee_frame</code> (<code>0x161180</code>) takes the first frame whose <code>PI+0x1C</code><br/>
+matches</strong>, all 32 bits, with no special case for 0. Three stages, in order:</p></div>
+<div class="el-ol"><ol>
+<li>The live chain, starting at <code>current_execution_context</code> itself and<br/>
+following <code>EC+0x04</code>.</li>
+<li><code>client_wait_table</code>, last entry to first. Only the frame stored in each<br/>
+entry is tried, and entries with flag bit 1 are skipped.</li>
+<li><code>suspended_procs</code>, front to back. Each queued frame, then down its chain<br/>
+of copies through <code>PI+0x18 -> EC+0x04</code>.</li>
+</ol></div>
+<div class="el-p"><p><strong>Two frames with one id read as the nearer one.</strong> Stage 1 starts at the<br/>
+reader’s own frame, so a reader whose frame shares its caller’s id gets its<br/>
+own <code>src</code> back from <code>caller.src</code>. That is not limited to <code>/callee</code>: <code>&amp;x</code><br/>
+pointers to a frame’s local, argument, <code>src</code>, <code>usr</code> or <code>.</code> (kinds 6 to 10 of<br/>
+<code>pointer_deref</code>) read and write through the same lookup (<code>0x181DD0</code>, and case<br/>
+8 of <code>variable_kind_set</code>), so a write can land in the wrong frame.</p></div>
+<div class="el-p"><p><strong>What a frame built outside BYOND needs:</strong> its own nonzero id in <code>PI+0x1C</code>,<br/>
+never <code>0xFFFF</code>, taken from <code>frame_argslist_id_counter</code> the way BYOND’s two<br/>
+minting sites do. <code>PI+0x20</code> can stay 0 on a live frame. dmeow mints one for<br/>
+every frame it builds (<code>mint_frame_id</code> in <code>crates/dmeow/src/runtime/sleep_frame.rs</code>).</p></div>
+<div class="el-p"><p><strong>Linux 516.1687:</strong> <code>variable_kind_get</code> is <code>0x3E1D40</code>, with <code>0xFFF0</code> at<br/>
+<code>0x3E2040</code> and <code>0xFFF1</code> at <code>0x3E1FE0</code>; <code>variable_kind_set</code> (<code>0x3E27B0</code>) has 35<br/>
+cases. <code>make_typed_value</code> is <code>0x4B84B0</code> with the same <code>0xFFFF</code> rule.<br/>
+<code>find_callee_frame</code> (<code>0x3711D0</code>) takes the id in <code>eax</code> and has the same three<br/>
+stages; a wait entry is 28 bytes with the frame at <code>+0x18</code> and the flag at<br/>
+<code>+2</code>. <code>.caller</code> is at <code>0x3C43E2</code>, its copy test is <code>test byte [ecx+17h], 2</code>,<br/>
+and the walk’s write is at <code>0x37325C</code>.</p></div>
+<div class="el-p"><p>Not checked: whether anything ever clears the copy bit, other writers of<br/>
+<code>PI+0x20</code>, the Linux pointer-kind writers, and Linux <code>value_is_true</code>.</p></div>
+<div class="el-h2"><h2 id="why-this-matters-outside-the-interpreter" data-heading="Why this matters outside the interpreter"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Why this matters outside the interpreter<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#why-this-matters-outside-the-interpreter" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>A native proc hook (dmeow’s <code>native_call_hook</code>, a raw hook on upstream auxtools) replaces the<br/>
+interpreter before either rule has been applied, and a JIT deopt hands a<br/>
+hand-built <code>ProcInstance</code> back to it afterwards. Both have to reproduce the<br/>
+rules or the resumed frame disagrees with the one BYOND would have built - see<br/>
+<a href="../../structs/byond_proc_frame_layout" class="internal internal-link" data-slug="structs/byond_proc_frame_layout">byond_proc_frame_layout.md</a> and <code>crates/dmeow/src/runtime/arglist.rs</code>.</p></div>
+<div class="el-p"><p><code>PI.args</code> is padded but <code>PI+0x1C</code> (<code>argslist_idx</code>) is a separate concern; see<br/>
+<a href="../../reference/structs/proc_instance" class="internal internal-link" data-slug="reference/structs/proc_instance">proc_instance.md</a>.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#rule-1---the-frame-is-padded-to-the-declared-parameter-count" data-for="rule-1---the-frame-is-padded-to-the-declared-parameter-count">Rule 1 - the frame is padded to the declared parameter count</a></li><li class="depth-0"><a href="#rule-2---arglist-is-expanded-by-the-callees-frame-setup-not-the-caller" data-for="rule-2---arglist-is-expanded-by-the-callees-frame-setup-not-the-caller">Rule 2 - arglist() is expanded by the callee’s frame setup, not the caller</a></li><li class="depth-1"><a href="#the-discriminator-is-a-flag-not-the-arguments-tag" data-for="the-discriminator-is-a-flag-not-the-arguments-tag">The discriminator is a flag, not the argument’s tag</a></li><li class="depth-1"><a href="#the-expansion-algorithm" data-for="the-expansion-algorithm">The expansion algorithm</a></li><li class="depth-1"><a href="#measured-table" data-for="measured-table">Measured table</a></li><li class="depth-0"><a href="#addresses-5161669-windows" data-for="addresses-5161669-windows">Addresses (516.1669 Windows)</a></li><li class="depth-0"><a href="#how-an-args-value-is-resolved" data-for="how-an-args-value-is-resolved">How an args value is resolved</a></li><li class="depth-0"><a href="#how-a-caller-value-is-resolved" data-for="how-a-caller-value-is-resolved">How a caller value is resolved</a></li><li class="depth-0"><a href="#why-this-matters-outside-the-interpreter" data-for="why-this-matters-outside-the-interpreter">Why this matters outside the interpreter</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../jit/dmeow_current_findings" class="internal">dmeow: Current Implementation Guide</a></li><li><a href="../../jit/dmeow_dangerous_assumptions" class="internal">Dangerous Assumptions</a></li><li><a href="../../jit/dmeow_dmir_lowering" class="internal">DMIR, Lowering, And Ownership</a></li><li><a href="../../jit/dmeow_native_hooks" class="internal">Native Hooks</a></li><li><a href="../../reference/structs/proc_instance" class="internal">ProcInstance (PI)</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../../reference/vm/is_in" class="internal">x in container - the IsIn container switch</a></li><li><a href="../../structs/byond_proc_frame_layout" class="internal">BYOND ProcInstance / ExecutionContext Frame Layout (516.1669)</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

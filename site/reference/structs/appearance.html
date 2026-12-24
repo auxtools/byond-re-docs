@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Appearance</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Appearance"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-13T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Appearance"/><meta name="twitter:description" content="An appearance is BYOND’s immutable, shared description of how something looks: icon, icon_state, overlays, layer, plane, color, transform and the rest."/><meta property="og:description" content="An appearance is BYOND’s immutable, shared description of how something looks: icon, icon_state, overlays, layer, plane, color, transform and the rest."/><meta property="og:image:alt" content="An appearance is BYOND’s immutable, shared description of how something looks: icon, icon_state, overlays, layer, plane, color, transform and the rest."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/appearance"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/appearance"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/structs/appearance"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="An appearance is BYOND’s immutable, shared description of how something looks: icon, icon_state, overlays, layer, plane, color, transform and the rest."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/structs/appearance" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-49" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-49" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/structs/">structs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Appearance</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Appearance</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-13</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/atom_instances" class="internal internal-link note-properties-link">reference/structs/atom_instances.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/strings" class="internal internal-link note-properties-link">reference/structs/strings.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../demowriter/recorder_516" class="internal internal-link note-properties-link">demowriter/recorder_516.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../demowriter/demo_writer" class="internal internal-link note-properties-link">demowriter/demo_writer.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-13T00:00:00.000Z">Dec 13, 2026</time><span>23 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>An appearance is BYOND’s immutable, shared description of how something looks:<br/>
+icon, icon_state, overlays, layer, plane, color, transform and the rest. Atoms,<br/>
+images, areas and clients hold an appearance <strong>id</strong>; identical appearances are<br/>
+interned, so many atoms share one record. Changing a visual var never edits an<br/>
+appearance in place - BYOND builds or finds another one and swaps the id.</p></div>
+<div class="el-p"><p>Everything here was read on <strong>516.1687, Windows and Linux</strong> (2026-09-27), and<br/>
+the Windows layout was checked against a running DreamDaemon (§ “Live check”).<br/>
+The 514.1589 layout in <a href="../../demowriter/demo_writer" class="internal internal-link broken" data-slug="demowriter/demo_writer" data-filtered="ExplicitPublish">demo_writer.md</a> is a different struct (232 /<br/>
+228 bytes, fields in other places) and must not be mixed with this one.</p></div>
+<div class="el-p"><p><strong>Windows is 240 bytes, Linux 236.</strong> Every field up to and including <code>vis_flags</code><br/>
+at +196 sits at the same offset on both. The one-bit flag after it is a bitfield:<br/>
+MSVC stores it in a 4-byte word at +200, GCC in the byte at +198, and everything<br/>
+after it is 4 bytes earlier on Linux.</p></div>
+<div class="el-h2"><h2 id="the-manager-and-the-id-table" data-heading="The manager and the id table"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The manager and the id table<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-manager-and-the-id-table" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>One global object owns every appearance: <code>appearance_manager</code> (RVA <code>0x42D778</code><br/>
+Windows, <code>0x7FC150</code> Linux; <code>0x42A6C4</code> on Windows 516.1669, formerly<br/>
+<code>dword_42A6C4</code>). Its constructor stores <code>this</code> into that global:<br/>
+<code>sub_1010F100</code> (W) / <code>sub_418750</code> (L).</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Manager offset</th><th>What</th></tr></thead><tbody><tr><td>+36</td><td>live appearance count (the figure the memory report prints)</td></tr><tr><td>+40</td><td>number of allocated storage chunks</td></tr><tr><td>+44</td><td>chunk array, 8 bytes per entry, with the base pointer at <code>+0</code> and live count at <code>+4</code></td></tr><tr><td>+52</td><td>slots per chunk (256)</td></tr><tr><td>+56</td><td>chunk shift (8 on a fresh world)</td></tr><tr><td>+60</td><td>slot mask (255 on a fresh world)</td></tr><tr><td>+64</td><td><strong>id table</strong>: <code>Appearance *[count]</code>, null where an id is free</td></tr><tr><td>+68</td><td>id table capacity; grows in steps of 4096 (<code>sub_10110A50</code>)</td></tr><tr><td>+72</td><td>a default <code>Appearance</code>, returned by lookups that miss (<code>sub_10203090</code> W)</td></tr><tr><td>+312</td><td>Windows: the next manager block starts here. Linux’s constructor puts a block header at +288 instead, which does not fit a 236-byte default at +72; not resolved</td></tr><tr><td>+356 / +360</td><td>filter table: <code>Filter *[count]</code> and its count, indexed by filter id (W, read in <code>sub_101FAF20</code>). <strong>Linux: +352 / +356</strong>, with the filter intern tree at +308</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two ways to reach appearance <code>id</code>, which agree:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>table[id]</code> - <code>mgr[+64][id]</code>, bounds-checked against <code>mgr[+68]</code><br/>
+(<code>appearance_by_id</code>, the plain lookup nearly every reader uses).</li>
+<li><span class="list-bullet"></span>The storage slot itself: <code>chunks[id >> shift].base + size * (id &amp; mask)</code>,<br/>
+with <code>size</code> 240 on Windows and 236 on Linux (<code>appearance_slot_free</code>). A slot<br/>
+whose <code>u16</code> at <code>+24</code> is <code>0xFFFF</code> is free.</li>
+</ul></div>
+<div class="el-p"><p>So appearances sit in pools of 256 fixed-size slots, and an id always maps to<br/>
+the same address. <strong>A pointer compare cannot tell a reused id from the original.</strong></p></div>
+<div class="el-p"><p>On 516.1687 Windows and Linux, the pool reserves <code>chunks * slots_per_chunk</code><br/>
+records. Each array allocation also stores a four-byte element count. The<br/>
+chunk directory grows by 16 entries at a time. When the last two chunks are<br/>
+empty, <code>appearance_slot_release</code> can release the last one. The id table grows<br/>
+separately and keeps its capacity. The smaller byte count in BYOND’s own<br/>
+report comes from <a href="../../memory/get_server_mem_usage_analysis#prototypes---appearance" class="internal internal-link alias" data-slug="memory/get_server_mem_usage_analysis">memory/get_server_mem_usage_analysis.md > prototypes -> appearance</a>.</p></div>
+<div class="el-p"><p>Id <code>0xFFFF</code> is never handed out. On 516.1687 Windows and Linux, BYOND fills<br/>
+that slot with a placeholder that counts as live. This keeps the chunk<br/>
+containing it from being trimmed. In a world that created and released<br/>
+70,000 distinct appearances, the manager went from 1 live record to 70,002<br/>
+and back to 2. It still held 257 chunks, with 15.06 MB of unused slots on<br/>
+Windows and 14.81 MB on Linux.</p></div>
+<div class="el-p"><p>A world that kept making appearances got 65536 as its first id at or past <code>0xFFFF</code><br/>
+(516.1687, both platforms, read through <code>\ref</code> of each new appearance), and<br/>
+Monkestation rounds whose ids passed 112,000 never defined 65535.</p></div>
+<div class="el-h2"><h2 id="interning" data-heading="Interning"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Interning<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#interning" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Every live appearance is a node in one red-black tree ordered by content, which<br/>
+is how BYOND finds an existing identical appearance instead of making a second<br/>
+one. <code>appearance_intern</code> (<code>sub_10110A50</code> W) finds or inserts through<br/>
+<code>sub_10111AC0</code>, whose comparator is <code>appearance_compare</code> (<code>sub_101F5AF0</code> W).<br/>
+The tree links are the first 20 bytes of every appearance; <code>+24</code> is the node<br/>
+color and doubles as the free marker.</p></div>
+<div class="el-p"><p>What the comparator ignores is a cache, not identity: the node links, <code>id</code>,<br/>
+<code>bounds_flags</code>, both bounding boxes, <code>source_type</code> and <code>refcount</code>. Everything<br/>
+else in the layout below, including <code>unknown_68</code> and the three pointer<br/>
+appearances, is part of what makes two appearances “the same”.</p></div>
+<div class="el-h2"><h2 id="lifetime" data-heading="Lifetime"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Lifetime<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#lifetime" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Increment: <code>appearance_inc_ref</code>. On the 0 -> 1 transition the appearance takes<br/>
+references on everything it points to (strings, lists, pointer Values,<br/>
+nested appearances, filters) - that path is visible in<br/>
+<code>mutable_appearance_ctor</code>.</li>
+<li><span class="list-bullet"></span>Decrement: <code>appearance_dec_ref</code>, the function that prints <code>&quot;Invalid call to DeallocateAppearance(%u).\n&quot;</code>. At 0 it releases everything it points to,<br/>
+then <code>appearance_slot_free</code> frees the slot and writes null into <code>table[id]</code>.</li>
+<li><span class="list-bullet"></span>On Windows both marshal to the main thread when called from another one<br/>
+(<code>DungThreadManager::Call</code>), so the refcount is only touched on the main<br/>
+thread. The Linux code was not read, but a world that freed thousands of<br/>
+appearances and strings in one tick freed every one of them on the game<br/>
+thread, on both platforms (<a href="../../demowriter/recorder_516#which-thread-frees-run-on" class="internal internal-link alias broken" data-slug="demowriter/recorder_516" data-filtered="ExplicitPublish">demowriter/recorder_516.md > Which thread frees run on</a>).</li>
+<li><span class="list-bullet"></span>Freed ids are reused. Anything that caches “I have seen id N” must hear about<br/>
+the free.</li>
+<li><span class="list-bullet"></span><strong>A turf’s replaced appearances stay alive long after the turf moves on.</strong><br/>
+Measured on 516.1687 Windows, dmeow loaded but nothing compiled<br/>
+(2026-11-26). A turf with a unique <code>name</code> that takes 50 <code>overlays +=</code> writes<br/>
+holds 50 more references on that name string. They all come back in one<br/>
+tick at <code>world.time</code> 601, whether the writes ran at 5 or at 200, and two<br/>
+turfs churned at those two times give theirs back in the same tick. The<br/>
+count settles one above where it started: the turf’s current appearance.<br/>
+50 more writes at 700 stay held until at least 1900, so that pass at about<br/>
+60 s did not repeat in the next 120 s. Longer was not watched. Objs, mobs,<br/>
+areas and images built the same way in the dmeow test suite give theirs<br/>
+back at once; only the turf keeps them. What holds them was not read. The<br/>
+dmeow suite hits this on <code>&quot;t&quot;</code>: every turf appearance holds it as its<br/>
+<code>text</code>, which defaults to the first letter of the name, so its count drops<br/>
+by 106 when that pass lands. A test that compares a string’s count<br/>
+before and after a window has to use a string no turf appearance holds.</li>
+</ul></div>
+<div class="el-h2"><h2 id="what-a-var-write-costs" data-heading="What a var write costs"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What a var write costs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-a-var-write-costs" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read 2026-10-04 on 516.1687 Windows. The function bodies came from a delegated<br/>
+pseudocode read; the call edges were then counted in the raw DLL bytes. Linux<br/>
+was not read. Addresses and per-function notes:<br/>
+<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “Appearance writes: images and mutable<br/>
+appearances (516.1687 Windows)”.</p></div>
+<div class="el-h3"><h3 id="on-an-atom-or-a-plain-image" data-heading="On an atom or a plain image"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>On an atom or a plain image<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#on-an-atom-or-a-plain-image" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>set_variable</code> sends each built-in visual var to its own small setter<br/>
+(<code>atom_set_layer</code>, <code>atom_set_plane</code>, about 35 in all). Every one of them does<br/>
+the same five things:</p></div>
+<div class="el-ol"><ol>
+<li>Reads the current id through <code>value_get_appearance_id</code>.</li>
+<li>Returns if the field already holds the new value.</li>
+<li>Copies the visual payload (<code>0xCC</code> bytes from <code>+28</code>, plus the color matrix)<br/>
+to the stack and overwrites the one field.</li>
+<li>Calls <code>appearance_intern</code> once.</li>
+<li>Calls <code>set_locs_appearance</code>, but only when the id it got back differs from<br/>
+the old one.</li>
+</ol></div>
+<div class="el-p"><p>So a write that changes a value costs one search of the intern tree, and an<br/>
+insert when no identical appearance exists yet. Nothing batches two writes in<br/>
+a row.</p></div>
+<div class="el-p"><p><code>set_locs_appearance</code> takes a reference on the new id and drops the old one in<br/>
+the same call. An appearance that only this image held is therefore erased from<br/>
+the tree and its slot freed before the write returns (<code>appearance_dec_ref</code> -><br/>
+<code>appearance_slot_free</code> -> <code>appearance_slot_release</code> -> <code>appearance_tree_erase</code>).</p></div>
+<div class="el-p"><p>Worked through for the usual complaint:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="dm" data-theme="github-light github-dark"><code data-language="dm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="keyword">var</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">image</span><span data-token-type="punctuation">/</span>I <span data-token-type="operator">=</span> <span data-token-type="keyword">new</span></span>
+<span data-line>I<span data-token-type="punctuation">.</span>layer <span data-token-type="operator">=</span> <span data-token-type="value">1</span></span>
+<span data-line>I<span data-token-type="punctuation">.</span>plane <span data-token-type="operator">=</span> <span data-token-type="value">1</span></span></code></pre></figure></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Line</th><th style="text-align:right;">Tree searches</th><th>What happens</th></tr></thead><tbody><tr><td><code>new</code></td><td style="text-align:right;">0</td><td>The image points at its type’s cached default (<code>type_default_appearance</code>), interned once the first time the type is used</td></tr><tr><td><code>layer = 1</code></td><td style="text-align:right;">1</td><td>Inserts a layer-only appearance</td></tr><tr><td><code>plane = 1</code></td><td style="text-align:right;">1</td><td>Inserts the final appearance, then frees the layer-only one</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two searches, two inserts, one erase. The table does not keep the intermediate,<br/>
+which also means the next image built the same way misses on it again and<br/>
+repeats all of it. Which handler <code>var/image/I = new</code> compiles to (the <code>new</code><br/>
+handler or <code>image_builtin</code>) was not checked; both end at the same default.</p></div>
+<div class="el-h3"><h3 id="what-the-image-arm-of-set_locs_appearance-adds" data-heading="What the image arm of set_locs_appearance adds"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What the image arm of <code>set_locs_appearance</code> adds<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-the-image-arm-of-set_locs_appearance-adds" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Per call, in order:</p></div>
+<div class="el-ol"><ol>
+<li>Two <code>appearance_by_id</code> lookups. When <code>icon</code> or <code>icon_state</code> differ it stamps<br/>
+image <code>+56</code> with the world time.</li>
+<li>The id swap and the two refcount calls. A 0 -> 1 increment takes about 20<br/>
+references and a 1 -> 0 decrement releases them (§ “Lifetime”).</li>
+<li>Sets image <code>+76</code> bit 0.</li>
+<li><code>map_changes_mark_atom</code> on the image’s loc: a turf marks its cell, an obj or<br/>
+mob gets its dirty bit and its <code>vis_locs</code> walked, null does nothing.</li>
+<li><code>image_notify_clients</code>, unconditionally: builds a network message, then<br/>
+looks the image up in every client’s <code>client.images</code>.</li>
+</ol></div>
+<div class="el-p"><p>Step 5 is the cost that does not show up as tree work. It runs on every write,<br/>
+for an image no client holds as much as for one everybody sees. This arm does<br/>
+no bounds recompute, no change-counter bump and no screen flagging.</p></div>
+<div class="el-h3"><h3 id="on-a-mutable_appearance" data-heading="On a /mutable_appearance"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>On a <code>/mutable_appearance</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#on-a-mutable_appearance" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>A <code>/mutable_appearance</code> is not a separate kind of Value. It is an image (tag<br/>
+<code>0x0D</code>) whose type has bits <code>0x4040</code> set at type <code>+48</code>, and whose image struct<br/>
+points at a private 272-byte block (<a href="../../reference/structs/atom_instances" class="internal internal-link" data-slug="reference/structs/atom_instances">atom_instances.md</a><br/>
+§ “The mutable-appearance block”). Tag <code>0x3A</code> is the other thing: a plain<br/>
+appearance id, which <code>set_variable</code> refuses to write to with <code>&quot;Static appearances are not modifiable.&quot;</code>.</p></div>
+<div class="el-p"><p>A var write goes to <code>mutable_appearance_set_var</code> and is a store into that<br/>
+block: no <code>appearance_intern</code>, no <code>set_locs_appearance</code>, no client walk. It<br/>
+first forgets the block’s cached id (<code>mutable_appearance_drop_cached_id</code>), which<br/>
+on the first write after an intern can drop the last reference to an appearance<br/>
+and free it.</p></div>
+<div class="el-p"><p><code>mutable_appearance_intern</code> is what turns the block into an id, once, when<br/>
+something asks: <code>value_get_appearance_id</code> on the image, or an <code>appearance =</code><br/>
+assignment. It returns the cached id when no write happened since. That<br/>
+<code>overlays += MA</code> gets there through <code>value_get_appearance_id</code> is inferred; the<br/>
+overlays path was not traced.</p></div>
+<div class="el-h3"><h3 id="iappearance--ma-on-an-image" data-heading="I.appearance = MA on an image"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>I.appearance = MA</code> on an image<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#iappearance--ma-on-an-image" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>atom_set_appearance</code> -> <code>appearance_assign_from_value</code>: one<br/>
+<code>mutable_appearance_intern</code> (no tree search at all when the block was not<br/>
+written since its last intern), then one <code>set_locs_appearance</code> with no same-id<br/>
+check. A <code>dir</code> mismatch branch can add a second intern and a second<br/>
+<code>set_locs_appearance</code>; the byte it compares against was not identified, so<br/>
+treat that branch as unverified.</p></div>
+<div class="el-p"><p>That makes “build on a <code>/mutable_appearance</code>, assign once” one search and one<br/>
+client walk however many vars are set, against one of each per var on a plain<br/>
+image.</p></div>
+<div class="el-h3"><h3 id="making-plain-images-lazy" data-heading="Making plain images lazy"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Making plain images lazy<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#making-plain-images-lazy" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Not attempted, and the reason is the readers. Deferring the intern on a plain<br/>
+image means every reader of image <code>+0</code> has to cope with an id that is not built<br/>
+yet. <code>image_by_id</code> has 22 call sites, a pattern scan found 13 direct <code>+0</code> reads<br/>
+in 8 functions, and that scan missed at least three known ones<br/>
+(<code>image_build_message</code>, <code>value_get_appearance_id</code>, <code>image_ctor</code>), so the real<br/>
+number is somewhere around one to two dozen. <code>image_build_message</code> is the one<br/>
+that matters: it runs inside every <code>set_locs_appearance</code> on an image.</p></div>
+<div class="el-h2"><h2 id="layout" data-heading="Layout"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Layout<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#layout" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Win</th><th>Lin</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td>+0</td><td style="text-align:right;">4</td><td><code>tree_left</code></td><td>Intern-tree left child.</td></tr><tr><td>+4</td><td>+4</td><td style="text-align:right;">4</td><td><code>tree_right</code></td><td>Intern-tree right child. On a free slot, the next free slot.</td></tr><tr><td>+8</td><td>+8</td><td style="text-align:right;">4</td><td><code>tree_parent</code></td><td>Intern-tree parent.</td></tr><tr><td>+12</td><td>+12</td><td style="text-align:right;">4</td><td><code>tree_prev</code></td><td>Previous node in content order (a list threaded through the tree).</td></tr><tr><td>+16</td><td>+16</td><td style="text-align:right;">4</td><td><code>tree_next</code></td><td>Next node in content order.</td></tr><tr><td>+20</td><td>+20</td><td style="text-align:right;">4</td><td><code>id</code></td><td>Own id, <code>u32</code>. Must stay below <code>0xFFFFFF</code> (“unique atomic images” limit).</td></tr><tr><td>+24</td><td>+24</td><td style="text-align:right;">2</td><td><code>tree_color</code></td><td>0 red, 1 black; <code>0xFFFF</code> marks a free slot.</td></tr><tr><td>+26</td><td>+26</td><td style="text-align:right;">2</td><td><code>padding_26</code></td><td></td></tr><tr><td>+28</td><td>+28</td><td style="text-align:right;">4</td><td><code>name</code></td><td>StringId.</td></tr><tr><td>+32</td><td>+32</td><td style="text-align:right;">4</td><td><code>desc</code></td><td>StringId.</td></tr><tr><td>+36</td><td>+36</td><td style="text-align:right;">4</td><td><code>suffix</code></td><td>StringId.</td></tr><tr><td>+40</td><td>+40</td><td style="text-align:right;">4</td><td><code>screen_loc</code></td><td>StringId.</td></tr><tr><td>+44</td><td>+44</td><td style="text-align:right;">4</td><td><code>text</code></td><td>StringId.</td></tr><tr><td>+48</td><td>+48</td><td style="text-align:right;">4</td><td><code>icon</code></td><td>Resource id (Value tag <code>0x0C</code>).</td></tr><tr><td>+52</td><td>+52</td><td style="text-align:right;">4</td><td><code>icon_state</code></td><td>StringId.</td></tr><tr><td>+56</td><td>+56</td><td style="text-align:right;">4</td><td><code>overlays</code></td><td>Misc-table id of an appearance-id list, <code>0xFFFF</code> when empty.</td></tr><tr><td>+60</td><td>+60</td><td style="text-align:right;">4</td><td><code>underlays</code></td><td>Same, for underlays.</td></tr><tr><td>+64</td><td>+64</td><td style="text-align:right;">4</td><td><code>verbs</code></td><td>Misc-table id of a proc-id list.</td></tr><tr><td>+68</td><td>+68</td><td style="text-align:right;">4</td><td><code>unknown_68</code></td><td>See § “What <code>unknown_68</code> is not”.</td></tr><tr><td>+72</td><td>+72</td><td style="text-align:right;">8</td><td><code>flags</code></td><td>Bitfield, see below.</td></tr><tr><td>+80</td><td>+80</td><td style="text-align:right;">1</td><td><code>dir</code></td><td>Default 2 (south).</td></tr><tr><td>+81</td><td>+81</td><td style="text-align:right;">1</td><td><code>invisibility</code></td><td><code>i8</code>.</td></tr><tr><td>+82</td><td>+82</td><td style="text-align:right;">1</td><td><code>infra_luminosity</code></td><td><code>i8</code>.</td></tr><tr><td>+83</td><td>+83</td><td style="text-align:right;">1</td><td><code>luminosity</code></td><td><code>i8</code>.</td></tr><tr><td>+84</td><td>+84</td><td style="text-align:right;">2</td><td><code>pixel_x</code></td><td><code>i16</code>. With the next three, one <code>SimpleBounds</code> as far as the comparator is concerned.</td></tr><tr><td>+86</td><td>+86</td><td style="text-align:right;">2</td><td><code>pixel_y</code></td><td><code>i16</code>.</td></tr><tr><td>+88</td><td>+88</td><td style="text-align:right;">2</td><td><code>pixel_w</code></td><td><code>i16</code>.</td></tr><tr><td>+90</td><td>+90</td><td style="text-align:right;">2</td><td><code>pixel_z</code></td><td><code>i16</code>.</td></tr><tr><td>+92</td><td>+92</td><td style="text-align:right;">2</td><td><code>icon_w</code></td><td><code>i16</code>, 516.1648+. With <code>icon_z</code>, a <code>PixelPoint</code>. Shifts only this icon, not its overlays.</td></tr><tr><td>+94</td><td>+94</td><td style="text-align:right;">2</td><td><code>icon_z</code></td><td><code>i16</code>.</td></tr><tr><td>+96</td><td>+96</td><td style="text-align:right;">4</td><td><code>glide_size</code></td><td><code>f32</code>; DM <code>pixel_step_size</code> reads the same field.</td></tr><tr><td>+100</td><td>+100</td><td style="text-align:right;">4</td><td><code>layer</code></td><td><code>f32</code>; default -1.0.</td></tr><tr><td>+104</td><td>+104</td><td style="text-align:right;">4</td><td><code>maptext</code></td><td>StringId.</td></tr><tr><td>+108</td><td>+108</td><td style="text-align:right;">2</td><td><code>maptext_x</code></td><td><code>i16</code>. The four maptext box fields are one <code>SimpleBounds</code>.</td></tr><tr><td>+110</td><td>+110</td><td style="text-align:right;">2</td><td><code>maptext_y</code></td><td><code>i16</code>.</td></tr><tr><td>+112</td><td>+112</td><td style="text-align:right;">2</td><td><code>maptext_width</code></td><td><code>u16</code>; 0 reads as the world icon width.</td></tr><tr><td>+114</td><td>+114</td><td style="text-align:right;">2</td><td><code>maptext_height</code></td><td><code>u16</code>; 0 reads as the world icon height.</td></tr><tr><td>+116</td><td>+116</td><td style="text-align:right;">8</td><td><code>mouse_over_pointer</code></td><td>Value.</td></tr><tr><td>+124</td><td>+124</td><td style="text-align:right;">8</td><td><code>mouse_drag_pointer</code></td><td>Value.</td></tr><tr><td>+132</td><td>+132</td><td style="text-align:right;">8</td><td><code>mouse_drop_pointer</code></td><td>Value.</td></tr><tr><td>+140</td><td>+140</td><td style="text-align:right;">4</td><td><code>mouse_over_appearance</code></td><td>Appearance id when <code>mouse_over_pointer</code> is an icon or appearance, else <code>0xFFFF</code>.</td></tr><tr><td>+144</td><td>+144</td><td style="text-align:right;">4</td><td><code>mouse_drag_appearance</code></td><td>Same, for <code>mouse_drag_pointer</code>.</td></tr><tr><td>+148</td><td>+148</td><td style="text-align:right;">4</td><td><code>mouse_drop_appearance</code></td><td>Same, for <code>mouse_drop_pointer</code>.</td></tr><tr><td>+152</td><td>+152</td><td style="text-align:right;">24</td><td><code>transform</code></td><td><code>f32[6]</code>, the <code>a..f</code> of a <code>/matrix</code>.</td></tr><tr><td>+176</td><td>+176</td><td style="text-align:right;">4</td><td><code>color</code></td><td>Packed RGBA; <code>0xFFFFFFFF</code> is white, fully opaque. DM <code>alpha</code> is the top byte after <code>u4cToColor</code>.</td></tr><tr><td>+180</td><td>+180</td><td style="text-align:right;">1</td><td><code>blend_mode</code></td><td><code>u8</code>.</td></tr><tr><td>+181</td><td>+181</td><td style="text-align:right;">1</td><td><code>has_transform</code></td><td>Non-zero when <code>transform</code> is set; DM reads null otherwise.</td></tr><tr><td>+182</td><td>+182</td><td style="text-align:right;">2</td><td><code>plane</code></td><td><code>i16</code>.</td></tr><tr><td>+184</td><td>+184</td><td style="text-align:right;">4</td><td><code>filters</code></td><td>Misc-table id of a filter-id list.</td></tr><tr><td>+188</td><td>+188</td><td style="text-align:right;">4</td><td><code>render_source</code></td><td>StringId.</td></tr><tr><td>+192</td><td>+192</td><td style="text-align:right;">4</td><td><code>render_target</code></td><td>StringId.</td></tr><tr><td>+196</td><td>+196</td><td style="text-align:right;">2</td><td><code>vis_flags</code></td><td><code>u16</code>.</td></tr><tr><td>+198</td><td>+199</td><td style="text-align:right;">-</td><td><code>padding_198</code></td><td>Windows 2 bytes, Linux 1.</td></tr><tr><td>+200</td><td>-</td><td style="text-align:right;">4</td><td><code>bounds_flags</code></td><td>Windows: bit 0 set when <code>bounds</code> reaches more than one tile past the turf (<code>sub_10225D90</code>). The other 31 bits are never written and hold leftover bytes.</td></tr><tr><td>-</td><td>+198</td><td style="text-align:right;">1</td><td><code>bounds_flags</code></td><td>Linux: the same bit, bit 0 of this byte (<code>sub_2DF680</code>).</td></tr><tr><td>+204</td><td>+200</td><td style="text-align:right;">12</td><td><code>bounds</code></td><td>On-screen box in pixels with the transform applied, see below.</td></tr><tr><td>+216</td><td>+212</td><td style="text-align:right;">12</td><td><code>bounds_untransformed</code></td><td>The same box before the transform.</td></tr><tr><td>+228</td><td>+224</td><td style="text-align:right;">4</td><td><code>source_type</code></td><td>ObjType id of the type this appearance was first built for; <code>0xFFFF</code> for one built from a bare <code>/mutable_appearance</code>. Not part of identity, so two types with identical visuals share whichever came first.</td></tr><tr><td>+232</td><td>+228</td><td style="text-align:right;">4</td><td><code>color_matrix</code></td><td>Pointer to <code>f32[20]</code>, null when there is no matrix. A <code>SharedColorMatrix</code>.</td></tr><tr><td>+236</td><td>+232</td><td style="text-align:right;">4</td><td><code>refcount</code></td><td><code>u32</code>.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>flags</code> at +72, as the Windows <code>get_appearance_var</code> extracts each DM var:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Bits</th><th>DM var</th></tr></thead><tbody><tr><td>0</td><td><code>opacity</code></td></tr><tr><td>1</td><td><code>density</code></td></tr><tr><td>2</td><td><code>visibility</code></td></tr><tr><td>6-7</td><td><code>gender</code> (0 neuter, 1 male, 2 female, 3 plural)</td></tr><tr><td>8</td><td><code>mouse_drop_zone</code></td></tr><tr><td>12-13</td><td><code>mouse_opacity</code>, stored minus one</td></tr><tr><td>14-15</td><td><code>animate_movement</code>, stored minus one</td></tr><tr><td>18</td><td><code>override</code></td></tr><tr><td>21-32</td><td><code>appearance_flags</code> (12 bits)</td></tr></tbody></table></div></div>
+<div class="el-p"><p>On Linux only the <code>gender</code> bits were re-read; the rest of this table is<br/>
+Windows-only.</p></div>
+<div class="el-h3"><h3 id="the-same-bits-in-the-appearance-message" data-heading="The same bits in the appearance message"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The same bits in the appearance message<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-same-bits-in-the-appearance-message" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The appearance message a server sends (type 38) carries a <code>u32</code> of flags, and<br/>
+a 516.1688 Linux server puts the same DM vars at the same bit positions as<br/>
+the table above. That was measured, not read: test objects that differ in one<br/>
+var each, recorded off the wire in seeker-mcp<br/>
+. It covers<br/>
+<code>opacity</code>, <code>density</code>, all four values of <code>gender</code>, <code>mouse_drop_zone</code>,<br/>
+<code>mouse_opacity</code>, <code>animate_movement</code>, <code>override</code> and all twelve<br/>
+<code>appearance_flags</code>. That the message’s word is this struct’s <code>flags</code> field<br/>
+sent as it is, is the likely reason and was not read in<br/>
+<code>appearance_send_to_client</code>.</p></div>
+<div class="el-p"><p>Bit 2, <code>visibility</code>, is clear in the message when <code>invisibility</code> is above 0<br/>
+and on a bare <code>/mutable_appearance</code>, and set on ordinary atoms and images.</p></div>
+<div class="el-p"><p>The message also shows bits this table does not have:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Bits</th><th>Seen</th></tr></thead><tbody><tr><td>3-4</td><td>Set together when the appearance has a <code>luminosity</code></td></tr><tr><td>9</td><td>Set when <code>dir</code> was assigned on the thing, as opposed to left at its type’s default. The client reads it to decide whether an overlay keeps its own <code>dir</code>, which seeker-mcp checked against DreamSeeker’s picture</td></tr><tr><td>10</td><td>Set by <code>animate_movement = NO_STEPS</code>, beside its value in bits 14-15</td></tr><tr><td>11</td><td>Set when the type defines <code>MouseEntered</code>, <code>MouseExited</code> or <code>MouseMove</code></td></tr><tr><td>17</td><td>Set with bit 9 when the <code>dir</code> was <code>image()</code>’s own argument</td></tr><tr><td>19</td><td>Set when the type defines <code>MouseMove</code>; comes with bit 20</td></tr><tr><td>20</td><td>Set when the type defines <code>MouseWheel</code> or <code>MouseMove</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>desc</code> is in this struct and is never in the message. A client only learns a<br/>
+description when the game sends it some other way.</p></div>
+<div class="el-h3"><h3 id="the-two-bounding-boxes" data-heading="The two bounding boxes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The two bounding boxes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-two-bounding-boxes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Each box is a <code>DMRectLite</code>: <code>i16 x1, y1, x2, y2</code> in pixels relative to the<br/>
+turf’s lower-left corner, then <code>i16</code> pivot x, y (half the icon size). BYOND<br/>
+fills them in <code>appearance_update_bounds</code> (<code>sub_102236E0</code> W / <code>sub_2DF680</code> L)<br/>
+through <code>appearance_compute_bounds</code> (<code>sub_101F39C0</code> W), which:</p></div>
+<div class="el-ol"><ol>
+<li>starts from the icon’s size (the world icon size when there is no icon);</li>
+<li>adds the maptext box when there is maptext;</li>
+<li>shifts by <code>pixel_x + pixel_w - icon_w</code> and <code>pixel_y + pixel_z - icon_z</code>,<br/>
+adjusted for <code>map_format</code> (isometric halves and quarters the offsets,<br/>
+side-view scales y);</li>
+<li>unions in every overlay’s and underlay’s box, recursively;</li>
+<li>stores that as <code>bounds_untransformed</code>, then applies <code>transform</code> for<br/>
+<code>bounds</code>, then sets <code>bounds_flags</code> bit 0 from <code>bounds</code>.</li>
+</ol></div>
+<div class="el-p"><p>A recorder can use <code>bounds</code> for culling or a viewer’s first-pass layout, but it<br/>
+is derived data: never write it and expect the stored appearance to agree.</p></div>
+<div class="el-h3"><h3 id="what-unknown_68-is-not" data-heading="What unknown_68 is not"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What <code>unknown_68</code> is not<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-unknown_68-is-not" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>unknown_68</code> is part of identity (the comparator checks it), gets its own bit<br/>
+(<code>0x8000</code>) in the appearance change mask used by <code>animate()</code>, and is sent to<br/>
+clients in the appearance message right before the verbs. But in the server<br/>
+code it is only ever initialized to <code>0xFFFF</code>, copied or compared: no DM var<br/>
+reads it, no builder writes it, and in the live check all 32 appearances held<br/>
+<code>0xFFFF</code>. 500.1205 has the same slot in the same place (right after <code>verbs</code>,<br/>
+<code>0xFFFF</code> default) with the same treatment. The likeliest reading is a field<br/>
+only the client (Dream Seeker, which lives in the same DLL) fills in, and a<br/>
+recorder can ignore it; that is inferred, not shown.</p></div>
+<div class="el-h2"><h2 id="how-this-was-read" data-heading="How this was read"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How this was read<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-this-was-read" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>get_appearance_var</code> (<code>0x1015A7F0</code> W / <code>0x3B6550</code> L) switches on the DM<br/>
+built-in var and reads one field per case. Its argument is the var’s<br/>
+<strong>string id</strong>: the compiler emits every built-in name first, so ids are fixed<br/>
+across worlds (<code>0x27</code> <code>name</code>, <code>0x2B</code> <code>icon</code>, <code>0x3A</code> <code>dir</code>, <code>0x62</code> <code>overlays</code>,<br/>
+<code>0x73</code> <code>layer</code>, <code>0xBB</code> <code>pixel_x</code>, <code>0xF0</code> <code>transform</code>, <code>0x129</code><br/>
+<code>render_source</code>, …). Checked by dumping string ids <code>0..0x16F</code> from two<br/>
+unrelated <code>.dmb</code> files with <code>byond-dmb</code>; the lists were identical.</li>
+<li><span class="list-bullet"></span><code>get_obj_var</code> (<code>0x1015FBE0</code> W) covers <code>vis_flags</code> (<code>0x12B</code> -> <code>+196</code>) and<br/>
+confirms objs keep their appearance id at <code>obj+100</code>.</li>
+<li><span class="list-bullet"></span><code>appearance_init_defaults</code> writes every default above.</li>
+<li><span class="list-bullet"></span><code>appearance_dec_ref</code> says which fields are string ids, misc-table ids, Values<br/>
+and nested appearances by what it releases.</li>
+<li><span class="list-bullet"></span><code>appearance_send_to_client</code> (<code>sub_101E0DE0</code> W), which builds the appearance<br/>
+message, is what identifies the three pointer appearances: for each mouse<br/>
+pointer it sends either the pointer’s Value, or the flag <code>2</code> followed by the<br/>
+nested appearance, sent first.</li>
+<li><span class="list-bullet"></span><code>mutable_appearance_ctor</code> copies the visual payload from +28 in one block -<br/>
+<code>0xCC</code> bytes on Windows, <code>0xC8</code> on Linux, each ending exactly where<br/>
+<code>color_matrix</code> starts - and then copies the color matrix separately.</li>
+<li><span class="list-bullet"></span>Size comes from the slot stride: <code>imul 240</code> in <code>sub_10114750</code> (W),<br/>
+<code>imul eax, 0ECh</code> in <code>sub_417AF0</code> (L).</li>
+<li><span class="list-bullet"></span>The type names <code>DMRectLite</code>, <code>SimpleBounds</code>, <code>PixelPoint</code> and<br/>
+<code>SharedColorMatrix</code> are the DLL’s own exported C++ names.</li>
+<li><span class="list-bullet"></span>The Linux column came from a delegated read, with the stride, refcount and<br/>
+<code>bounds_flags</code> byte checked by hand.</li>
+</ul></div>
+<div class="el-h3"><h3 id="live-check" data-heading="Live check"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Live check<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#live-check" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>A probe world (one obj per visual var, each with a unique <code>name</code>) ran under<br/>
+<code>dd.exe</code> 516.1687 Windows while a script read the appearance table out of the<br/>
+process through <code>appearance_manager</code>. It confirmed <code>id</code> at +20, <code>tree_color</code> at<br/>
++24, an icon <code>mouse_over_pointer</code> landing in <code>mouse_over_appearance</code>, <code>bounds</code><br/>
+growing to <code>(-16,-16,48,48)</code> under a 2x <code>transform</code> while<br/>
+<code>bounds_untransformed</code> stayed <code>(0,0,32,32)</code>, <code>icon_w = 3</code> shifting <code>bounds</code> by<br/>
+3, and <code>source_type</code> taking the distinct type ids of <code>/turf</code>, <code>/area</code>, two<br/>
+<code>/obj</code> subtypes and <code>/image</code>. The probe was a scratch file and was not kept;<br/>
+rebuilding it is a DM world plus about 80 lines of Python <code>ReadProcessMemory</code>.</p></div>
+<div class="el-h2"><h2 id="the-misc-table-and-filters" data-heading="The misc table and filters"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The misc table and filters<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-misc-table-and-filters" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>overlays</code>, <code>underlays</code>, <code>verbs</code> and <code>filters</code> are ids into <code>byond_miscs</code>. Each<br/>
+entry used here is a <code>u16</code> count at <code>+0</code>, a refcount at <code>+4</code> and a pointer to a<br/>
+<code>u32</code> id array at <code>+8</code> (<code>sub_101F28C0</code> W for overlay/underlay lists,<br/>
+<code>filter_list_release</code> for filter lists). The same layout on Linux, checked<br/>
+live.</p></div>
+<div class="el-p"><p><strong>An overlay or underlay list can hold <code>0xFFFF</code>, an empty entry.</strong> It names no<br/>
+appearance and draws nothing, and <code>length(underlays)</code> counts it. <code>+= null</code><br/>
+keeps one (516.1687, both platforms, the replay recorder’s probe world). On<br/>
+Windows, so does adding a datum, a number, <code>list(null)</code> or a deleted image.<br/>
+Monkestation has them on lit items’ underlays, beside the two <code>&quot;light&quot;</code><br/>
+underlays; which proc adds them was not traced. A filter list never holds one:<br/>
+<code>filters += null</code>, a datum, a number or <code>list(null)</code> leaves it empty, and<br/>
+<code>filters = list(blur, null)</code> keeps only the blur (516.1687, both platforms,<br/>
+read from a recording).</p></div>
+<div class="el-p"><p><strong>An appearance’s lists never change in place.</strong> <code>overlays +=</code> makes a new<br/>
+appearance with a new list and leaves the old appearance’s list as it was, and<br/>
+editing one filter’s var (<code>filters[1].size = 3</code>) makes a new appearance too.<br/>
+Checked live on both platforms.</p></div>
+<div class="el-p"><p>A filter list’s ids index the filter table (manager <code>+356</code> W, <code>+352</code> L).<br/>
+Filters are interned and refcounted like appearances, in their own id space,<br/>
+and their ids are reused (<code>filter_intern</code>, <code>filter_slot_free</code> in<br/>
+<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>).</p></div>
+<div class="el-h3"><h3 id="the-filter-record" data-heading="The filter record"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The filter record<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-filter-record" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>96 bytes, the same layout on both platforms (IDA, both; the field contents<br/>
+below were read live on Windows from one filter of each type with distinct<br/>
+values). The first 64 bytes are the DLL’s exported <code>FilterBase</code>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">1</td><td>type: 1 blur, 2 outline, 3 drop_shadow, 4 motion_blur, 5 wave, 6 ripple, 7 alpha, 8 displace, 9 color, 10 radial_blur, 11 angular_blur, 12 rays, 13 layer, 14 bloom</td></tr><tr><td>+2</td><td style="text-align:right;">2</td><td><code>flags</code>, or <code>space</code> on a color filter</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td>which fields the filter set, compared whole</td></tr><tr><td>+8</td><td style="text-align:right;">28</td><td>seven <code>f32</code>s; which number lands where depends on the type (<a href="../../demowriter/replay_format#appearance-body" class="internal internal-link alias broken" data-slug="demowriter/replay_format" data-filtered="ExplicitPublish">demowriter/replay_format.md > Appearance body</a>)</td></tr><tr><td>+36</td><td style="text-align:right;">4</td><td>color, RGBA bytes in order (outline, drop_shadow; bloom’s <code>threshold</code>, with <code>alpha</code> in its alpha byte)</td></tr><tr><td>+40</td><td style="text-align:right;">4</td><td>icon resource id, <code>0xFFFF</code> for none</td></tr><tr><td>+44</td><td style="text-align:right;">4</td><td><code>render_source</code>: a <code>DMString</code>, a <code>char *</code> with an atomic refcount at pointer <code>-4</code></td></tr><tr><td>+48</td><td style="text-align:right;">4</td><td><code>name</code>, a string id; 0 on an unnamed filter</td></tr><tr><td>+52</td><td style="text-align:right;">4</td><td>a shared <code>f32[20]</code> color matrix (<code>SharedColorMatrix</code>, hash-shared, so identical matrices share one pointer), null for none. A color filter’s matrix, and the <code>color</code> of a layer or rays filter, which BYOND turns into a matrix</td></tr><tr><td>+56</td><td style="text-align:right;">4</td><td>a shared <code>f32[6]</code> transform, null for none</td></tr><tr><td>+60</td><td style="text-align:right;">1</td><td>blend_mode</td></tr><tr><td>+64</td><td style="text-align:right;">20</td><td>interning tree links</td></tr><tr><td>+84</td><td style="text-align:right;">4</td><td>own id</td></tr><tr><td>+88</td><td style="text-align:right;">2</td><td><code>0xFFFF</code> when the slot is free</td></tr><tr><td>+92</td><td style="text-align:right;">4</td><td>refcount</td></tr></tbody></table></div></div>
+<div class="el-p"><p>A filter whose refcount reaches 0 keeps its name, <code>render_source</code>, matrix and<br/>
+transform until its slot is reused or its storage chunk empties, so a dead<br/>
+filter keeps its name string alive.</p></div>
+<div class="el-h3"><h3 id="a-filter-as-a-value" data-heading="A filter as a Value"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>A filter as a Value<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#a-filter-as-a-value" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>On 516.1687, a tag <code>0x53</code> Value is a handle: its data indexes a table of 20-byte records<br/>
+(W <code>0x430DB0</code>, count at <code>0x430DB4</code>; L <code>0x7F7FFC</code>, count at <code>0x7F7FF8</code>), made<br/>
+by <code>filter_handle_new</code>. auxtools names the tag <code>Filters</code>, which reads like a<br/>
+list and is only true for one of the four shapes below.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">8</td><td>target Value. Its tag byte is what tells the shapes apart</td></tr><tr><td>+8</td><td style="text-align:right;">4</td><td>name string id, 0 or <code>0xFFFF</code> for none. The handle holds a reference on it</td></tr><tr><td>+12</td><td style="text-align:right;">4</td><td>selector; only its low 16 bits are read</td></tr><tr><td>+16</td><td style="text-align:right;">4</td><td>0</td></tr></tbody></table></div></div>
+<div class="el-p"><p>What a handle means, in the order <code>filter_list_add_value</code> tests it:</p></div>
+<div class="el-ol"><ol>
+<li><strong>Name or selector set</strong> (low byte of <code>+12</code> non-zero, or <code>+8</code> neither 0<br/>
+nor <code>0xFFFF</code>): one filter inside the target’s current filter list, found<br/>
+by name (filter <code>+48</code>) or by comparing the selector with the filter’s first<br/>
+16 bits (<code>filter_handle_find_in_target</code>). The lookup goes through the<br/>
+target’s appearance.</li>
+<li><strong>Target tag <code>0x53</code></strong>: one interned filter, by filter id.</li>
+<li><strong>Target tag <code>0x45</code></strong>: a standalone filter. The target is a BinaryObject<br/>
+of kind 10 whose <code>+12</code> holds the 96-byte filter record. <code>filter_from_spec_list</code><br/>
+returns this shape, and so does every entry of the list a DM read of<br/>
+<code>m.filters</code> builds on a <code>/mutable_appearance</code>.</li>
+<li><strong>Anything else</strong>: the target’s whole <code>filters</code> list (<code>atom.filters</code>). This<br/>
+is why <code>islist(mob.filters)</code> is 1 while <code>islist</code> rejects a handle whose<br/>
+target tag is <code>'S'</code> (<code>0x53</code>) or <code>'E'</code> (<code>0x45</code>): those two are single filters<br/>
+(<a href="../../reference/vm/type_predicates" class="internal internal-link" data-slug="reference/vm/type_predicates">type_predicates.md</a>).</li>
+</ol></div>
+<div class="el-h3"><h3 id="turning-a-value-into-filters" data-heading="Turning a value into filters"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Turning a value into filters<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#turning-a-value-into-filters" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>filter_list_add_value(list_id, Value v, depth)</code> adds whatever <code>v</code> stands for<br/>
+to a filter list and returns the new misc id. It is what<br/>
+<code>mutable_appearance_intern</code> calls on a pending <code>filters</code> list, at depth 0.<br/>
+It handles <code>v</code> by kind:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A handle, shapes 2 and 3</strong>: the filter is added, after removing an earlier<br/>
+filter with the same name. No DM raise on this path.</li>
+<li><span class="list-bullet"></span><strong>A handle, shapes 1 and 4</strong>: resolve the target through<br/>
+<code>value_get_appearance_id</code>, so they carry every risk that has. A turf, obj,<br/>
+mob, area or plain image is a table read. A <code>/mutable_appearance</code> target<br/>
+runs <code>mutable_appearance_intern</code> on it. The datum arm (tag <code>0x21</code>, type<br/>
+flags <code>0x200</code> and <code>0x100</code>) calls a proc, and the string arm can raise<br/>
+through the icon lookup.</li>
+<li><span class="list-bullet"></span><strong>A filter written as a list</strong>: a <code>/list</code> with an associative part (list<br/>
+<code>+4</code> non-null) or any <code>/alist</code> (<code>value_is_filter_spec</code>). It goes through<br/>
+<code>filter_from_spec_list</code>, which looks up the <code>type</code> key and then calls<br/>
+<code>filter_spec_set_arg</code> once per other key. That function throws<br/>
+<code>DMInternalVarException</code> for <code>&quot;filter argument %s not found\n&quot;</code> (a key it<br/>
+does not know) and for <code>&quot;bad color&quot;</code>. Whether its own callees can raise was<br/>
+not traced. A list with no <code>type</code> key, or a type name that is not one of the<br/>
+14, gives null and adds nothing.</li>
+<li><span class="list-bullet"></span><strong>A plain <code>/list</code></strong>: each element is handled the same way at <code>depth + 1</code>,<br/>
+but only while <code>depth &lt; 2</code>, so the walk reaches depths 0 to 2 and never<br/>
+looks inside a plain list at depth 2. The spec test runs before the depth<br/>
+test, so a list-written filter is still parsed at depth 2. The cap is also<br/>
+what keeps a list that contains itself from looping; a native check that<br/>
+copies this rule has to keep it.</li>
+<li><span class="list-bullet"></span><strong>Anything else</strong> (null, numbers, strings, atoms): ignored.</li>
+</ul></div>
+<div class="el-p"><p>The walk over a plain list uses the generic <code>for</code> iterator, whose tag <code>0x0F</code><br/>
+arm reads through <code>get_length</code> and a generic element read. Those two raise<br/>
+only in arms for other container kinds; the per-arm read was not done.<br/>
+Allocation failure throws from several places too (<code>operator new</code>), which is<br/>
+not a DM raise.</p></div>
+<div class="el-p"><p>So no DM raise is possible when every element is a shape 2 or 3 handle, a<br/>
+plain list of those at most two deep, or something ignored. That holds for<br/>
+both ways tgstation-family code fills a mutable appearance’s <code>filters</code>:<br/>
+<code>update_filters</code> assigns a list of <code>filter()</code> results, and <code>m.filters += filter(...)</code> first reads <code>m.filters</code>, which (with nothing pending) builds a<br/>
+fresh pending list of shape 3 copies. The read side was checked on Windows<br/>
+only.</p></div>
+<div class="el-p"><p>Read in IDA on 516.1687 Windows and Linux. The shape 2 and 3 cases, a pending<br/>
+list of <code>filter()</code> results with an interned filter behind one of them, run live<br/>
+in <code>crates/dmeow/test/tests/atom_list_aug.dm</code> against the interpreter on both<br/>
+platforms; the other arms were not probed. The Linux walk is the same function<br/>
+shape, with the shape 2 lookup inlined.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#the-manager-and-the-id-table" data-for="the-manager-and-the-id-table">The manager and the id table</a></li><li class="depth-0"><a href="#interning" data-for="interning">Interning</a></li><li class="depth-0"><a href="#lifetime" data-for="lifetime">Lifetime</a></li><li class="depth-0"><a href="#what-a-var-write-costs" data-for="what-a-var-write-costs">What a var write costs</a></li><li class="depth-1"><a href="#on-an-atom-or-a-plain-image" data-for="on-an-atom-or-a-plain-image">On an atom or a plain image</a></li><li class="depth-1"><a href="#what-the-image-arm-of-set_locs_appearance-adds" data-for="what-the-image-arm-of-set_locs_appearance-adds">What the image arm of set_locs_appearance adds</a></li><li class="depth-1"><a href="#on-a-mutable_appearance" data-for="on-a-mutable_appearance">On a /mutable_appearance</a></li><li class="depth-1"><a href="#iappearance--ma-on-an-image" data-for="iappearance--ma-on-an-image">I.appearance = MA on an image</a></li><li class="depth-1"><a href="#making-plain-images-lazy" data-for="making-plain-images-lazy">Making plain images lazy</a></li><li class="depth-0"><a href="#layout" data-for="layout">Layout</a></li><li class="depth-1"><a href="#the-same-bits-in-the-appearance-message" data-for="the-same-bits-in-the-appearance-message">The same bits in the appearance message</a></li><li class="depth-1"><a href="#the-two-bounding-boxes" data-for="the-two-bounding-boxes">The two bounding boxes</a></li><li class="depth-1"><a href="#what-unknown_68-is-not" data-for="what-unknown_68-is-not">What unknown_68 is not</a></li><li class="depth-0"><a href="#how-this-was-read" data-for="how-this-was-read">How this was read</a></li><li class="depth-1"><a href="#live-check" data-for="live-check">Live check</a></li><li class="depth-0"><a href="#the-misc-table-and-filters" data-for="the-misc-table-and-filters">The misc table and filters</a></li><li class="depth-1"><a href="#the-filter-record" data-for="the-filter-record">The filter record</a></li><li class="depth-1"><a href="#a-filter-as-a-value" data-for="a-filter-as-a-value">A filter as a Value</a></li><li class="depth-1"><a href="#turning-a-value-into-filters" data-for="turning-a-value-into-filters">Turning a value into filters</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../memory/get_server_mem_usage_analysis" class="internal">DungServer::GetServerMemUsage - Analysis (516.1669 / 516.1685 Windows)</a></li><li><a href="../../memory/turf_slot_intern_and_gc" class="internal">Turf Slot Interning and Garbage Collection</a></li><li><a href="../../reference/structs/animation_node" class="internal">AnimationNode</a></li><li><a href="../../reference/structs/atom_instances" class="internal">Atom Instance Structs (obj / mob / turf / area / image / client)</a></li><li><a href="../../reference/structs/linux_instance_bytes" class="internal">Linux Instance Byte Formulas (libbyond.so)</a></li><li><a href="../../reference/structs/resource_cache" class="internal">Resource cache</a></li><li><a href="../../reference/structs/value" class="internal">Value</a></li><li><a href="../../reference/structs/view_calc" class="internal">The view calculator behind view(), viewers() and hearers()</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../../vm/dmeow_runtime_semantics" class="internal">BYOND Runtime Semantics</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

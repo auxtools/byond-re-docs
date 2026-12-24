@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>BYOND 5.0 Version 516 Release Notes</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="BYOND 5.0 Version 516 Release Notes"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-23T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="BYOND 5.0 Version 516 Release Notes"/><meta name="twitter:description" content="Build 516.1694 Fixes (More Info) Dream Daemon With a large number of internal ID arrays in play, the runtime didn’t properly clear the invalid NONE ID on server load, which could cause crashes during world cleanup."/><meta property="og:description" content="Build 516.1694 Fixes (More Info) Dream Daemon With a large number of internal ID arrays in play, the runtime didn’t properly clear the invalid NONE ID on server load, which could cause crashes during world cleanup."/><meta property="og:image:alt" content="Build 516.1694 Fixes (More Info) Dream Daemon With a large number of internal ID arrays in play, the runtime didn’t properly clear the invalid NONE ID on server load, which could cause crashes during world cleanup."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/changelogs/byond_516"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/changelogs/byond_516"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/changelogs/byond_516"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Build 516.1694 Fixes (More Info) Dream Daemon With a large number of internal ID arrays in play, the runtime didn’t properly clear the invalid NONE ID on server load, which could cause crashes during world cleanup."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/changelogs/byond_516" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-47" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-47" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/changelogs/">changelogs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>BYOND 5.0 Version 516 Release Notes</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">BYOND 5.0 Version 516 Release Notes</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-23</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/version_splits" class="internal internal-link note-properties-link">reference/version_splits.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-23T00:00:00.000Z">Dec 23, 2026</time><span>47 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-h3"><h3 id="build-5161694" data-heading="Build 516.1694"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1694<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161694" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1694" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>With a large number of internal ID arrays in play, the runtime didn’t properly clear the invalid NONE ID on server load, which could cause crashes during world cleanup. (Vinylspiders)</li>
+<li><span class="list-bullet"></span>rgb() with null as the fourth argument (or named alpha) counted the value as explicit 0. This has also been fixed in the compiler for constant values. (Willox)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161693" data-heading="Build 516.1693"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1693<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161693" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1693" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>An old reference leak with certain outputs, like an explicit call to output() or browse_rsc(), was found. When the output action threw an error, the output target would leak a reference. (Lummox JR)</li>
+<li><span class="list-bullet"></span>icon.Size() never incremented the string or vector references it returned. Although icon.Size() is new to 516.1690, the underlying function that could return string values before also had this problem with strings. (Willox)</li>
+<li><span class="list-bullet"></span>Overloaded input and output operators could leak references when falling back on a default that threw an exception (e.g., “bad input source”). (Blue-tarpaulin)</li>
+<li><span class="list-bullet"></span>Input overloads could crash. (Blue-tarpaulin)</li>
+<li><span class="list-bullet"></span>sha1() still had a memory leak when reading files; the previous fix applied only to strings. (Blue-tarpaulin)</li>
+<li><span class="list-bullet"></span>Setting a filter at a numerical index didn’t properly remove an old filter of the same name. (Blue-tarpaulin)</li>
+<li><span class="list-bullet"></span>The temporary memory used by long argument lists when call_ext() was used with arglist() leaked memory and references. (Blue-tarpaulin)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Previous fixes to the ?. operator caused a regression to pointer operations when combined with the null-conditional operator. (Willox)</li>
+<li><span class="list-bullet"></span>The previous fix to the ||= and &amp;&amp; caused a surprising regression in which the wrong object could be targeted. (Willox)</li>
+<li><span class="list-bullet"></span>Var IDs reusing some of the built-in IDs like the . var could confuse the compiler, so they are now skipped in compilation just like NONE is now. (Blue-tarpaulin)</li>
+<li><span class="list-bullet"></span>Yet another loop label regression from 516.1690 was found, not caught in previous test cases. (MrManlkesbt)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161692" data-heading="Build 516.1692"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1692<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161692" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1692" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Mutable appearances could still lose references during a copy. (Willox)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: the ||= and &amp;&amp;= operators didn’t compile correctly. This was because of an attempted fix for a previously undiscovered bug, which should now function properly. (Willox)</li>
+<li><span class="list-bullet"></span>Regression: Some null-conditional expressions with the ?. ?: and ?[] operators could hang the compiler. (Willox)</li>
+<li><span class="list-bullet"></span>Another regression with compiling labeled loops was found. (MrManlkesbt)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161691" data-heading="Build 516.1691"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1691<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161691" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1691" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Profile times for “self” and “total” could be off by whole seconds in Linux. (Absolucy)</li>
+<li><span class="list-bullet"></span>Copying to a mutable appearance via its appearance var didn’t properly reference the original appearance, so if the original was deleted before the copy, the copy became invalid. (Willox)</li>
+<li><span class="list-bullet"></span>A bug in the new <code>#pragma</code> optimize prevented it from changing states properly. (Willox)</li>
+<li><span class="list-bullet"></span>Prefixed ++ and — operators could cause future bad reference errors when returning a new object from an overloaded operator proc, by not properly incrementing the reference. (Willox)</li>
+<li><span class="list-bullet"></span>Statement-only versions of the ++ and — operators (where prefix vs. postfix didn’t matter) behaved incorrectly on overload, assigning a garbage numerical value into the var. (Willox)</li>
+<li><span class="list-bullet"></span>The previous version’s fix to render_source and render_target refcounting in mutable appearances was incomplete, resulting in bad reference errors. (Willox)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon &amp; Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Animations with multiple steps including commands could cause hangs. (Absolucy)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The prior fix for the division operator was incomplete, and could miss cases like var/thing = x/10 when defining global vars. (Willox)</li>
+<li><span class="list-bullet"></span>Regression: Detecting labeled on for loops was broken for some cases where it wasn’t before, causing bogus compiler errors about the label not having an associated loop. There was also a related regression to a fix from BYOND 513 regarding labeled loops. (Willox)</li>
+<li><span class="list-bullet"></span>New cases of ?. misbehaving on the left-hand side of an assignment were discovered and fixed. (Willox)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161690" data-heading="Build 516.1690"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1690<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161690" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1690" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The default proc for Del(), required to be called by all instances, did not clear out the value of src in its overridden caller. In some cases, such as dealing with circular references, this could result in a “bad ref” error message. (West3436)</li>
+<li><span class="list-bullet"></span>ref() and possibly some other calls could bypass normal code that handled text formatting, causing the result to live on in the formatting buffer until the next such call. This confused internal variables used by Byondapi in subsequent calls to Byond_ToString(), making it overestimate the required buffer space. (Absolucy)</li>
+<li><span class="list-bullet"></span>call() on an object, when the arguments were specified as an arglist, could leak the reference count to the arglist. (TheChosenEvilOne)</li>
+<li><span class="list-bullet"></span>Thread manager shutdowns could crash with multiple tasks in the queue. (Azizonkg)</li>
+<li><span class="list-bullet"></span>Byondapi: Byond_AddGetStrId()‘s reference was poorly worded as to the fact that it refcounted strings, and the C++ wrapper for ByondValue’s string constructor and assignment operator was incorrectly incrementing the refcount. (A-112)</li>
+<li><span class="list-bullet"></span>sha1() didn’t free some temporary memory. (Blue-tarpaulin)</li>
+<li><span class="list-bullet"></span>Certain internal iterations through an alist could cause a crash. (Willox)</li>
+<li><span class="list-bullet"></span>Filter lists and instantiated filter references did not properly reference the object they belonged to, so the information could persist beyond that object’s lifespan and point to a new object inappropriately. (Willox)</li>
+<li><span class="list-bullet"></span>Labeling a while() or do-while() loop, nested inside a for(), could cause wrong behavior or crashes when continuing to the label. (Willox)</li>
+<li><span class="list-bullet"></span>for(thing in list) loops misbehaved inside a try block, where catching an error from inside the loop would leave the internal list stack in an incorrect state. This caused problems when a for-list loop was nested inside a try block, nested inside another for-list loop. (Willox)</li>
+<li><span class="list-bullet"></span>GIF files reported incorrect sizes. (MrManlkesbt)</li>
+<li><span class="list-bullet"></span>Code intended to skip over an invalid cache index for .dyn.rsc entries didn’t function as intended, so games that created enough runtime resources to surpass the 64K count could produce an incorrect index for one of the files. (Blue-tarpaulin)</li>
+<li><span class="list-bullet"></span>json_encode() was incorrectly handling characters from ASCII 1 to 31. (Francinum)</li>
+<li><span class="list-bullet"></span>Mutable appearances didn’t refcount changes to render_source and render_target correctly. (Willox)</li>
+<li><span class="list-bullet"></span>Mutable appearances constructed as a copy could leak references. (Willox)</li>
+<li><span class="list-bullet"></span>Setting the appearance var of a mutable appearance didn’t properly reference the new appearance. (Willox)</li>
+<li><span class="list-bullet"></span>Await calls to Byondapi were still somewhat incorrect, causing a reference leak in one place and a reference drop in another, due to a misalignment of the list of values to be decref’d. (Absolucy)</li>
+<li><span class="list-bullet"></span>Many operate-and-assign operator overloads didn’t work correctly, returning the original object instead of the result of the overload. This only was an issue for situations where the shift-operator overloads returned a different object or value other than src. (Tonty)</li>
+<li><span class="list-bullet"></span>Operator overloads didn’t pass thrown exceptions on to the parent procs. Although there was an intention behind this, it really isn’t relevant outside of the operator&quot;&quot; overload, so this behavior has been changed. (Tonty)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The compiler misinterpreted a slash as a path operator instead of division in some uncommon cases, such as when providing a default argument to a proc like proc/f(x = G/10). (Willox)</li>
+<li><span class="list-bullet"></span>The null-conditional ?. ?: and ?[] operators behaved incorrectly on the left-hand side of an assignment, when they were part of a longer chain like a?.f().x. (Willox)</li>
+<li><span class="list-bullet"></span>Global and static vars could accidentally end up with an invalid internal ID when crossing the 64K threshold. (Vinylspiders)</li>
+<li><span class="list-bullet"></span>Caching for some file operations in the compiler was not done where it could have been, which was particularly a problem on Linux machines where the compiler has to correct for case-sensitivity. (SpaceManiac)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Sound priority was being applied inverse to what was intended. (Blue-tarpaulin)</li>
+<li><span class="list-bullet"></span>Part of the HTTP client code was not threadsafe, where the underlying library was multithreaded. (Hry)</li>
+<li><span class="list-bullet"></span>Certain echo/environment settings could cause stereo sounds to become mono even if 3D positioning wasn’t in play. (Mr Melbert)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1690" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>DM Language</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>icon.Size() has been added, which returns a vector of the width and height. This is available in stddef.dm for new compilations.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>A new <code>#pragma</code> directive has been added to disable some optimizations. Currently this only applies to the optimizations on the ** operator.</p>
+<p><code>#pragma</code> optimize ** off</p>
+<p>In the future this will be expanded as more special optimizations get added.</p>
+</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The number of audio channels available for software mixing has been increased.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161689" data-heading="Build 516.1689"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1689<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161689" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1689" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The ~= and ~! operators had a regression in 516.1674, where overloading them returned incorrect and inconsistent results. (Tonty)</li>
+<li><span class="list-bullet"></span>Overloads of the input and output operators caused the arguments to leak references when falling back on default behavior via the ..() call. (Masterdan)</li>
+<li><span class="list-bullet"></span>When the server combined init procs between a child type and its parent, it failed to properly handle some var names that were munged by the compiler in order to avoid conflict with built-in IDs. (Drathek)</li>
+<li><span class="list-bullet"></span>Overloads of turn() were handled incorrectly. (Tonty)</li>
+<li><span class="list-bullet"></span>Reading the alpha var when a color matrix was present always returned 255, because the underlying 32-bit RGBA color was reset. Although alpha isn’t a constant when color matrices are present, the most sensible way to read the var is to use matrix[16}*255, rounded and clipped to the 0-255 range. Setting the alpha var when a matrix is present is already well-defined, by clearing the alpha row and replacing the alpha*alpha element with (new_alpha / 255). (Ter13)</li>
+<li><span class="list-bullet"></span>Adding named filters to an appearance, where a filter with the same name already existed, did not remove the old filter properly. (Ter13)</li>
+<li><span class="list-bullet"></span>pick(list) didn’t work properly on alists. (Laboredih123)</li>
+<li><span class="list-bullet"></span>Calling call_ext() with an arglist caused reference leaks for all of the arguments in the arglist. (Absolucy)</li>
+<li><span class="list-bullet"></span>Using call_ext() with await calls in an expression other than var assignment could produce incorrect results by leaving extra data on the stack for the resumed proc. (Absolucy)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Adding strings at compile-time was exhibiting O(N^2) behavior when looking for a new unused string ID, which was unnecessary. Additionally, strings in too sorted an order could cause imbalances in the string tree, which was never dynamically rebalanced, causing huge performance losses. This has also been fixed by forced rebalance of the tree when it gets past a certain depth. (Zewaka)</li>
+<li><span class="list-bullet"></span>When pick() was used with probability weights, a weight of 0 caused the compiler to get confused by both trying to skip over a useless block of code, and also include it in the calculations. This resulted in malformed compiled code that would break at runtime. For simplicity’s sake, the 0-weight blocks will always be compiled now. (Zewaka)</li>
+<li><span class="list-bullet"></span>Having too many unique var definitions could cause spurious “unused var” warnings while also causing incorrect compilation of the var path causing it. (Vinylspiders)</li>
+<li><span class="list-bullet"></span>Compilation didn’t work correctly on 64-bit Linux. (Absolucy)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Fullscreening windows via the is-fullscreen winset parameter didn’t work properly in several cases (this seems to have been a regression due to some earlier change), and fullscreening while maximized caused a system animation to get in the way. (Ter13)</li>
+<li><span class="list-bullet"></span>Setting is-minimized on a maximized window caused it to pop right back up. (Darkchrispee)</li>
+<li><span class="list-bullet"></span>Pitch-shifting sounds could end them prematurely. This has been solved by switching to a lower-quality FFT for the shift, until a more robust solution is found. (John007qwe)</li>
+<li><span class="list-bullet"></span>Using client-side icon rendering for images in the browser or output could break the regular renderer in some conditions involving render targets. (PowerfulBacon)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161688" data-heading="Build 516.1688"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1688<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161688" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1688" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Failed writes to a list that resulted in runtime errors could cause reference leaks. (Absolucy)</li>
+<li><span class="list-bullet"></span>alists didn’t decrement the reference counts of their list keys on destruction. (LemonInTheDark)</li>
+<li><span class="list-bullet"></span>The values_cut_xxxx() family of procs didn’t properly clean up references for associative keys that were removed from a regular associative /list, but did work correctly for an /alist. (Absolucy)</li>
+<li><span class="list-bullet"></span>Nested procs calling await functions in external libraries via call_ext() could wake incorrectly, ending the call chain prematurely while also leaking refs and memory. (Absolucy)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Very very large <code>#define</code> macro substitutions could get confused when the # prefix was used to make an argument into a string. (PapaMichael)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A stupid, stupid Microsoft bug was introduced in WebView2 that allows the cursor to be hidden while typing per system settings, but leaves it hidden for the rest of the application if the cursor is over a non-browser control, until the cursor reappears over the browser. Stupid, <em>stupid</em> Microsoft. (Coltrane97)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161687" data-heading="Build 516.1687"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1687<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1687" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>var/thing[-1] produced an out-of -memory error, although thing = new /list(-1) did not. (Ike709)</li>
+<li><span class="list-bullet"></span>Deleting the built-in instance of world.area at runtime would move turfs within that area into a null area. Although this appears to have been intentional behavior at some point, the idea of a turf without an area is too much of a weird edge case and shouldn’t be allowed to happen. Now in these situations, a new copy of world.area is created to take the old one’s place. (Null-FFFFFF)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A race condition in the HTTP client code was causing crashes in some cases when loading resources via preload_rsc. (Absolucy)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161686" data-heading="Build 516.1686"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1686<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161686" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1686" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Worlds with over 64K prototypes could sometimes crash or hang on startup. (Mos_ley.if)</li>
+<li><span class="list-bullet"></span>Passing an instantiated object instead of a number to initialize a multidimensional list could cause reference underflows, resulting in “bad ref” errors. (Ike709)</li>
+<li><span class="list-bullet"></span>Server-side resolution of “in world” verb parameters failed when the object being resolved had a name overridden by image.override. This prevented right-click menus from operating correctly with this type of verb on those objects. (Mr Melbert)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The :: operator compiled incorrectly in some cases where the var it referenced was a simple one-argument expression such as list(1). (MrManlkesbt)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161685" data-heading="Build 516.1685"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1685<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161685" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1685" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Null-conditional operators used on the left-hand side of an expression could fail in some unusual circumstances involving lists: specifically a case like <code>foo?.bar[1] += thing.proccall()</code>. (LemonInTheDark)</li>
+<li><span class="list-bullet"></span>The :: operator, when used for setting a var at compile time, could fail in some unusual circumstances when the first operand’s parent types hadn’t fully resolved their vars yet. (MoondancerPony)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161684" data-heading="Build 516.1684"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1684<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161684" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1684" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Messages just on the cusp of counting as a larger message could write incorrectly, causing a disconnect. (Inorien)</li>
+<li><span class="list-bullet"></span>The server didn’t always send updated information about changes to client.eye’s outermost container if it was inside of another movable. This was particularly noticeable in situations where multiple nested movables were used, like putting the player’s mob inside of an obj inside of another mob. (Alfalfascout)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>When changing a movable’s pixel or step offsets in the map editor, changes would always be applied relative to the base type’s values (if not 0) rather than as absolutes. Additionally, the value would display incorrectly in the edit pane when editing, and resetting the var to default didn’t work correctly. (Yusuke11)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161683" data-heading="Build 516.1683"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1683<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161683" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1683" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The default Exit() for areas didn’t call Uncross(), even though this was true of Enter/Cross. (Spookerton)</li>
+<li><span class="list-bullet"></span>Calling new() with an explicit empty arglist() caused a runtime error. (Tafe)</li>
+<li><span class="list-bullet"></span>When VIS_HIDE was present on a movable that was on a turf, where the turf was in visual contents of another object, the server could send bogus appearance IDs to the client which resulted in potentially unrelated appearances becoming corrupted. (Tonty)</li>
+<li><span class="list-bullet"></span>Subtracting an alist from itself didn’t clear the alist properly. (Laboredih123)</li>
+<li><span class="list-bullet"></span>Lookbehind assertions in regular expressions defined length by bytes instead of characters, which made proper assertions impossible when UTF-8 characters were in play. (Maxiemar)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Minor regression: The for(thing as() in list) pattern failed to compile with an empty expression error in 516.1682. Although this has always technically been undefined behavior, it’s common and useful enough to codify in the language, so the old behavior has been restored. (Lummox JR)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Removing a runtime-created browser control while it was focused could cause a crash. (Hry)</li>
+<li><span class="list-bullet"></span>Creating a new map control over a browser control at runtime would cause the browser to appear blank gray momentarily. (Hry)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161682" data-heading="Build 516.1682"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1682<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161682" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1682" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>BYOND Pager</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>When logged in as Guest on the pager, logging out didn’t update the login section to show the option to log in again, until you changed tabs. (Darkchrispee)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The command-line Dream Maker (dm.exe in Windows, DreamMaker in Linux) crashed when it had valid options other than -h to show help, but didn’t have a .dme to compile. (Furior)</li>
+<li><span class="list-bullet"></span>Empty expressions, typically caused by an empty <code>#define</code> macro in parentheses, could cause compiler crashes when used in binary operators such as before the :: operator. (Null-FFFFFF)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>MouseDrop() wasn’t sent in cases where a drop happened outside of the window, in a nonclient area like the titlebar, or on a control that wasn’t a valid drop zone. (Albro1)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161681" data-heading="Build 516.1681"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1681<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161681" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1681" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>vector.Copy() and pixloc.Copy() both failed to increment the reference count of the result from 0. Attempting to chain-call a proc on the resulting vector failed as a result. (Lummox JR)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker &amp; Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Broken CSS in client.script or .dms files was causing both the compiler and clients to freeze. (Randy Sandy)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161680" data-heading="Build 516.1680"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1680<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161680" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1680" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>BYOND Pager</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Links in the pager pointing to the website didn’t work whenever they directed to HTTPS. (Lunaofthemoon)</li>
+</ul></div>
+<div class="el-p"><p>Byondexe</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Multiple issues with the splash screen in Byondexe regarding WebView2 interaction were fixed. (Emmarae)</li>
+<li><span class="list-bullet"></span>Cyrillic installation paths didn’t work in Byondexe due to the wrapper not being Unicode-aware. (Vallat)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The fix to <a href="http://www.byond.com/forum/?post=2983319" class="external external-link">id:2983319<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> caused a regression with savefile.dir where it no longer worked with Find() or the in operator without copying the list first. (Lummox JR)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Scrollbars didn’t appear in an output control until you resized the containing window or scrolled up. (Lummox JR)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1680" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The BYOND JavaScript object in browser controls now has a Topic(params) member. It takes an object that gets converted into a parameter string.</li>
+<li><span class="list-bullet"></span>MIME types were missing for browser support for .mjs and .svg files.</li>
+<li><span class="list-bullet"></span>The browser control now has an inner-background-color parameter and can support transparency.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161679" data-heading="Build 516.1679"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1679<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161679" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1679" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: The garbage collection scan, also used to remap turfs, was broken for associative lists. This caused crashes in some cases. (Lummox JR)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The map editor was missing maptext vars for atoms, so they couldn’t be edited there. (Meme01)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Delayed animations could end up skipping to the end state until the animation actually started. (InsidPro)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1679" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A new “byond-ready” custom event will be dispatched to browser windows (dispatched to the window and to the document) when the internal BYOND JavaScript object is ready to use.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161678" data-heading="Build 516.1678"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1678<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161678" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1678" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Multiple garbage collector scan issues were identified and fixed in cases where the map shrinks. (Lummox JR)</li>
+<li><span class="list-bullet"></span>An error in pathfinding related to diagonal paths caused them to break early in certain situations. (Kozuma3)</li>
+<li><span class="list-bullet"></span>The recent garbage collection fix was ineffective when Del() had any local or internal vars set to the reference being deleted, such as when accessing vars on the object. Now the currently running proc’s vars are always checked during a deletion before scanning scheduled procs. (Ter13)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Animating client.color could cause existing client pixel offsets to disappear during the animation. (FKI)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161677" data-heading="Build 516.1677"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1677<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161677" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1677" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Hotfix: DM-CSS parsing of broken CSS could cause a hang. (RatedRCobra)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161676" data-heading="Build 516.1676"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1676<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161676" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1676" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Del() procs wreaked havoc on natural garbage collection (removal of existing refs) when a large number of sleeping/spawned procs were in the scheduler. This was due to some longstanding mistakes in the garbage collection code, preventing early bailout when refs were exhausted and not scanning the current proc first. (Ter13)</li>
+<li><span class="list-bullet"></span>Large isometric icons could flicker in and out of view due to math overflow errors on the server. (Dipic)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>CSS attributes that were supposed to take keywords as property values, e.g. vartical-align: middle, broke in newer versions if the word was quoted. This is technically correct CSS behavior but it’s less permissive than prior builds, so for cases where the distinction between keywords and string is irrelevant, quoted words are allowed.</p>
+<p>Additionally, CSS parsing has been improved to avoid barfing entirely if a single property fails to parse. (Ter13)</p>
+</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161675" data-heading="Build 516.1675"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1675<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161675" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1675" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: Equivalence operators for /matrix broke. (Zewaka)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: Atom-linked sounds with 0 distance didn’t respect the volume setting. (Bam4000)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161674" data-heading="Build 516.1674"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1674<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161674" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1674" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>When running a client proc and changing src.key or src.ckey var explicitly, a disconnect during the implicit call to Login() or Logout() wouldn’t end the original proc properly. (Vallat)</li>
+<li><span class="list-bullet"></span>Names with the \proper and \improper macros now have the format codes for them stripped out when the name gets embedded in another string, e.g. “\a [thing]” where thing.name is “\proper thing”. This prevents confusing situations where two strings appear to be identical but aren’t, because the format characters don’t print. (Amylizzlep)</li>
+<li><span class="list-bullet"></span>Reading directly from a savefile var created an empty buffer that was read as null when later reading an object. (Amylizzlep)</li>
+<li><span class="list-bullet"></span>The \a macro considered all datums gender-neutral even if they defined a gender var. (Amylizzlep)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>issaved() refused to compile properly for some read-only vars like datum.type. (Amylizzlep)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Breaking change: The wave filter has never rendered with the correct amplitude, always showing about half the distortion it’s supposed to. This has been corrected, but it will affect any games using wave filters. (Lummox JR)</li>
+<li><span class="list-bullet"></span>The download progress bar for resources delivered from an external file was no longer appearing. (Maintainer)</li>
+<li><span class="list-bullet"></span>Atom-linked sounds playing at infinite distance (usually due to the atom not being on the map) didn’t act as though they were playing, causing them to start as soon as the atom appeared instead of starting at the proper position. (Randy Sandy)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1674" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Byondapi</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p><strong>Breaking changes</strong>:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>Temporary references are no longer used; all references created in Byondapi calls are persistent.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Byond_LastError() has been changed completely, for thread-safety. It now takes a char* buffer and a pointer to buffer length, just like Byond_ToString() does. It returns true if the buffer is big enough, and fills the length pointer with the length of the string including a trailing null. There’s now a C++ wrapper function for this that returns a char const* from an internal allocated buffer.</p>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p>ByondValue in the C++ wrappers now works like so:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The data in the struct is considered to be incref’d already, and will decref in the destructor.</li>
+<li><span class="list-bullet"></span>ByondValue(CByondValue) constructor is an ATTACH constructor, meaning it doesn’t incref the value.</li>
+<li><span class="list-bullet"></span>ByondValue(char const *) constructor is an ASSIGN constructor that increfs the string.</li>
+<li><span class="list-bullet"></span>ByondValue::Clear() assigns null, so it decrefs the old value.</li>
+<li><span class="list-bullet"></span>Assignment operators always incref the incoming value and decref the old.</li>
+<li><span class="list-bullet"></span>Assign() and Attach() member functions are available for explicit assignment/attachment.</li>
+<li><span class="list-bullet"></span>ByondValue no longer inherits from CByondValue; it contains a CByondValue member. You should not write any inheritors for this class.</li>
+<li><span class="list-bullet"></span>Important: If you call the C version of Byondapi functions that return any data in CByondValue arrays, don’t pass a ByondValue array. The C call doesn’t know enough to decref the existing values. The C++-wrapped versions take care of this for you.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span>
+<p>In your library functions called by DM that use the C++ wrappers, the correct signature for your functions is now:</p>
+<p><code>BYOND_EXPORT ByondValueResult myfunction(u4c arg_count, ByondValue args[]);</code></p>
+<p>When you return a <code>ByondValue</code> it will auto-cast to the <code>ByondValueResult</code> type which will detach its reference for you.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Byond_SetLastError() added</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Byond_ListRemove added</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>ByondValue_Equiv added</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>ByondValue_DecTempRef removed</p>
+</li>
+</ul>
+</li>
+</ul></div>
+<div class="el-p"><p>DM Language</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Macros now have a pass-through parameter, valid currently for mouse macros only, that will execute the default action after a user-generated one.</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The params list for default mouse params can now be used in embedded macros. Its absence was a huge oversight.</li>
+<li><span class="list-bullet"></span>The screen-pos and screen-size parameters for window controls can now also be used globally. When used in a global context, they refer to the main display.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161673" data-heading="Build 516.1673"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1673<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161673" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1673" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Some complex expressions still didn’t work with the pointer dereference operator, when on the left-hand side of an expression. (Kozuma3)</li>
+<li><span class="list-bullet"></span>Dividing by null didn’t raise an error at compile time. (Amylizzlep)</li>
+<li><span class="list-bullet"></span>The ||= and &amp;&amp;= operators didn’t correctly rotate nodes to match the correct precedence of null-conditional operators like ?. and ?: (Amylizzlep)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: Maptext overflowing vertically was broken and resulted in cutting off lines that didn’t need to be cut off. This was mainly apparent with bottom-aligned text. (Cadis E. Di Raizel)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161672" data-heading="Build 516.1672"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1672<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161672" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1672" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The internal copy from alist() to a regular associative list() wasn’t pruning numerical elements correctly, resulting in a hang. (Drathek)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: DM-CSS parsing of font-family was broken, which could break other maptext styles. (Maintainer)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161671" data-heading="Build 516.1671"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1671<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161671" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1671" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: The fix for isinf() and isnan() was compiling incorrectly for non-constant cases, resulting in proc stack underflows. The behavior has now been fixed for all cases. (Amylizzlep)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161670" data-heading="Build 516.1670"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1670<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161670" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1670" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Byondapi</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The byondapi.h header wasn’t updated properly, resulting in the C++ wrappers not compiling. (ChillRaccoon)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The \roman and \Roman formatting options will give up and just print the number normally if a number is too big. (Amylizzlep)</li>
+<li><span class="list-bullet"></span>Opening a new database on the same /database object after running queries could cause a crash. (Amylizzlep)</li>
+<li><span class="list-bullet"></span>Regression (516.1668): time2text() was acting incorrectly with world.realtime values or anything in its vicinity, due to some faulty logic in how to handle small values in a world.timeofday range. This logic has been corrected. (Rio_Ioxnl)</li>
+<li><span class="list-bullet"></span>Out of memory errors in list.Insert() didn’t crash the proc, so they crashed the engine instead. (Ter13)</li>
+<li><span class="list-bullet"></span>splittext_char() didn’t work with trans-ASCII characters when given an empty delimiter, causing UTF-8 characters to be split up. (ChillRaccoon)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>callee, caller, and world didn’t work with nameof(). (Amylizzlep)</li>
+<li><span class="list-bullet"></span>isinf() and isnan() included an extra instruction that could cause incorrect behavior at runtime. (Amylizzlep)</li>
+<li><span class="list-bullet"></span>for(k,v in list) didn’t compile correctly when k,v were list elements rather than direct vars, e.g. for(mylist[1],mylist[2] in otherlist). (Amylizzlep)</li>
+<li><span class="list-bullet"></span>The compiler should have produced an error when using numeric keys in associative lists (except for alist(), where this is allowed), which resulted in runtime errors. (Maintainer)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The white-space CSS property was documented as working with maptext, but it had no effect. This has now been corrected so non-wrapping maptext can be handled properly. (Lummox JR)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1670" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Breaking change: In Byondapi, ByondValue_GetNum() now returns NaN instead of 0 if the value is not a number.</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A new cfg/seeker.txt option has been added to allow you to choose the file size limit for screenshots. Set screenshot-limit to a value such as 500M (default), 5M, 1G, etc., or 0 for no limit.</li>
+<li><span class="list-bullet"></span>Maptext now supports text-overflow in DM-CSS. Allowed values are clip, ellipsis, or a string. The default, for backward compatibility, is an empty string.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161669" data-heading="Build 516.1669"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1669<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161669" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1669" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: Macros were broken for some games after the fix applied in the previous version. (Lummox JR)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161668" data-heading="Build 516.1668"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1668<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161668" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1668" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Byondexe</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Byondexe games launched via Steam didn’t forward command-line arguments, especially when those arguments came from Steam’s URL format. As a result of multiple changes to fix this, mydream.exe has been updated; this also means it’s a larger size than before due to using a new compiler, which can’t be helped. (Lummox JR)</li>
+<li><span class="list-bullet"></span>Byondexe always turned on control_freak, which wasn’t documented. A new config setting has been added so this behavior can be disabled. (Lummox JR)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Areas currently in use by the visible map could be marked as no longer in use, messing up appearance updates. (Konlet)</li>
+<li><span class="list-bullet"></span>The caller var was incorrect on sleeping or reawakened procs. (LemonInTheDark)</li>
+<li><span class="list-bullet"></span>time2text() was still behaving incorrectly when given a value of 0, at odds with what the reference said. To get current time, null should be used. (Maxiemar)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The map editor fill tool could hang when filling an atom with blank icons. (Ter13)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Macros defined in a .dms included with the game itself were treated as local macros, so control_freak interfered with them. (Lummox JR)</li>
+<li><span class="list-bullet"></span>Icon bounds trimming was failing to account for the difference between display coordinates and the Cartesian coords used for big-icon visibility, causing pop-in for large icons with a large blank space at the top or bottom. (Ter13)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1668" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Byondapi: Byond_CreateListLen() has been added to make a new list with a given length, and Byond_CreateDimensionalList() to create 2D lists of lists and beyond.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161667" data-heading="Build 516.1667"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1667<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161667" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1667" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Setting the transform var on filters could cause heap corruption in Linux. The fact that it didn’t do so in Windows remains a complete mystery. (Sovexe)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>In the multi-font dialog used for skin controls, the left and right arrow buttons were accidentally reversed in their behavior. (Ter13)</li>
+<li><span class="list-bullet"></span>Icon states were trimmed of whitespace in the icon editor, but for some cases this was undesirable behavior so the space is no longer trimmed. (Ter13)</li>
+<li><span class="list-bullet"></span>The Copy Path option in the file tree was using backslashes, but forward slashes make more sense for use in single-quoted files. (F0lak)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Applying color matrices to a KEEP_TOGETHER group, plane master, etc. where alpha is pushed outside of 0-255 would result in weird visual effects. Color matrices now clamp alpha. (Ter13)</li>
+<li><span class="list-bullet"></span>Objects with a render_target starting with an asterisk could still appear on the map when nothing used them as a render_source, if they had a color matrix set. (James)</li>
+<li><span class="list-bullet"></span>Trimming icons’ visual bounds on the client to remove transparent areas also affected right-click menus. Now the original bounds are kept for right clicks. Also these bounds are not affected by filters or particles. (Absolucy)</li>
+<li><span class="list-bullet"></span>Applying a pixel offset to atoms could mess up some filter animations. (LordAndrew)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161666" data-heading="Build 516.1666"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1666<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161666" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1666" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: Output to world.log stopped working. (Bam4000)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161665" data-heading="Build 516.1665"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1665<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161665" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1665" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>BYOND Pager</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Links to games from the pager often used an incorrect URL. (Naruto 5292)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>world.Export() was returning null instead of the expected associative list for HTTP statuses that indicated a problem (e.g. 404). (InsidPro)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Turfs added to nested visual contents of a grandfather HUD object lost their relative positioning and appeared in the same place. (Mport2004)</li>
+<li><span class="list-bullet"></span>Changing vector.z at runtime through a var write caused incorrect behavior. (Dipic)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1665" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Breaking change:</strong> world.operator&lt;&lt; is no longer a fallback for output when another overload isn’t available. Instead, output is passed through each client who would have received it, so client.operator&lt;&lt; is where overloads should tend to be done instead. It really should always have been this way. The world.operator>> fallback for input has also been removed, since it was stupid.</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Sounds that are stopped prematurely now obey the on-preempt parameter instead of on-end.</li>
+<li><span class="list-bullet"></span>Support for the nonstandard app-region CSS property is now available in the browser control.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161664" data-heading="Build 516.1664"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1664<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161664" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1664" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Multiple parallel animations on the same filter could produce strange results. (R4d6)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1664" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>All</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>world.Export() now supports POST and https requests, and enhanced web request capabilities have been added across the entire software suite. <strong>Note to Linux users:</strong> This now requires you to install 32-bit libcurl.</li>
+</ul></div>
+<div class="el-p"><p>byondexe</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A new DebugBrowser parameter in byondexe will enable devtools ndd other options in the built-in browser.</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>By prefixing function names in call_ext() or load_ext() with “byond,await:” instead of just “byond:”, a new asynchronous Byondapi format is available. A Byondapi function called this way has a different format:</p>
+<figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light github-dark"><code data-language="c" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">extern</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;" data-token-type="string"> &quot;C&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> </span><span data-token-type="keyword">BYOND_EXPORT</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">void</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function"> MyFunction</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">int</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important"> n</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">, </span><span data-token-type="property">CByondValue</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important">v</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">[]</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">, </span><span data-token-type="property">CByondValue</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important">waiting_proc</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)</span></span></code></pre></figure>
+<p>Your library function can spawn a thread and pass the waiting_proc argument to it, and then when the operation is finished, you call <code>Byond_Return(waiting_proc, return_value)</code> to wake the caller back up.</p>
+</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161663" data-heading="Build 516.1663"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1663<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161663" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1663" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>BYOND Pager</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The Feed tab of the pager, and multiple links, had various problems due to scripting changes. The pager has undergone a substantial amount of work in this build to improve its scripting. (Darkchrispee)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Squares drawn by SEE_PIXELS or SEE_BLACKNESS were being culled from rendering in some situations due to incorrect visual bounds. (Crystalwarrior160)</li>
+<li><span class="list-bullet"></span>Browser controls’ internal window.screenX/Y parameters (as seen by JavaScript) didn’t update when the window/pane the browser was in moved. (Remind me)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161662" data-heading="Build 516.1662"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1662<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161662" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1662" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>BYOND Pager</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Several buttons in the pager, such as add/remove friend, didn’t work correctly. (Lunaofthemoon)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The fill tool in the map editor was using icon size rather than bounds as a guide to determine when to skip over tiles. This behavior has been changed to use bound width/height instead, except for non-movables. (F0lak)</li>
+<li><span class="list-bullet"></span>Selecting a group of tiles in the map editor and moving it, then placing it down, could not be undone in some cases. (F0lak)</li>
+<li><span class="list-bullet"></span>Vars set to a vector at compile time (initialized via init proc) didn’t appear in the map editor. (F0lak)</li>
+<li><span class="list-bullet"></span>Adding a new instance to the palette in the map editor did not update scrollbars properly, making it impossible to see new items in some situations. (Ter13)</li>
+<li><span class="list-bullet"></span>In the map editor’s instances list, “Generate instances from icon-states” didn’t work if the icon state for the atom didn’t exist in the icon file. This is most common when not specifying an icon_state and the icon has no default state to fall back on. (RootAbyss)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Setting window.is-fullscreen didn’t suppress size events during the transition. (Ter13)</li>
+<li><span class="list-bullet"></span>Certain window resize operations like snapping/tearing would enter a resize state but when exiting the resizing state the updated window size wasn’t necessarily recognized and didn’t fire off an on-size event. (Ter13)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161661" data-heading="Build 516.1661"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1661<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161661" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1661" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>BYOND Pager</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Multiple issues with the BYOND pager have been fixed, including inability to send messages or use the Feed tab properly. (Inuyashaisbest)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: Making (var_name in vars) un-slow also made it un-work. (Absolucy)</li>
+<li><span class="list-bullet"></span>The caller var could sometimes return a bogus /callee when it should have been null. (Ter13)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The type var wasn’t recognized as belonging to proc prototypes, as in callee.proc.type. (Ter13)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1661" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The BYOND object in built-in browser JavaScript now has a command() function as a shortcut for triggering a command via winset.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161660" data-heading="Build 516.1660"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1660<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161660" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1660" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>byondexe</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Several aspects of the byondexe scripts weren’t working correctly and needed to be updated. (James)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>Pixlocs didn’t normalize before reading their vars (loc, x, step_x, etc.), so in some situations they returned a value that was unexpected. (Ter13)</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Savefiles from newer versions than the current server weren’t properly being rejected. This will be fixed for servers going forward. (Lummox JR)</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Saving an alist() to a savefile would save it as a regular associative list, which was a problem for games that expected it to load as an alist(), especially if the alist used numeric keys.</p>
+<p><strong>Breaking change:</strong> Saving alist() going forward will force savefiles into 516.1660+ compatibility. You can set the savefile.byond_version or savefile.byond_build vars to older versions if you want to use the older list() format and maintain compatibility with older builds. (F0lak)</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Using the in operator to find a var in an object’s vars list was much slower than using Find(). (Spookerton)</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Code within Move() that auto-set dir based on a vector input was misbehaving when hosting in Dream Daemon as opposed to running/hosting in Dream Seeker. (Meme01)</p>
+</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Vars set to a matrix didn’t appear correctly in the map editor’s properties pane. (Lummox JR)</li>
+<li><span class="list-bullet"></span>In some cases, changing an object on the map and compiling, then undoing the change, could cause a wrong object to appear. (Lummox JR)</li>
+<li><span class="list-bullet"></span>The dialog for Pending Map Errors didn’t anchor the OK and Cancel buttons, so they didn’t move when resizing the window. (Jeannn)</li>
+<li><span class="list-bullet"></span>Leaving the new path blank in the Pending Map Errors dialog would not delete objects with the unrecognized path, but instead continue looping and asking for a change. (Inuyashaisbest)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161659" data-heading="Build 516.1659"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1659<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161659" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1659" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>byondexe</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Splash page content wasn’t appearing in standalone programs. (James)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Calling alist() without arguments could cause crashes in some uncommon situations. (Lummox JR)</li>
+<li><span class="list-bullet"></span>A fix for another gliding/camera issue in a strange edge case caused major problems in more common cases, and has been reverted. (Jeannn)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Objects with pixel or step offsets could sometimes disappear prematurely when scrolling in the map editor. (Lummox JR)</li>
+<li><span class="list-bullet"></span>In the map editor, pressing the middle mouse button to pan the map while dragging an object ended the drag prematurely. (Penot1971)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Objects that moved off the map didn’t set their relative sound position correctly for atom-linked sounds. Now they have an infinite distance and should mute. (BlackPeopleLover)</li>
+<li><span class="list-bullet"></span>Spell check was disabled from context menus in browser controls. (James)</li>
+<li><span class="list-bullet"></span>Client-side visual bounds were calculated incorrectly in KEEP_TOGETHER groups, especially when nested. This resulted in some objects being seen through opacity that shouldn’t have been. (F0lak)</li>
+<li><span class="list-bullet"></span>Arrow keys didn’t repeat when held down in the browser. (James)</li>
+<li><span class="list-bullet"></span>The highlight and shadow colors on tab controls were calculated incorrectly, except for grayscale colors. (Inuyashaisbest)</li>
+<li><span class="list-bullet"></span>Mouse xbuttons had the wrong parameters in mouse commands. (Jeannn)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161658" data-heading="Build 516.1658"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1658<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161658" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1658" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Panning in the map editor should have been implemented in the opposite direction, to act like holding and dragging the map around. (Vallat)</li>
+<li><span class="list-bullet"></span>The reference in Dream Maker failed to fix some links to make them work in the embedded browser. (Kozuma3)</li>
+<li><span class="list-bullet"></span>The auto-scroll at the edge of the map editor was causing the new panning feature to jitter. (F0lak)</li>
+<li><span class="list-bullet"></span>Map editor panning was acting incorrectly at certain zoom levels. (F0lak)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161657" data-heading="Build 516.1657"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1657<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161657" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1657" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Using ANIMATION_END_NOW on named animation sequences left their duration intact instead of shortening it to 0, causing unexpected results. (Silk Games)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The new progress meter for the compiler didn’t advance the map count when in the map parsing stage. (James)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The HSV/HSL/HCY color spaces didn’t clamp their non-hue inputs, which caused strange results for out-of-range values in rgb() and especially in color matrix filters. (SmArtKar)</li>
+<li><span class="list-bullet"></span>Atom-linked sounds had the wrong position when the linked atom was gliding. (Vallat)</li>
+<li><span class="list-bullet"></span>Icon animations on a turf didn’t carry over their correct start time when moving around the map. (Silk Games)</li>
+<li><span class="list-bullet"></span>Walking away from a map edge locked with EDGE_PERSPECTIVE caused a weird gliding jump. (Axerob)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1657" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>In the map editor, dragging the viewport with the middle mouse button will pan.</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A new read-only dpi parameter has been added to the skin, both globally and for window/pane controls. Its default value is 1, meaning 100% scaling. The parameter is unlisted, so it won’t appear when using an asterisk as the parameter in winget().</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161656" data-heading="Build 516.1656"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1656<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161656" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1656" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>icon_w/z offsets on a single-icon object in the object palette could cause the object’s image in the palette to be offset, instead of correctly accounting for the altered visual bounds. This also would potentially impact the map itself by incorrectly calculating visual bounds. (Jeannn)</li>
+<li><span class="list-bullet"></span>Incomplete fixes to broken paths in the map editor could cause the map to be destroyed. (F0lak)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Superseded animation sequences behaved erratically. (F0lak)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1656" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The compiler now has progress indicators in both the command-line and Dream Maker versions of the tool. Additionally, Dream Maker’s object tree generates and updates substantially faster.</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A new client command, .add-particles, can create a batch of particles on an existing particle set. This can be used to sync bursts of particle creation with animations, or do special effects in response to mouse events for example. The command format is .add-particles [ref] <em>count</em>, where the ref is an unquoted ref() string.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161655" data-heading="Build 516.1655"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1655<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161655" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1655" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>BYOND Pager</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Launching the pager directly after installation caused problems with browsers in games launched from that pager instance. Closing the pager and subsequently reopening it worked around the issue. (Drathek)</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Using vectors in particles without a generator was causing the message describing the particle set to become garbled, causing rendering issues on the client. (F0lak)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Commands in animation had multiple issues with playing at incorrect times or sometimes being lost. (This issue also has a server component.) (Ter13)</li>
+<li><span class="list-bullet"></span>When the only thing on the screen that’s changing was particles, resizing the map control could cause further updates not to appear. (F0lak)</li>
+<li><span class="list-bullet"></span>Some client commands stopped working from the Options &amp; Messages menu. (LordAndrew)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1655" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>DM Language</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Radial and angular blur filters both support an <code>offset</code> argument now. This is effectively a pixel radius within which no blurring happens, and anything outside that radius acts like it’s that many pixels closer to center (i.e. less blurred).</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161654" data-heading="Build 516.1654"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1654<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161654" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1654" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Regression: screen_loc with the CENTER keyword and an offset no longer parsed correctly. (F0lak)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161653" data-heading="Build 516.1653"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1653<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161653" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1653" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Animation start time was being set incorrectly by the server when animations were done during server startup. This caused any such animations to think they were starting later when rebooting the world. (James)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Changes to map control size could cause Dream Seeker to fall out of hardware rendering mode. (Hry)</li>
+<li><span class="list-bullet"></span>Sounds with 3D position that weren’t attached to an atom using the new atom-linked positioning could misbehave during SOUND_UPDATE, changing their apparent position or sometimes muting them. (Comicao1)</li>
+<li><span class="list-bullet"></span>When sound.atom referred to a turf, its relative coordinates weren’t set correctly and could include junk data, resulting in position errors. (Comicao1)</li>
+<li><span class="list-bullet"></span>Verbs with file|null types (where file could be icon, sound, etc.) resulted in infinite prompt loops when choosing no file (null), forcing either a file choice or a cancellation. (Ter13)</li>
+<li><span class="list-bullet"></span>Setting focus to a browser control while it was still initializing prevented the default input on the page from receiving focus. (Hry)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1653" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>DM Language</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The animate() proc now has a command parameter. (To use it, you MUST compile with the newest version.) The command, if specified, will run at the end of the given animation step. This can be used for sounds, for instance.</li>
+<li><span class="list-bullet"></span>A new screen_loc keyword, MIDDLE, acts like CENTER but in relation to the LEFT/RIGHT/TOP/BOTTOM keywords. That is, it acts like LEFT+50%, BOTTOM+50%, or both.</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The client .sound command now supports these parameters:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>falloff</strong></li>
+<li><span class="list-bullet"></span><strong>x</strong>, <strong>y</strong>, and <strong>z</strong></li>
+<li><span class="list-bullet"></span><strong>atom</strong>, as a reference string such as [0x200001b]</li>
+<li><span class="list-bullet"></span><strong>transform</strong>, as a list of 9 numbers separated by commas</li>
+</ul>
+</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161652" data-heading="Build 516.1652"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1652<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161652" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1652" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Overloading the output operator was pushing the result onto the stack, when the result should have been discarded. (Ter13)</li>
+<li><span class="list-bullet"></span>Internal islist tests for filter lists didn’t work correctly, so procs such as Copy() didn’t work on filter lists. (Sovexe)</li>
+<li><span class="list-bullet"></span>Setting the pixel_w argument in image() was applying it incorrectly to pixel_z, which would then get clobbered by the actual pixel_z argument if present. (LordAndrew)</li>
+<li><span class="list-bullet"></span>The server was not always re-sending area information that got garbage-collected by the client, which only happened in projects with a lot of areas on the map. (Meme01)</li>
+<li><span class="list-bullet"></span>Changes to client appearance (such as setting client.color) could cause the client to stop rendering the map until there was a noteworthy change to a mob. The server now makes sure to send the appropriate message to the client in these cases. (F0lak)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Writing to byondStorage now properly calls sync() on the appropriate storage item in any other browser windows for the same Dream Seeker session. Note that this will not synchronize across separate DS sessions that are both running. (Drathek)</li>
+<li><span class="list-bullet"></span>Running Dream Seeker with text-mode maps caused the maps not to appear, or to appear very distorted, as a result of icon positioning changes that weren’t forwarded properly to text mode. (Lummox JR)</li>
+<li><span class="list-bullet"></span>URLs starting with ? without a protocol in the browser would send topic messages twice. (Comicao1)</li>
+<li><span class="list-bullet"></span>KEEP_TOGETHER groups with large boundaries were causing renderer exhaustion. This has been improved with better handling of offscreen surfaces. An additional workaround is to use BLEND_INSET_OVERLAY on any objects that are children of the group. (Ter13)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161651" data-heading="Build 516.1651"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1651<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161651" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1651" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Calling del() on an object that was an index in an alist() would sometimes result in junkifying the alist tree and subsequently cause a crash. (F0lak)</li>
+<li><span class="list-bullet"></span>When setting focus to a browser control through winset(), the browser itself (the internal part) didn’t believe it was focused because the actual focus was on the outer window holding it. (Ter13)</li>
+<li><span class="list-bullet"></span>Too many winsets/wingets done via JavaScript could cause the browser to throttle them and stop responding. (Hry)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1651" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Breaking change: Byondapi references are now handled differently. Temporary references are still created for calls made in the main thread, and can be removed with the new function ByondValue_DecTempRef(). Byondapi calls made off-thread create persistent references, which <strong>must</strong> be removed with a later call to ByondValue_DecRef().</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Aliases defined in a .dms file previously didn’t run their new command back through the client’s frontend command parser, meaning they missed out on some commands such as .winset and on embedded wingets, and instead only worked with the backend parser for ordinary verbs. This has been changed, so an alias will now reroute commands properly.</li>
+<li><span class="list-bullet"></span>New inner-mouse-pos and outer-mouse-pos params have been added to every control. There is also a mouse-pos param that’s an alias for inner-mouse-pos. These are read-only, and represent the mouse coords relative to the upper left corner. Note that this will not be included when using * to read a control’s parameters; the mouse-pos params must be explicitly read.</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161650" data-heading="Build 516.1650"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1650<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161650" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1650" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The change to pixloc to include bounds wasn’t working when reading atom.pixloc for movables. Additionally, setting atom.loc to a pixloc directly didn’t work correctly with bounds. (Depressedmistake)</li>
+<li><span class="list-bullet"></span>Moving by a vector didn’t set the mover’s dir properly, which could result in either no changes, the correct dir being set when crossing tile boundaries, or diagonals causing a flop back and forth between cardinal directions. (Ter13)</li>
+<li><span class="list-bullet"></span>Rounding errors on the server could cause desync between a mob and the eye. (Depressedmistake)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The byondStorage options and BYOND object for JavaScript were lost when refreshing a browser page. (Hry)</li>
+<li><span class="list-bullet"></span>pixel_w/z weren’t accounted for in client-side visual bounds, causing some icons to pop in and out of view. (Ter13)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161649" data-heading="Build 516.1649"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1649<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161649" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1649" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>When for(k,v in list) had a non-associative list, it incorrectly acted as though the list was empty. (Albro1)</li>
+<li><span class="list-bullet"></span>Loading UTF-8 BOM encoded files with file2text() included the format leader. While technically “correct” behavior, it was completely unwanted, so the format leader is now removed. (Lummox JR)</li>
+<li><span class="list-bullet"></span>Creating vectors from strings had some problems with x and X characters, which were meant to behave just like commas. (Ter13)</li>
+<li><span class="list-bullet"></span>External calls made via the new load_ext() form were clearing junk data by mistake and failing to clear other data, resulting in small memory leaks, bad ref errors, and possible premature deletion of objects. (A-112)</li>
+<li><span class="list-bullet"></span>Breaking change: atom.pixloc now includes its bound_x/y offsets, so it’s equivalent to bound_pixloc(atom,SOUTHWEST). (Ter13)</li>
+</ul></div>
+<div class="el-p"><p>Dream Maker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The compiler’s parser failed to parse the expression .-1 correctly. Following the . path operator with a number is valid, but not with a negative number; this should be interpreted as a subtraction instead. (Ter13)</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>In servers with a huge number of procs, the command parser could get caught in an infinite loop in some cases and hang the client. (Mos_ley.if)</li>
+<li><span class="list-bullet"></span>URLs starting with ? didn’t work correctly in the browser. For safety you should always use the <a href="byond://" class="external external-link">byond://<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> protocol in front of such URLs anyway, but it was intended that 516 should continue to support old code that uses this. However the change that was meant to handle those URLs never got included, causing unexpected results for projects that relied on it. (Comicao1)</li>
+<li><span class="list-bullet"></span>Visual positions of movable atoms in visual contents were being offset from their parent if their bounds didn’t start at 0,0, which was an unintended departure from earlier versions. This will still happen however for the contents of turfs that are in visual contents, which is intended. (Zagros5000)</li>
+<li><span class="list-bullet"></span>Playing sounds with wait, and possibly other parameters, could cause a crash. (Comicao1)</li>
+<li><span class="list-bullet"></span>Files sent to the browser with UTF-8 BOM encoding loaded incorrectly when done via browse(). (James)</li>
+<li><span class="list-bullet"></span>screen_loc with map-edge keywords like RIGHT or BOTTOM with negative tile offsets caused the object not to display. (James)</li>
+<li><span class="list-bullet"></span>3D sounds were occasionally disappearing or sounding from the wrong place. (Baiomu)</li>
+<li><span class="list-bullet"></span>Changes to HUDs on secondary maps didn’t trigger a resize notification that would correctly display their bounds. (Axerob)</li>
+</ul></div>
+<div class="el-h3"><h3 id="build-5161648" data-heading="Build 516.1648"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Build 516.1648<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#build-5161648" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Fixes (<a href="http://www.byond.com/forum/?forum=5&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1648" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Breaking change: Previously, render_source replaced an icon with the render_target by anchoring to the center of the icon. This was stupid, because it created the need for hacky workarounds and it produced a ton of annoying bugs, but it was also unintuitive. Now, when render_source replaces an icon it anchors to the lower left, just as if you were simply using a different icon. (Lummox JR)</li>
+</ul></div>
+<div class="el-p"><p>Features (<a href="http://www.byond.com/forum/?forum=6&amp;command=search&amp;scope=local&amp;text=resolved%3a516.1648" class="external external-link">More Info<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>)</p></div>
+<div class="el-p"><p>DM Language</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>New screen_loc keywords have been added for specifying the edge of the HUD (including any extra tiles added by the HUD) rather than the edge of the map. These are SCREEEN_SOUTHWEST, SCREEN_NORTHEAST, etc. They work like the regular dir keywords but include HUD extensions. Note that HUD objects using these keywords will not extend the HUD any further.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Sounds can now be linked to atoms and move with you thanks to the sound.atom and sound.transform vars. The relative x,y of the atom to the listener (virtual eye) will be run through a 3x3 matrix in sound.transform and the resulting 3D position added to the sound’s existing x,y,z vars.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>A new animation flag, ANIMATION_END_LOOP, can be used to gracefully end the loop of a previous sequence when superseding it, or when stopping animation entirely.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>New icon_w and icon_z vars have been added to atoms, which specify the home position of the icon relative to the lower left corner. They act like negative pixel_w/z, except they are NOT inherited by any overlays, etc. They apply only to a single icon.</p>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p>New convenience procs have been added for doing fast operations on associative lists that hold numbers as their associated values, such as list(“apple”=3, “orange”=10). This is mainly to drive performance in certain games.</p>
+<p>The new procs are:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>values_sum: Returns a total of all associated numbers in the list</li>
+<li><span class="list-bullet"></span>values_product: Returns a product of all associated numbers in the list (1 if no numbers)</li>
+<li><span class="list-bullet"></span>values_dot: Returns a dot product of the numbers in two associative lists, by multiplying the numbers associated with matching values</li>
+<li><span class="list-bullet"></span>values_cut_under: Cuts all values from a list whose associated numbers are below a certain threshold</li>
+<li><span class="list-bullet"></span>values_cut_over: Cuts all values from a list whose associated numbers are above a certain threshold</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span>
+<p>lerp() has been added, which does interpolation at a lower level between two values of the same type: numbers, vectors, pixlocs, and matrix.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>sign() was tragically overlooked in the addition of new math procs to 515. This has been rectified.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>New proc vars, caller and callee (the latter referring to the proc itself), return information about running procs and can be used to access their information. These vars return a new /callee primitive object. This can be used to trace a call stack in a custom error handler, for instance.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>A new &lt;=> operator has been added. This returns negative if the first value is less than the second, 0 if they’re equal, or positive if the first value is greater.</p>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p>A new type of associative-only list, called alist(), can be used for improved performance in some cases where you want key-value pairs without other list baggage. Some differences from regular lists include:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>No random access (can’t get the Nth item)</li>
+<li><span class="list-bullet"></span>No duplicated “keys”</li>
+<li><span class="list-bullet"></span>Numbers can be used as keys</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span>
+<p>for(item,value in list) can now loop through the items in a list and grab the associated value at the same time.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>A new pragma directive, <code>#pragma syntax C</code>, allows you to specify C-like syntax for switch() or for for() loops. In switch(), this means you now have a case statement and fall-through behavior, with the break keyword ending a switch case. In for loops this means you can use the semicolon as a separator in place of a comma, so multiple statements can be chained together. These changes can be done individually or both together, and also respond to the pragma push/pop directives.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>load_ext() has been added to pre-load a function in an external library. The result of load_ext() can be passed to call_ext() as a single argument in place of call_ext(library_name, function_name).</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>astype() is a new proc that effectively acts as a built-in (istype(a,b) ? a : null), but faster. It’s mainly useful for situations where you want to conditionally call a proc, like <code>astype(player,/mob)?.Bounce()</code>.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>animate() now supports a tag argument for named animation sequences.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>A new /vector primitive has been added. This is (for now) a 2D or 3D numerical vector, and it has support in various movement procs. As a primitive, it doesn’t descend from /datum and can’t be overridden.</p>
+<p>The new vector() proc is used to create a vector.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>A new /pixloc primitive has been added, representing an x,y,z position including step_x/y offsets. It has support in various movement procs. As a primitive, it doesn’t descend from /datum and can’t be overridden.</p>
+<p>Additionally, an atom.pixloc var has been added. This can be used to directly read or (for movables) write an atom’s pixloc.</p>
+<p>The new pixloc() proc creates a pixloc, and bound_pixloc() grabs the pixloc of the center/edge/corner of an atom’s bounding box.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>filter() now accepts a name argument. Named filters can be looked up in the filter list for an atom by name instead of by index.</p>
+</li>
+</ul></div>
+<div class="el-p"><p>Dream Daemon</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Breaking change: The ~= and ~! operators now take associated values into account when checking associative lists.</li>
+<li><span class="list-bullet"></span>Byondapi: Byond_CRASH() has been added. Note that this will NOT trip any stack unwinding or error traps in your library.</li>
+</ul></div>
+<div class="el-p"><p>Dream Seeker</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p>A new winset option has been added for WebView2. Using a blank control name, you can send a browser-options parameter that’s a comma-separated list of the following:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>find: Make the Ctrl+F find option available</li>
+<li><span class="list-bullet"></span>devtools: Make devtools available, for debugging your HTML/CSS/JS</li>
+<li><span class="list-bullet"></span>zoom: Make zoom available</li>
+<li><span class="list-bullet"></span>refresh: Make the refresh option available</li>
+<li><span class="list-bullet"></span>byondstorage: Add a new API for saving data locally, since localStorage won’t really work<br/>
+The byondStorage API is actually three different items: hubStorage (shared with all instances of the same hub entry), serverStorage (specific to a hub and server URL), and domainStorage (serverStorage without including the port number). These have different uses depending on the game. They behave like localStorage in principle.</li>
+</ul>
+<p>Pages served through the browser control will also have access to a new BYOND JavaScript API which has two functions: BYOND.winset(id,params) and BYOND.winget(id,params); the latter returns a Promise and can be used with the await keyword.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>A new .sound command can be run on the client, for use in skins that might want to play a sound when interacting with the skin.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Breaking change: SIDE_MAP and ISOMETRIC_MAP have had changes to their positioning behavior. In SIDE_MAP, the lower left corner of the icon is now always anchored relative to the lower left corner of an object’s bounding box. In isometric, this is the left corner. This is contrary to old behavior that anchored southwest corner to southwest corner, because “southwest” isn’t always the lower left if client.dir changes.</p>
+<p>bound_x/y still exist but they act as negative offsets in pixel_w/z space, which is basically in keeping with old behavior. It’s actually preferable now that you don’t use bound_x/y, but just use pixel offsets which are inherited or else use the new icon_w/z vars.</p>
+</li>
+</ul></div>
+<div class="el-p"><p>Everything</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>Browser controls now use WebView2 instead of the old embedded IE. The old embedded IE code is still present but will be phased out during the beta.</p>
+<p>This is a massive step up for the engine since it means users are no longer tied to the ancient, horrendous Trident engine and its stupid, stupid issues.</p>
+</li>
+</ul></div>
+<div class="el-p"><p><a href="../../515" class="internal internal-link alias broken" data-slug="515">515 Release Notes</a> | <a href="../../reference/changelogs/" class="internal internal-link alias" data-slug="reference/changelogs/index">View All</a></p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#build-5161694" data-for="build-5161694">Build 516.1694</a></li><li class="depth-0"><a href="#build-5161693" data-for="build-5161693">Build 516.1693</a></li><li class="depth-0"><a href="#build-5161692" data-for="build-5161692">Build 516.1692</a></li><li class="depth-0"><a href="#build-5161691" data-for="build-5161691">Build 516.1691</a></li><li class="depth-0"><a href="#build-5161690" data-for="build-5161690">Build 516.1690</a></li><li class="depth-0"><a href="#build-5161689" data-for="build-5161689">Build 516.1689</a></li><li class="depth-0"><a href="#build-5161688" data-for="build-5161688">Build 516.1688</a></li><li class="depth-0"><a href="#build-5161687" data-for="build-5161687">Build 516.1687</a></li><li class="depth-0"><a href="#build-5161686" data-for="build-5161686">Build 516.1686</a></li><li class="depth-0"><a href="#build-5161685" data-for="build-5161685">Build 516.1685</a></li><li class="depth-0"><a href="#build-5161684" data-for="build-5161684">Build 516.1684</a></li><li class="depth-0"><a href="#build-5161683" data-for="build-5161683">Build 516.1683</a></li><li class="depth-0"><a href="#build-5161682" data-for="build-5161682">Build 516.1682</a></li><li class="depth-0"><a href="#build-5161681" data-for="build-5161681">Build 516.1681</a></li><li class="depth-0"><a href="#build-5161680" data-for="build-5161680">Build 516.1680</a></li><li class="depth-0"><a href="#build-5161679" data-for="build-5161679">Build 516.1679</a></li><li class="depth-0"><a href="#build-5161678" data-for="build-5161678">Build 516.1678</a></li><li class="depth-0"><a href="#build-5161677" data-for="build-5161677">Build 516.1677</a></li><li class="depth-0"><a href="#build-5161676" data-for="build-5161676">Build 516.1676</a></li><li class="depth-0"><a href="#build-5161675" data-for="build-5161675">Build 516.1675</a></li><li class="depth-0"><a href="#build-5161674" data-for="build-5161674">Build 516.1674</a></li><li class="depth-0"><a href="#build-5161673" data-for="build-5161673">Build 516.1673</a></li><li class="depth-0"><a href="#build-5161672" data-for="build-5161672">Build 516.1672</a></li><li class="depth-0"><a href="#build-5161671" data-for="build-5161671">Build 516.1671</a></li><li class="depth-0"><a href="#build-5161670" data-for="build-5161670">Build 516.1670</a></li><li class="depth-0"><a href="#build-5161669" data-for="build-5161669">Build 516.1669</a></li><li class="depth-0"><a href="#build-5161668" data-for="build-5161668">Build 516.1668</a></li><li class="depth-0"><a href="#build-5161667" data-for="build-5161667">Build 516.1667</a></li><li class="depth-0"><a href="#build-5161666" data-for="build-5161666">Build 516.1666</a></li><li class="depth-0"><a href="#build-5161665" data-for="build-5161665">Build 516.1665</a></li><li class="depth-0"><a href="#build-5161664" data-for="build-5161664">Build 516.1664</a></li><li class="depth-0"><a href="#build-5161663" data-for="build-5161663">Build 516.1663</a></li><li class="depth-0"><a href="#build-5161662" data-for="build-5161662">Build 516.1662</a></li><li class="depth-0"><a href="#build-5161661" data-for="build-5161661">Build 516.1661</a></li><li class="depth-0"><a href="#build-5161660" data-for="build-5161660">Build 516.1660</a></li><li class="depth-0"><a href="#build-5161659" data-for="build-5161659">Build 516.1659</a></li><li class="depth-0"><a href="#build-5161658" data-for="build-5161658">Build 516.1658</a></li><li class="depth-0"><a href="#build-5161657" data-for="build-5161657">Build 516.1657</a></li><li class="depth-0"><a href="#build-5161656" data-for="build-5161656">Build 516.1656</a></li><li class="depth-0"><a href="#build-5161655" data-for="build-5161655">Build 516.1655</a></li><li class="depth-0"><a href="#build-5161654" data-for="build-5161654">Build 516.1654</a></li><li class="depth-0"><a href="#build-5161653" data-for="build-5161653">Build 516.1653</a></li><li class="depth-0"><a href="#build-5161652" data-for="build-5161652">Build 516.1652</a></li><li class="depth-0"><a href="#build-5161651" data-for="build-5161651">Build 516.1651</a></li><li class="depth-0"><a href="#build-5161650" data-for="build-5161650">Build 516.1650</a></li><li class="depth-0"><a href="#build-5161649" data-for="build-5161649">Build 516.1649</a></li><li class="depth-0"><a href="#build-5161648" data-for="build-5161648">Build 516.1648</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../reference/vm/byondapi_refcounting" class="internal">Byondapi reference counting</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

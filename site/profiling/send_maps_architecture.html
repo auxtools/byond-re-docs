@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>How SendMaps works, and where its time goes</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="How SendMaps works, and where its time goes"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-20T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="How SendMaps works, and where its time goes"/><meta name="twitter:description" content="Read this before trying to make map sending faster on a busy server."/><meta property="og:description" content="Read this before trying to make map sending faster on a busy server."/><meta property="og:image:alt" content="Read this before trying to make map sending faster on a busy server."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/profiling/send_maps_architecture"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/profiling/send_maps_architecture"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/profiling/send_maps_architecture"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="Read this before trying to make map sending faster on a busy server."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="profiling/send_maps_architecture" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-30" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-30" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../profiling/">profiling</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>How SendMaps works, and where its time goes</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">How SendMaps works, and where its time goes</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">working</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-20</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/symbols/globals" class="internal internal-link note-properties-link">reference/symbols/globals.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../demowriter/demo_writer" class="internal internal-link note-properties-link">demowriter/demo_writer.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-20T00:00:00.000Z">Dec 20, 2026</time><span>30 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Read this before trying to make map sending faster on a busy server. It covers<br/>
+the per-tick client loop, the worker-thread pool that BYOND already ships, the<br/>
+built-in profiler that names 21 phases for you, and the two levers that turn<br/>
+out <strong>not</strong> to exist.</p></div>
+<div class="el-p"><p>Everything here was read off <code>libbyond.so</code> 516.1687 Linux in IDA; § “When the<br/>
+bytes leave” was also read on Windows. Addresses live<br/>
+in <a href="../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> and <a href="../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a>; this doc<br/>
+cites by name only.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="the-short-version" data-heading="The short version"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The short version<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-short-version" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Map sending on Linux is <strong>already multithreaded, four threads by default</strong>.<br/>
+The knob is a DreamDaemon command-line flag, not DM.</li>
+<li><span class="list-bullet"></span>Only the per-client serialization step runs on those threads. Everything else<br/>
+in the client loop stays on the main thread.</li>
+<li><span class="list-bullet"></span>BYOND already profiles this in 21 named phases. Use that before tuning<br/>
+anything.</li>
+<li><span class="list-bullet"></span>The per-client update-rate divisor is set by the <strong>client</strong>, over the network.<br/>
+DM cannot touch it.</li>
+<li><span class="list-bullet"></span>The client loop walks the <strong>peak</strong> number of concurrent players since startup,<br/>
+not the current number.</li>
+<li><span class="list-bullet"></span>A client’s update is written to its socket when <code>send_maps</code> finishes that<br/>
+client, which is not at a fixed point in the tick.</li>
+</ul></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="the-tick-path" data-heading="The tick path"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The tick path<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-tick-path" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>server_tick</code> calls <code>send_maps</code> exactly once per tick, and <code>send_maps</code> is the<br/>
+only thing that reads the map-thread count. The surrounding timing shape - the<br/>
+two rolling CPU averages that produce <code>world.map_cpu</code> - is already documented in<br/>
+<a href="../anchoring/semantic_function_patterns" class="internal internal-link" data-slug="anchoring/semantic_function_patterns">semantic_function_patterns.md</a>; don’t re-derive it.</p></div>
+<div class="el-p"><p><code>send_maps</code> itself is one big loop over client slots, then a join, then some<br/>
+cleanup:</p></div>
+<div class="el-pre"><pre><code>send_maps:
+  initial housekeeping
+  for slot in 0 .. client_slot_count:          # NOTE: high-water, see below
+      bracket the slot (thread-affinity marshal, not a lock)
+      skip if the slot is empty or the client is not fully connected
+      skip unless (slot + send_maps_tick_counter) % client[+0x90] == 0
+      per-client bookkeeping        # deleted images, HUD, statpanel, eye pos
+      if map_thread_count &lt;= 1:
+          send_maps_client()        # inline, on the main thread
+      else:
+          mark client as queued; queued_count += 1
+  if min(queued_count, map_thread_count) > 1:
+      send_maps_thread_dispatch(...)   # fork, then block until all workers done
+  else:
+      send_maps_thread_teardown(...)   # shut the pool down
+      for each still-queued client: send_maps_client_worker(slot)
+  drain DungThreadManager callbacks
+</code></pre></div>
+<div class="el-h3"><h3 id="when-the-bytes-leave" data-heading="When the bytes leave"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>When the bytes leave<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#when-the-bytes-leave" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Read on 516.1687 Linux and Windows, static only. No capture has timed it.</p></div>
+<div class="el-p"><p>A game connection does not write each message to its socket as it is built.<br/>
+<code>server_link_enable_send_hold</code> runs when the connection’s socket attaches. It<br/>
+turns Nagle’s algorithm off (<code>TCP_NODELAY</code>) and sets the connection’s hold flag<br/>
+(link <code>+0x28</code>). With the flag set, <code>client_socket_send_bytes</code> appends a write to<br/>
+the connection’s buffer and starts a one-shot timer, and the bytes stay there<br/>
+until one of these happens:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>What releases the held bytes</th><th>Where</th></tr></thead><tbody><tr><td>The per-tick flush: <code>client_flush_output(client)</code></td><td><code>send_maps_client_worker</code>, right after <code>send_maps_client</code> returns, and the <code>send_maps</code> client loop for a client it skips</td></tr><tr><td>The buffer reaches the threshold at link <code>+0x6C</code> on Linux (<code>+0x64</code> on Windows), 4096 bytes by default</td><td>inside <code>client_socket_send_bytes</code>; it writes everything held</td></tr><tr><td>The hold timer fires, 100 ms after the first held write by default (interval at link <code>+0x70</code>, <code>+0x68</code> on Windows)</td><td><code>client_socket_hold_timer_fired</code></td></tr><tr><td>The server finishes reading a batch of that client’s own messages</td><td><code>ClientSocket_recv_net_data</code> calls <code>client_socket_flush_held</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>So in a normal tick a client’s map update, and anything else written to it<br/>
+since the last flush, goes out when <code>send_maps</code> finishes that client. On a map<br/>
+worker thread <code>client_flush_output</code> cannot touch the socket, so it queues itself<br/>
+to the main thread (<code>DungThreadManager::Call</code>), and the write happens in the<br/>
+callback drains inside and right after <code>send_maps</code>.</p></div>
+<div class="el-p"><p>That moment is not at a fixed point in the tick. <code>server_tick</code> fires on a fixed<br/>
+timer grid (<a href="../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “VM core”), but <code>send_maps</code> runs<br/>
+after the sleeping procs and <code>world.Tick()</code>, so the flush lands later in a tick<br/>
+that did more work. This is the uneven spacing<br/>
+<a href="../resources/smooth_movement_5_4" class="internal internal-link broken" data-slug="resources/smooth_movement_5_4">smooth_movement_5_4.md</a> works around by burning CPU.</p></div>
+<div class="el-p"><p>Two setters for the threshold and the timer interval exist per client<br/>
+(<code>0x3EDD10</code> and <code>0x3EDD50</code> on Linux) and nothing calls them.</p></div>
+<div class="el-h3"><h3 id="the-worker-pool-is-a-real-fork-join" data-heading="The worker pool is a real fork-join"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The worker pool is a real fork-join<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-worker-pool-is-a-real-fork-join" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>send_maps_thread_dispatch</code> waits on a shared event for any previous batch,<br/>
+dispatches the new batch, then <strong>blocks again until that batch signals<br/>
+completion</strong>. So the jump past the teardown and the serial drain is correct,<br/>
+not a race: by the time <code>send_maps</code> continues, every worker has finished.</p></div>
+<div class="el-p"><p>The pool object is a <code>SendMapsThreads</code> - a real class name, recovered from the<br/>
+RTTI in the <code>.so</code>. Its vtable is what routes work to the threads:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:right;">vtable slot</th><th>Target</th><th>Role</th></tr></thead><tbody><tr><td style="text-align:right;">0</td><td><code>send_maps_threads_prepare</code></td><td>Pre-dispatch hook, run once per batch. Resets the shared work cursor at pool <code>+0x28</code> to 0</td></tr><tr><td style="text-align:right;">1</td><td><code>nullsub_45</code></td><td>Completion callback - <strong>a no-op for this pool</strong>, which is why the dispatcher only waits rather than doing anything on finish</td></tr><tr><td style="text-align:right;">2</td><td><code>send_maps_thread_entry</code></td><td><strong>The per-client worker body.</strong> A 10-byte thunk: take the client index out of the second argument, tail-jump to <code>send_maps_client_worker</code></td></tr><tr><td style="text-align:right;">3</td><td><code>send_maps_threads_claim</code></td><td><strong>Hands out work</strong>, called under the pool mutex. See below</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Slots 4 and 5 are per-thread begin/end hooks. Their targets were read but their<br/>
+behavior did not obviously match that role, so they are deliberately not named<br/>
+here.</p></div>
+<div class="el-h3"><h3 id="how-work-is-divided-and-why-it-genuinely-runs-in-parallel" data-heading="How work is divided, and why it genuinely runs in parallel"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How work is divided, and why it genuinely runs in parallel<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-work-is-divided-and-why-it-genuinely-runs-in-parallel" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Each pool thread loops: take the pool mutex, call <code>send_maps_threads_claim</code> to<br/>
+reserve a run of client indices, <strong>release the mutex</strong>, then run<br/>
+<code>send_maps_thread_entry</code> on each reserved index. The claim function is a shared<br/>
+cursor over client slots:</p></div>
+<div class="el-pre"><pre><code>cursor = pool[+0x28]                       # u16, reset to 0 per batch
+if cursor >= client_slot_count:   return 0                 # batch done
+if client_slot_count - cursor &lt; grain * thread_count:
+    pool[+0x28] = cursor + 1;     return 1                 # tail: one at a time
+pool[+0x28] = cursor + grain;     return grain             # bulk: grain at a time
+</code></pre></div>
+<div class="el-p"><p><code>grain</code> is the literal <code>4</code> that <code>send_maps</code> passes to the dispatcher. So threads<br/>
+grab four consecutive client slots at a time, dropping to one apiece near the<br/>
+end of the batch to even out the finish.</p></div>
+<div class="el-p"><p><strong>The mutex covers only the claim, never the work.</strong> Several threads therefore<br/>
+execute <code>send_maps_client_worker</code> - and so <code>send_maps_client</code> - at genuinely<br/>
+overlapping times. The last thread to finish decrements a counter at pool <code>+0x1C</code><br/>
+and signals the event the dispatcher is blocked on.</p></div>
+<div class="el-p"><p>Note the workers walk <em>client slot indices</em>, not a list of flagged clients, so<br/>
+they pay the same high-water cost the main loop does.<br/>
+<code>send_maps_client_worker</code> early-outs on any client that is not flagged.</p></div>
+<div class="el-p"><p><code>send_maps_client_worker</code> then calls <code>send_maps_client</code>, clears the client’s<br/>
+queued flag, and accumulates the “Per client” profiler phase. The serial drain<br/>
+in <code>send_maps</code> calls that same function directly, so single-threaded and<br/>
+multithreaded mode do identical work per client - the only difference is which<br/>
+thread it happens on.</p></div>
+<div class="el-h3"><h3 id="the-pool-needs-at-least-two-clients-due-in-the-same-tick" data-heading="The pool needs at least two clients due in the same tick"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The pool needs at least two clients due in the same tick<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-pool-needs-at-least-two-clients-due-in-the-same-tick" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The dispatch is gated on <code>min(queued_count, map_thread_count) > 1</code>. A client<br/>
+only reaches <code>queued_count</code> after passing the stagger check. So anything that<br/>
+spreads clients across ticks <strong>reduces</strong> available parallelism. With the default<br/>
+divisor of 1 every client is due every tick, which is exactly what the pool<br/>
+wants.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="the--map-threads-flag" data-heading="The -map-threads flag"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The <code>-map-threads</code> flag<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the--map-threads-flag" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Set during DreamDaemon startup, from either a <code>map-threads</code> config entry or a<br/>
+<code>-map-threads</code> command-line argument. The command line wins.</p></div>
+<div class="el-pre"><pre><code>DreamDaemon world.dmb -port 1234 -map-threads 8
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Value supplied</th><th><code>map_thread_count</code> becomes</th></tr></thead><tbody><tr><td>nothing at all</td><td><strong>4</strong></td></tr><tr><td><code>0</code> or <code>1</code></td><td>0 (fully single-threaded)</td></tr><tr><td><code>N >= 2</code></td><td>N, <strong>unclamped on this path</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The 64-thread ceiling everyone assumes exists lives in<br/>
+<code>DungServer::SetSendMapsThreadCount</code>, which <strong>nothing in the library calls</strong> -<br/>
+its only xref is a pointer-table entry. The startup parser applies no upper<br/>
+bound of its own, so a silly value is accepted. Don’t pass one.</p></div>
+<div class="el-p"><p>The option string is present in every locally available build, Linux and<br/>
+Windows, 1659 through 1687. It is not new in 1687, and a server that has never<br/>
+set it has been running four map threads all along.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="the-built-in-profiler-21-phases-and-which-are-which" data-heading="The built-in profiler: 21 phases, and which are which"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The built-in profiler: 21 phases, and which are which<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-built-in-profiler-21-phases-and-which-are-which" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>world.Profile(..., type=&quot;sendmaps&quot;)</code> reports 21 named phases. The names and<br/>
+their slot numbers come from the printer, which hardcodes an index per name, so<br/>
+this table is read rather than inferred.</p></div>
+<div class="el-p"><p><strong>Storage.</strong> <code>sendmaps_profile_root</code> is a pointer to a small controller. Its<br/>
+first field points at the counter array; each slot is 28 bytes, <code>count</code> as a<br/>
+<code>u32</code> at <code>+0</code> and <code>accumulated</code> as a <code>u64</code> at <code>+4</code>, and the array starts 8 bytes<br/>
+into the block - so slot <code>k</code>’s count sits at <code>+8 + 28k</code> and its accumulator at<br/>
+<code>+12 + 28k</code>. The allocator that builds this array sizes it as <code>28 * n</code> entries,<br/>
+which is an independent confirmation of the stride. <strong>A single enable byte at<br/>
+controller <code>+0x14</code> gates every timing block</strong> in both functions, so leaving<br/>
+profiling off costs nothing at all.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:right;">Slot</th><th>Phase</th><th>Measured in</th><th>What the segment actually does</th></tr></thead><tbody><tr><td style="text-align:right;">0</td><td><em>(whole SendMaps)</em></td><td><code>send_maps</code></td><td>Outermost span, start of tick to end</td></tr><tr><td style="text-align:right;">1</td><td>Initial housekeeping</td><td><code>send_maps</code></td><td>Pre-loop setup</td></tr><tr><td style="text-align:right;">2</td><td>Client loop</td><td><code>send_maps</code></td><td>The entire per-slot loop</td></tr><tr><td style="text-align:right;">3</td><td>Cleanup</td><td><code>send_maps</code></td><td>Post-join teardown, deferred <code>dec_ref_count</code> drain</td></tr><tr><td style="text-align:right;">4</td><td><strong>Per client</strong></td><td><code>send_maps_client_worker</code></td><td>Wraps all of <code>send_maps_client</code>. <strong>See the threading warning below</strong></td></tr><tr><td style="text-align:right;">5</td><td>Deleted images</td><td><code>send_maps</code></td><td>Per-client image-deletion pass</td></tr><tr><td style="text-align:right;">6</td><td>HUD update</td><td><code>send_maps</code></td><td>Per-client HUD pass: runs every 16th tick (<code>((slot + tick) / divisor) % 16 == 0</code>) or when <code>client[+0x98] &amp; 2</code> is set. Calls <code>client_hud_list_sync</code> (<code>0x422CF0</code>) to diff <code>client.screen</code> against the client’s synced HUD linked list (<code>client + 0x330</code>), then emits type 118 and type 216 messages via <code>msg_append_client_value</code> (<code>0x33F340</code>)</td></tr><tr><td style="text-align:right;">7</td><td>Statpanel update</td><td><code>send_maps</code></td><td>Per-client statpanel pass</td></tr><tr><td style="text-align:right;">8</td><td>Map data</td><td><code>send_maps</code></td><td>The section around the map send/dispatch</td></tr><tr><td style="text-align:right;">9</td><td>Check eye position</td><td><code>send_maps_client</code></td><td>Reads the client’s eye, walks to a turf</td></tr><tr><td style="text-align:right;">10</td><td>Update chunks</td><td><code>send_maps_client</code></td><td>Chunk bookkeeping</td></tr><tr><td style="text-align:right;">11</td><td>Send turfmap updates</td><td><code>send_maps_client</code></td><td>Two sites, both at the tail of the function</td></tr><tr><td style="text-align:right;">12</td><td>Send changed turfs</td><td><code>send_maps_client</code></td><td>Coordinate decode, turf hash lookups</td></tr><tr><td style="text-align:right;">13</td><td>Send turf chunk info</td><td><code>send_maps_client</code></td><td>Turf-id lookup and chunk descriptors</td></tr><tr><td style="text-align:right;">14</td><td>Look for movable changes</td><td><code>send_maps_client</code></td><td>Wraps slots 19 and 20, which run back to back on one shared timestamp. Starts where slot 13 (or 9) stops, ends at <code>0x3522D5</code>. Its own work beyond 19 and 20: two <code>client_atom_nodes_any_unseen</code> walks (obj and mob) and the slot 21 count</td></tr><tr><td style="text-align:right;">15</td><td>Send obj changes</td><td><code>send_maps_client</code></td><td>Message build + send</td></tr><tr><td style="text-align:right;">16</td><td>Send mob changes</td><td><code>send_maps_client</code></td><td>Message build + send</td></tr><tr><td style="text-align:right;">17</td><td>Send notable turf visual contents</td><td><code>send_maps_client</code></td><td><code>vis_contents</code> on turfs</td></tr><tr><td style="text-align:right;">18</td><td>Send pending animations</td><td><code>send_maps_client</code></td><td>Two sites</td></tr><tr><td style="text-align:right;">19</td><td>Check HUD/image visual contents</td><td><code>send_maps_client</code></td><td><code>0x353233</code> to <code>0x351826</code>, inside slot 14. Holds the three <code>client_atom_nodes_clear_seen</code> walks (obj, mob, turf trees), the <code>client.images</code> list at client <code>+0x138</code> (only images with <code>vis_contents</code> do work), the <code>client.screen</code> sorted linked list at <code>+0x338</code> (calls <code>client_atom_track_update</code> per obj/mob, counted in slot 21, and recurses into <code>send_maps_walk_vis_contents</code> when <code>vis_contents</code> is non-null), and a drain of a queue at <code>+0x22C</code> of turfs, objs, mobs and areas. 4 of <code>client_atom_track_update</code>’s call sites, plus the <code>vis_contents</code> walker <code>send_maps_walk_vis_contents</code></td></tr><tr><td style="text-align:right;">20</td><td>Loop through turfs in range</td><td><code>send_maps_client</code></td><td><code>0x351826</code> to <code>0x351C76</code>, right after slot 19. Skipped when the eye is not on a turf. Walks the arrays at client <code>+0x378</code>/<code>+0x37C</code>, then per flagged turf in view one <code>cell_tracking_node_lookup</code>, one <code>client_atom_track_update</code> + <code>send_maps_walk_vis_contents</code> per obj and mob on the turf, and when the turf has <code>vis_contents</code>, <code>client_turf_track_update</code> followed immediately by <code>send_maps_walk_vis_contents</code>; finally the eye’s own obj/mob. 6 call sites, plus <code>send_maps_walk_vis_contents</code></td></tr><tr><td style="text-align:right;">21</td><td>Movables examined</td><td><code>send_maps_client</code></td><td>A <strong>count</strong>, not a duration - how many movables were looked at</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Note the report order is <strong>not</strong> the order these run, and it is not the order<br/>
+the name strings sit in the binary either - slots 17 and 18 are swapped relative<br/>
+to the string table. Read the slot numbers, not the layout.</p></div>
+<div class="el-h3"><h3 data-heading="The &quot;Per client&quot; number lies when threading is on" id="the-per-client-number-lies-when-threading-is-on"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The “Per client” number lies when threading is on<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-per-client-number-lies-when-threading-is-on" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Slot 4 is accumulated inside <code>send_maps_client_worker</code>, which runs <strong>on the<br/>
+worker threads, concurrently and outside the pool mutex</strong> - see the claim<br/>
+mechanism above. Two consequences:</p></div>
+<div class="el-ol"><ol>
+<li><strong>It sums concurrent time.</strong> With four threads busy, slot 4 can report up to<br/>
+four times the wall-clock time that map sending actually cost. Compared<br/>
+against slot 0 or slot 2 it will look impossible.</li>
+<li><strong>The accumulate is a plain unlocked 64-bit read-modify-write.</strong> Several<br/>
+workers hit the same address with no <code>lock</code> prefix, so updates are lost and,<br/>
+on a 32-bit build where the <code>u64</code> is two stores, the value can tear.</li>
+</ol></div>
+<div class="el-p"><p>So <strong>profile with <code>-map-threads 1</code></strong> if you want slot 4 to mean anything.</p></div>
+<div class="el-p"><p><strong>Slots 14 to 18 and 20 have the same two problems.</strong> They are counted and<br/>
+accumulated inside <code>send_maps_client</code>, with the same unlocked adds, by whichever<br/>
+thread runs it. The other slots measured in that function (9 to 13, 19, 21)<br/>
+were not read; treat them as suspect too. Slots 0 to 3 and 5 to 8 are written<br/>
+in <code>send_maps</code>, on the main thread.</p></div>
+<div class="el-p"><p><strong>Use the profile before tuning.</strong> It says which phase dominates, and that<br/>
+decides whether more threads help at all - if a main-thread phase like<br/>
+<code>HUD update</code>, <code>Statpanel update</code> or <code>Deleted images</code> is your cost, raising<br/>
+<code>-map-threads</code> buys nothing, because those never leave the main thread.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="recording-major-phases-with-byond-tracy" data-heading="Recording major phases with byond-tracy"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Recording major phases with byond-tracy<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#recording-major-phases-with-byond-tracy" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>On Linux 516.1687, <a href="https://github.com/auxtools/byond-runtime/blob/main/crates/byond-tracy/README.md" class="external external-link">byond-tracy README<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> records 17 map-send<br/>
+phases directly (six whole-function detours plus eleven call-site sub-phase<br/>
+patches inside <code>send_maps</code> and <code>send_maps_client</code>), with a separate timeline<br/>
+row for each worker. It leaves <code>-map-threads</code> enabled and does not read or<br/>
+enable the built-in counters described above. <a href="https://github.com/auxtools/rtracy3" class="external external-link">rtracy3<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> replays those zones into Tracy, including the<br/>
+main thread’s dispatch-and-wait span. Add overlapping worker times only when<br/>
+asking how much work the workers did, not how long the main thread waited.</p></div>
+<div class="el-p"><p>The fixture verification is in <a href="../history/byond_tracy_send_maps_2026_10_16" class="internal internal-link broken" data-slug="history/byond_tracy_send_maps_2026_10_16">byond_tracy_send_maps_2026_10_16.md</a>,<br/>
+and the full sub-zoned live round measurement on Crimson Grid (~111 players,<br/>
+10 map workers) is in <a href="../history/crimson_grid_send_maps_profile_2026_12_20" class="internal internal-link broken" data-slug="history/crimson_grid_send_maps_profile_2026_12_20">crimson_grid_send_maps_profile_2026_12_20.md</a>.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="two-levers-that-do-not-exist" data-heading="Two levers that do not exist"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Two levers that do not exist<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#two-levers-that-do-not-exist" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="the-per-client-update-divisor-is-client-controlled" data-heading="The per-client update divisor is client-controlled"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The per-client update divisor is client-controlled<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-per-client-update-divisor-is-client-controlled" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Each client carries a byte at <code>+0x90</code> used as a divisor: the client is serviced<br/>
+only on ticks where <code>(slot + send_maps_tick_counter) % divisor == 0</code>. Servicing<br/>
+one client in every N ticks would obviously be a big saving, so it looks like a<br/>
+tempting DM knob.</p></div>
+<div class="el-p"><p>It is not one. Across the whole binary that byte has exactly <strong>two</strong> writers and<br/>
+<strong>one</strong> reader:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>client_slot_init</code> sets it to <code>1</code> when the slot is initialized.</li>
+<li><span class="list-bullet"></span><code>client_message_dispatch</code> case <code>0x17</code> overwrites it from an inbound<br/>
+<strong>client-to-server network message</strong>, forcing 0 up to 1 and clamping above<br/>
+255.</li>
+<li><span class="list-bullet"></span><code>send_maps</code> is the only code that reads it.</li>
+</ul></div>
+<div class="el-p"><p>So the client tells the server how often it wants map updates. No DM-reachable<br/>
+path writes it. Any plan that depends on staggering players from DM is dead, and<br/>
+per “The pool needs at least two clients” above, it would have fought the thread<br/>
+pool anyway.</p></div>
+<div class="el-p"><p><em>Not established:</em> what makes a client choose a divisor above 1. A low frame<br/>
+rate or a backgrounded window are both plausible and neither was checked.</p></div>
+<div class="el-h3"><h3 id="the-client-loop-is-opeak-players-not-ocurrent" data-heading="The client loop is O(peak players), not O(current)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The client loop is O(peak players), not O(current)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-client-loop-is-opeak-players-not-ocurrent" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>client_slot_count</code> is a high-water mark. <code>client_slot_alloc</code> first scans for a<br/>
+freed slot to reuse and only grows the array - <code>realloc</code>, then increment - when<br/>
+none is free. The count is written back down to zero in exactly one place, the<br/>
+full server teardown.</p></div>
+<div class="el-p"><p>So after a population spike the loop keeps walking the old peak forever. Each<br/>
+dead slot is cheap (a bounds check, a null check, and an early-out in the<br/>
+bracket helper) but not free, and the cost never comes back down until<br/>
+DreamDaemon restarts.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="what-this-means-in-practice" data-heading="What this means in practice"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What this means in practice<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-this-means-in-practice" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ol"><ol>
+<li>Turn on the sendmaps profiler under real load. It is the only thing that<br/>
+says where the time actually goes.</li>
+<li>Check whether <code>-map-threads</code> is being passed. If not, the server is on 4.</li>
+<li>Raise it only if the profile blames <code>Per client</code>. That is the phase the pool<br/>
+parallelises; nothing else is.</li>
+<li>If a main-thread phase dominates instead, fix that phase in DM - threads<br/>
+cannot help it.</li>
+<li>If “Send obj changes” or “Send mob changes” dominate, the lever is <strong>how many<br/>
+distinct atoms each client tracks</strong> - see <code>send_client_atom_deltas</code> below.</li>
+</ol></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="what-the-per-client-sender-spends-time-on" data-heading="What the per-client sender spends time on"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What the per-client sender spends time on<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-the-per-client-sender-spends-time-on" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>send_maps_client</code> is 9169 bytes with 299 call sites and 16 timing points. It<br/>
+has not been read line by line, but bucketing its calls between consecutive<br/>
+timing points identifies what each phase touches. The recurring helpers:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Helper</th><th>What it is</th></tr></thead><tbody><tr><td><code>client_by_index</code></td><td>Client-table lookup, called 23 times</td></tr><tr><td><code>msg_begin</code> / <code>msg_send_to_client</code></td><td>Build an outbound message with a type code, then hand it to the connection - or, off the main thread, marshal it there first</td></tr><tr><td><code>get_atom_a_by_id</code> / <code>get_atom_b_by_id</code></td><td>Bounds-checked index into the obj and mob tables. Both appear in the turf-walk and movable phases</td></tr><tr><td><code>get_area_by_id</code></td><td>Same for areas, in the HUD/image phase</td></tr><tr><td><em>(unnamed)</em> image-table lookup</td><td><code>image_table_ptr[id]</code> with a bounds check, same shape as the three above</td></tr><tr><td><em>(unnamed)</em> turf cell lookup</td><td>Hash-bucket walk over the turf table, masked by <code>cell_hash_bucket_mask</code>, with a presence bitmap checked first</td></tr><tr><td><em>(unnamed)</em> turf index to coords</td><td>Index to <code>(x, y, z)</code> by magic-reciprocal division on the map width and height</td></tr><tr><td><code>client_sent_pair_append</code></td><td>Appends a <code>(tag, id)</code> pair to a per-client “already told them about this” array - <strong>linear scan over the whole array on every call</strong>, <code>realloc</code> in steps of 4 when it fills</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two of the client’s fields are the per-client tracked-atom containers that the<br/>
+next section is about: <strong><code>client + 0x170</code> holds mobs and <code>client + 0x19C</code> holds<br/>
+objs</strong>. <code>send_maps</code> picks between them on the value tag - 2 for obj, 3 for mob,<br/>
+matching <a href="../reference/vm/type_predicates" class="internal internal-link" data-slug="reference/vm/type_predicates">type_predicates.md</a> - and <code>send_maps_client</code> hands them to<br/>
+<code>send_client_atom_deltas</code>.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="the-obj-and-mob-writer-send_client_atom_deltas" data-heading="The obj and mob writer: send_client_atom_deltas"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The obj and mob writer: <code>send_client_atom_deltas</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-obj-and-mob-writer-send_client_atom_deltas" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>send_client_atom_deltas</code> (4585 bytes, 194 basic blocks) writes the ten record<br/>
+sections of a type 7 or type 8 message<br/>
+. It is<br/>
+handed one of the client’s <strong>tracked-atom containers</strong> and a message its caller<br/>
+already started.</p></div>
+<div class="el-p"><p>Everything below was read on 516.1687 Linux. Where a paragraph says “the<br/>
+captures”, it was also checked against the 4,283 type 7 and 8 messages that<br/>
+decode in seeker-mcp’s recordings of a 516.1688 Linux server (2026-11-18), 14 of<br/>
+them at the 250 limit. Each recording has one client, and the map threads need<br/>
+two clients due in a tick, so the recordings only show the main-thread path.<br/>
+Not in any recording: a full section A, a client older than 514, and two or<br/>
+more records in one section G, H or J.</p></div>
+<div class="el-h3"><h3 id="the-container" data-heading="The container"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The container<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-container" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Each tracked-atom container is a <strong>red-black tree keyed on atom id</strong>, with a<br/>
+linked list running through it in ascending id order. The container’s <code>+4</code> is<br/>
+the first node of that list and each node’s <code>+0xC</code> is the next one.</p></div>
+<div class="el-p"><p>So <strong>lookups are O(log n)</strong>, and <code>atom_node_by_id</code> is a tree descent, not a scan.<br/>
+Hex-Rays renders that descent as a loop with a bare <code>++v5</code>, which reads like a<br/>
+linear walk and is not one.</p></div>
+<div class="el-p"><p>A node is 92 bytes (<code>0x5C</code>) and lives in the container’s own pool of node<br/>
+arrays. The container’s <code>+0</code> is the tree root, <code>+0x14</code> the number of arrays<br/>
+(“chunks”), <code>+0x18</code> the chunk table (8 bytes each: first slot, live nodes in<br/>
+it) and <code>+0x20</code> the slots per chunk. Every live node is in the list, and every<br/>
+free slot holds <code>0xFFFF</code> at <code>+0x18</code>, so a sweep of the chunks finds exactly the<br/>
+listed nodes: byond-runtime’s <code>crates/byond-speedups</code> relies on that, and its <code>check</code> mode<br/>
+compares the two on every tick (<a href="https://github.com/auxtools/byond-runtime/blob/main/crates/byond-speedups/README.md#map-sending" class="external external-link">byond-speedups README, Map sending<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a>).<br/>
+What the writer and the differ read:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>Holds</th></tr></thead><tbody><tr><td><code>+0x0C</code></td><td>Next node in id order</td></tr><tr><td><code>+0x14</code></td><td>The node’s index in the pool</td></tr><tr><td><code>+0x18</code></td><td><code>u16</code>, the tree color. <code>0xFFFF</code> marks a free pool slot</td></tr><tr><td><code>+0x1C</code></td><td>Atom id</td></tr><tr><td><code>+0x20</code></td><td>Appearance id</td></tr><tr><td><code>+0x24</code>, <code>+0x28</code></td><td>The atom’s <code>loc</code>, as a Value’s tag and data</td></tr><tr><td><code>+0x2C</code></td><td>Id of the next thing on the same tile, <code>0xFFFF</code> for none</td></tr><tr><td><code>+0x30</code></td><td><code>u16</code> serial, copied from atom <code>+0xA0</code></td></tr><tr><td><code>+0x32</code></td><td><code>u16</code>, the atom’s change counter (atom <code>+0xA2</code> on Linux, <a href="../demowriter/recorder_516#where-per-atom-state-lives-obj-and-mob" class="internal internal-link alias broken" data-slug="demowriter/recorder_516" data-filtered="ExplicitPublish">demowriter/recorder_516.md > Where per-atom state lives (obj and mob)</a>) as of the last diff</td></tr><tr><td><code>+0x34</code></td><td>Four <code>i16</code> pixel offsets</td></tr><tr><td><code>+0x3C</code></td><td>Four <code>u16</code> bounds</td></tr><tr><td><code>+0x44</code>, <code>+0x46</code>, <code>+0x48</code></td><td><code>i16</code> step x, <code>i16</code> step y, one <code>f32</code></td></tr><tr><td><code>+0x4C</code></td><td><code>u16</code> flag word, below</td></tr><tr><td><code>+0x4E</code></td><td><code>u16</code> revision of the atom’s <code>vis_contents</code></td></tr><tr><td><code>+0x50</code></td><td>Pointer to the atom’s own <code>vis_contents</code> vector, null for none</td></tr><tr><td><code>+0x54</code>, <code>+0x58</code></td><td>The <code>particles</code> datum’s id, and its <code>u16</code> generation</td></tr><tr><td><code>+0x5A</code></td><td><code>u8</code> dir</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The flag word:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Bit</th><th>Meaning</th><th>Cleared by</th></tr></thead><tbody><tr><td><code>0x01</code></td><td>dir changed</td><td>section D</td></tr><tr><td><code>0x02</code></td><td>loc changed</td><td>section B</td></tr><tr><td><code>0x04</code></td><td>the next-on-tile link changed</td><td>section C</td></tr><tr><td><code>0x08</code></td><td>appearance changed</td><td>section E</td></tr><tr><td><code>0x10</code></td><td>the scan saw this atom on this tick</td><td><code>client_atom_nodes_clear_seen</code>, at the start of the next <code>send_maps_client</code></td></tr><tr><td><code>0x20</code></td><td>new: the client was never told about it</td><td>section B</td></tr><tr><td><code>0x40</code></td><td>pixel offsets changed</td><td>section F</td></tr><tr><td><code>0x80</code></td><td>bounds changed</td><td>section G</td></tr><tr><td><code>0x100</code></td><td>step changed</td><td>section H</td></tr><tr><td><code>0x400</code></td><td><code>vis_contents</code> changed</td><td>section I</td></tr><tr><td><code>0x800</code></td><td>particles changed</td><td>section J</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>0x200</code> is not touched by any function read here.</p></div>
+<div class="el-h3"><h3 id="what-sets-the-flags" data-heading="What sets the flags"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What sets the flags<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-sets-the-flags" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>client_atom_track_update</code> is the find-or-create and the differ, called from<br/>
+<strong>17 sites</strong>, most of them inside <code>send_maps_client</code>’s scan of what is in view.<br/>
+Per atom it finds or creates the node (<code>client_atom_node_find_or_insert</code>) and<br/>
+sets <code>0x10</code>. It then stops, unless the node is new, the atom’s serial or change<br/>
+counter differs from the node’s copy, or the next-on-tile id differs.</p></div>
+<div class="el-p"><p>Past that test it compares each cached field with the atom and sets one flag per<br/>
+field that differs. A changed serial (a new node, or an id BYOND gave to a new<br/>
+object) sets <code>0x7F</code> in one go and resets the cached pixel, bounds and step<br/>
+fields to the defaults. It returns the flag word masked with <code>0xDCF</code>, which is<br/>
+the nine section bits B to J.</p></div>
+<div class="el-h3"><h3 id="when-the-writer-runs-at-all" data-heading="When the writer runs at all"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>When the writer runs at all<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#when-the-writer-runs-at-all" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>send_maps_client</code> ORs those return values together per container. When the<br/>
+result is zero it calls <code>client_atom_nodes_any_unseen</code>, which walks the list<br/>
+until the first node without <code>0x10</code>. A container with no change reported and no<br/>
+unseen node gets no message that tick, and the writer does not run for it.</p></div>
+<div class="el-p"><p>Two things override that. A flag in <code>send_maps_client</code> that was not traced<br/>
+forces both containers. For mobs, a type 7 message whose header changed (the<br/>
+eye moved, for one) carries the sections whatever the container’s state.</p></div>
+<div class="el-p"><p>So the writer’s cost is paid on ticks where at least one obj, or at least one<br/>
+mob, that the client tracks changed or left. On such a tick the cost follows<br/>
+<strong>how many atoms the client tracks</strong>, not how many changed.</p></div>
+<div class="el-p"><p>The captures fit that. A ghost walking around got 90 type 8 messages in 20 s<br/>
+(<code>walk1</code>), and a client that sat in the lobby and then observed got 97 in 137 s<br/>
+(<code>move1</code>); a tgstation server ticks 20 times a second by default. A player in a<br/>
+round got 3,135 in 158 s (<code>session1</code>), about one a tick: 1,534 held records only<br/>
+in sections B to F and 1,452 only in section A. 66 type 8 messages carry ten<br/>
+empty sections, 58 of them in <code>move1</code>: the writer ran and found nothing. The<br/>
+untraced flag or the prune would each explain those; which it was is not known.</p></div>
+<div class="el-h3"><h3 id="one-section-per-walk-ten-sections" data-heading="One section per walk, ten sections"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>One section per walk, ten sections<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#one-section-per-walk-ten-sections" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The writer first calls <code>prune_dead_atom_nodes</code>, which walks the list and frees<br/>
+every node that is new and unseen (<code>&amp; 0x30 == 0x20</code>): the client never heard of<br/>
+those, so nothing is sent. Then it writes ten sections in a fixed order. Each<br/>
+normally walks the whole list from the first node and collects the nodes that<br/>
+qualify.</p></div>
+<div class="el-p"><p>Every record starts with the atom id as a <code>u32</code> and the serial as a <code>u16</code>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Section</th><th>Collects nodes with</th><th>Rest of the record</th><th>Afterwards</th></tr></thead><tbody><tr><td>A</td><td><code>0x10</code> clear</td><td>nothing</td><td>Frees the node (<code>client_atom_node_erase_regparm</code>)</td></tr><tr><td>B</td><td><code>0x02</code></td><td><code>u16</code> x, <code>u16</code> y, <code>u16</code> z from <code>turf_value_to_coords</code>; all <code>0xFFFF</code> when <code>loc</code> is not on the map</td><td>Clears <code>0x02</code> and <code>0x20</code>, <strong>sets <code>0x04</code></strong></td></tr><tr><td>C</td><td><code>0x04</code></td><td><code>u32</code> next-on-tile id</td><td>Clears <code>0x04</code></td></tr><tr><td>D</td><td><code>0x01</code></td><td><code>u8</code> dir</td><td>Clears <code>0x01</code></td></tr><tr><td>E</td><td><code>0x08</code></td><td><code>u32</code> appearance id</td><td>Clears <code>0x08</code>, then calls <code>appearance_send_to_client</code> unless the id is <code>0xFFFF</code></td></tr><tr><td>F</td><td><code>0x40</code></td><td>four <code>i16</code></td><td>Clears <code>0x40</code></td></tr><tr><td>G</td><td><code>0x80</code></td><td>four <code>u16</code></td><td>Clears <code>0x80</code></td></tr><tr><td>H</td><td><code>0x100</code></td><td><code>i16</code>, <code>i16</code>, <code>f32</code></td><td>Clears <code>0x100</code></td></tr><tr><td>I</td><td><code>0x400</code></td><td><code>u16</code> count, then a <code>u8</code> tag and <code>u32</code> id per entry, read from the atom’s vector through the node’s pointer; a null pointer writes count 0</td><td>Clears <code>0x400</code></td></tr><tr><td>J</td><td><code>0x800</code></td><td>whatever <code>particles_write</code> appends for the node’s datum id</td><td>Clears <code>0x800</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>After J comes one byte, the <code>more_pending</code> flag described below.</p></div>
+<div class="el-p"><p>Each section’s <code>u8</code> count is written as 0 first and patched once the records are<br/>
+in.</p></div>
+<div class="el-p"><p>Three of these do more than append bytes:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Section A frees nodes while it emits.</strong> A node without <code>0x10</code> never reaches<br/>
+another section, whatever other flags it carries.</li>
+<li><span class="list-bullet"></span><strong>Section B sets the flag section C reads.</strong> Every atom in B is therefore also<br/>
+in C of the same message. In the captures all 13,779 B records have a C record<br/>
+in the same message, in the same order.</li>
+<li><span class="list-bullet"></span><strong>Section E sends other messages.</strong> <code>appearance_send_to_client</code> sends a type<br/>
+38 message the first time this client is told about an appearance, nested<br/>
+appearances first. That happens while the type 7 or 8 message is still being<br/>
+built, so the client gets the appearance before the message that names it.</li>
+</ul></div>
+<div class="el-p"><p>Sections I and J read live data when they emit: the atom’s <code>vis_contents</code> vector<br/>
+and the <code>particles</code> datum’s vars.</p></div>
+<div class="el-h3"><h3 id="the-version-checks" data-heading="The version checks"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The version checks<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-version-checks" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The writer compares the client’s BYOND version at client <code>+0x10</code>, and hands the<br/>
+build at <code>+0x14</code> to <code>particles_write</code>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Client version</th><th>Effect</th></tr></thead><tbody><tr><td>below 511</td><td>F drops its third <code>i16</code>, H drops its <code>f32</code></td></tr><tr><td>below 512</td><td>B drops z. Section I is not written</td></tr><tr><td>below 514</td><td>Section J is not written</td></tr></tbody></table></div></div>
+<div class="el-p"><p>A skipped section’s flag is never cleared. Every client a 516 server meets in<br/>
+practice is past all three.</p></div>
+<div class="el-h3"><h3 id="the-250-limit" data-heading="The 250 limit"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The 250 limit<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-250-limit" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>A walk holds at most 250 nodes, taken in ascending id order. Once it holds 250,<br/>
+a later node that qualifies and whose next-on-tile id is <code>0xFFFF</code> replaces the<br/>
+last one held. Why that rule exists was not worked out. In the captures every<br/>
+full section B ends on a record whose next-on-tile id is <code>0xFFFF</code>, and through a<br/>
+run of full messages that last id goes down from one message to the next.</p></div>
+<div class="el-p"><p>A full section changes what the rest of the message holds:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>What filled up</th><th>Effect</th></tr></thead><tbody><tr><td>A, with 250 departures</td><td>Sections B to J are written empty</td></tr><tr><td>B, with 250 records</td><td>Sections C to J do not walk the list. Each takes its records from B’s 250 nodes only</td></tr><tr><td>Any of C to J, on its own walk</td><td>Nothing else changes</td></tr></tbody></table></div></div>
+<div class="el-p"><p>All three set <code>more_pending</code>.</p></div>
+<div class="el-p"><p>The B rule keeps a new thing’s records together: its position, tile link, dir,<br/>
+appearance and pixel offsets go out in one message, and a thing that did not fit<br/>
+in B gets none of them yet. In the 14 recorded messages with a full B, every<br/>
+record in C to I names an id from that message’s B.</p></div>
+<div class="el-h3"><h3 id="the-caller-loops-while-more_pending-is-set" data-heading="The caller loops while more_pending is set"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The caller loops while <code>more_pending</code> is set<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-caller-loops-while-more_pending-is-set" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The caller starts the message, writes its header, walks the container’s pool for<br/>
+nodes with <code>0x20</code> (appending some of them to the client’s sent-pair list through<br/>
+a test that was not read), calls the writer and sends the message. The header is<br/>
+one flags byte and up to two <code>u16</code> for type 8, and the long view header for<br/>
+type 7.</p></div>
+<div class="el-p"><p>When the writer sets <code>more_pending</code> the caller builds and sends another message<br/>
+of the same type at once, and repeats until the flag comes back clear. One check<br/>
+can end the loop early, the function at <code>0x3F00E0</code>. It only ever says stop on<br/>
+the main thread, so with map threads on, a backlog drains completely inside one<br/>
+tick. That is from the code alone: no capture ran on a map thread. What the<br/>
+function tests on the connection was not read. In the captures the next message<br/>
+of a backlog followed within 25 ms twelve times out of fourteen, and after<br/>
+0.41 s and 1.74 s the other two. A mob loop that ends with<br/>
+the flag clear sets bit 0 of client <code>+0x3AA</code>.</p></div>
+<div class="el-p"><p>There are two copies of this loop per container, and one tick runs one of them:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Container</th><th>Loops</th><th>Profiler phase</th></tr></thead><tbody><tr><td>objs, <code>client + 0x19C</code></td><td>Two in <code>send_maps_client</code>: one writes a type 8 header with flag bits set, the other a flags byte of 0</td><td>Both inside “Send obj changes”</td></tr><tr><td>mobs, <code>client + 0x170</code></td><td>Two in <code>send_client_mob_changes</code>: one for a changed type 7 header, one for an unchanged header</td><td>”Send mob changes”</td></tr></tbody></table></div></div>
+<div class="el-p"><p>“Send notable turf visual contents” does not call the writer.</p></div>
+<div class="el-h3"><h3 id="how-many-walks-that-is" data-heading="How many walks that is"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How many walks that is<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-many-walks-that-is" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Counted in walks over one container’s nodes, per client per tick:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>When</th><th style="text-align:right;">Walks</th></tr></thead><tbody><tr><td>Every tick: <code>client_atom_nodes_clear_seen</code></td><td style="text-align:right;">1</td></tr><tr><td>No change reported: <code>client_atom_nodes_any_unseen</code>, which stops at the first unseen node</td><td style="text-align:right;">up to 1</td></tr><tr><td>The writer runs: the caller’s pool walk, the prune, sections A and B</td><td style="text-align:right;">4</td></tr><tr><td>The writer runs and neither A nor B filled: sections C to J</td><td style="text-align:right;">8 more</td></tr></tbody></table></div></div>
+<div class="el-p"><p>So a container with a change costs 12 walks for a message whose sections do not<br/>
+fill, on top of the one that runs every tick. A backlog sends several messages.<br/>
+A walk tests one byte per node and follows one pointer.</p></div>
+<div class="el-h3"><h3 id="what-a-replacement-writer-has-to-reproduce" data-heading="What a replacement writer has to reproduce"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What a replacement writer has to reproduce<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-a-replacement-writer-has-to-reproduce" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>For anyone replacing the walks, as proposal C in <a href="../handoffs/server/send_maps" class="internal internal-link broken" data-slug="handoffs/server/send_maps">send_maps.md</a><br/>
+would. Every rule here is from the sections above.</p></div>
+<div class="el-ol"><ol>
+<li>Sections A to J in that order, each with its patched <code>u8</code> count, then the<br/>
+<code>more_pending</code> byte.</li>
+<li>Records in ascending id order inside each section.</li>
+<li>An unseen node goes to A only, and is freed there.</li>
+<li>A full A empties B to J.</li>
+<li>B clears <code>0x02</code> and <code>0x20</code> and sets <code>0x04</code>, so every atom in B is in C.</li>
+<li>A full B limits C to J to B’s nodes.</li>
+<li>The 250 limit and its replace-the-last rule, per walk.</li>
+<li>A flag is cleared only for a record that was written.</li>
+<li>E calls <code>appearance_send_to_client</code> per record, before the message is sent.</li>
+<li>I and J read the atom’s vector and the datum at the time they are written.</li>
+<li>The three version checks.</li>
+</ol></div>
+<div class="el-p"><p>The client reads these messages without any ordering rule of its own<br/>
+, so rules 2 to 7<br/>
+protect the server’s own records, not the client’s parser.</p></div>
+<div class="el-h3"><h3 id="there-are-four-containers-one-per-atom-kind" data-heading="There are four containers, one per atom kind"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>There are four containers, one per atom kind<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#there-are-four-containers-one-per-atom-kind" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every client carries <strong>four</strong> trees of the same type, one for each of BYOND’s<br/>
+four map-visible kinds. All four share the node layout, the 16-bit flag word at<br/>
+<code>+0x4C</code>, and the <code>&amp; 0xDCF</code> changed-mask convention.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>Tracks</th><th>Upsert</th><th>Emitted by</th></tr></thead><tbody><tr><td><code>client + 0x170</code></td><td>mobs</td><td><code>client_atom_track_update</code></td><td><code>send_client_atom_deltas</code></td></tr><tr><td><code>client + 0x19C</code></td><td>objs</td><td><code>client_atom_track_update</code></td><td><code>send_client_atom_deltas</code></td></tr><tr><td><code>client + 0x1C8</code></td><td><strong>areas</strong></td><td><code>client_area_track_update</code></td><td>the turf phases</td></tr><tr><td><code>client + 0x200</code></td><td>turfs</td><td><code>client_turf_track_update</code></td><td>the turf phases</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The tags line up with <a href="../reference/vm/type_predicates" class="internal internal-link" data-slug="reference/vm/type_predicates">type_predicates.md</a>: 2 obj, 3 mob, 4 area.<br/>
+All four are reset and pruned per tick by the same pair of helpers.</p></div>
+<div class="el-p"><p><strong>Only objs and mobs go through <code>send_client_atom_deltas</code>.</strong> Areas and turfs<br/>
+have their own senders in the turf phases.</p></div>
+<div class="el-h3"><h3 id="the-turf-container-in-detail" data-heading="The turf container in detail"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The turf container in detail<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-turf-container-in-detail" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>client + 0x200</code> is a <strong>third tracked tree of the same type</strong>, holding turfs.<br/>
+Identified 2026-08-30. Same red-black node layout, same 16-bit dirty word at<br/>
+<code>+0x4C</code>, same find-or-insert, same <code>&amp; 0xDCF</code> changed-mask return.</p></div>
+<div class="el-p"><p>Its upsert is <code>client_turf_track_update</code>, a turf-flavoured sibling of<br/>
+<code>client_atom_track_update</code>. Per turf it builds a 92-byte temporary node, reads<br/>
+the turf’s appearance via <code>get_turf_slot_by_id</code>, decodes the cell index to<br/>
+<code>(x, y, z)</code>, find-or-inserts the turf node, and unconditionally runs a full<br/>
+92-byte field diff (<code>sub_420180</code>) even when the node already existed and nothing<br/>
+changed. When the node carries <code>vis_contents</code>, it inserts the turf into a<br/>
+thread-local sorted-array cycle guard (<code>gs:</code> TLS, <code>sub_350880</code>/<code>sub_341B30</code>),<br/>
+walks that turf’s obj contents list (<code>turf + 0x08</code>) and mob contents list<br/>
+(<code>turf + 0x0C</code>) for nested <code>vis_contents</code>, and recursively walks the turf’s own<br/>
+<code>vis_contents</code> (<code>turf + 0x14</code>) via <code>sub_423E80</code> to update every reachable<br/>
+sub-turf.</p></div>
+<div class="el-p"><p>Because <code>send_maps_client</code> calls <code>client_turf_track_update</code> on a turf with<br/>
+<code>vis_contents</code> and then immediately calls <code>send_maps_walk_vis_contents</code> on the<br/>
+same <code>vis_contents</code> (after the first call has already popped the cycle guard),<br/>
+every sub-turf reachable through <code>vis_contents</code> (for example, multiz open space)<br/>
+runs <code>client_turf_track_update</code> twice per tick. Inside<br/>
+<code>send_maps_walk_vis_contents</code>, objs and mobs with <code>VIS_HIDE</code><br/>
+(<code>appearance->vis_flags &amp; 0x80</code>) branch to an appearance-only tracker<br/>
+(<code>sub_423F50</code>) instead of <code>client_atom_track_update</code>, skipping recursion into<br/>
+their <code>vis_contents</code> and skipping the slot 21 count; <code>sub_423F50</code> also builds a<br/>
+92-byte temporary node and descends the red-black tree on every call even when<br/>
+unchanged.</p></div>
+<div class="el-p"><p><strong>It is never handed to <code>send_client_atom_deltas</code>,</strong> and that is not an<br/>
+oversight: turf deltas leave through the turf-specific phases - “Send changed<br/>
+turfs”, “Send turf chunk info”, “Send turfmap updates” - which have their own<br/>
+emitters. <code>send_maps_client</code> does walk the turf tree’s in-order thread directly<br/>
+once, in the “Send pending animations” segment.</p></div>
+<div class="el-p"><p>The area container is filled from two directions: the turfmap senders read each<br/>
+cell’s area id and upsert it with its appearance, and <code>send_maps_client</code> has an<br/>
+explicit value-tag-4 branch that does the same through <code>get_area_by_id</code>.</p></div>
+<div class="el-h3"><h3 id="one-genuine-linear-scan-remains" data-heading="One genuine linear scan remains"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>One genuine linear scan remains<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#one-genuine-linear-scan-remains" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>client_sent_pair_append</code> scans its whole array before every append, and it is a<br/>
+plain array at client <code>+0x24C</code>, not the tree. It is a <strong>separate structure</strong> from<br/>
+the tracked-atom containers - <code>send_maps</code> appends to it only when the tree lookup<br/>
+<em>misses</em>.</p></div>
+<div class="el-h3"><h3 id="what-that-means-for-dm" data-heading="What that means for DM"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What that means for DM<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-that-means-for-dm" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The cost driver is <strong>the number of distinct objs and mobs each client is<br/>
+tracking</strong>. On a tick where one of them changed, the writer’s walks cover all<br/>
+of them. Anything that shrinks that set pays off: smaller view, fewer atoms in<br/>
+view, fewer screen objects and images kept alive per client.</p></div>
+<div class="el-p"><p>A node leaves the set on the first tick the scan does not see its atom: section<br/>
+A tells the client and frees it, or the prune frees it silently when the client<br/>
+never heard of it. Only a run of 250 or more departures delays that.</p></div>
+<div class="el-p"><p>Reading <code>send_maps_client</code> and <code>send_maps_walk_vis_contents</code> on 516.1687 Linux<br/>
+confirmed the full set the scan visits per client per tick: <code>vis_contents</code> on<br/>
+<code>client.images</code>, every obj/mob in <code>client.screen</code> plus its <code>vis_contents</code>, the<br/>
+queue at <code>client + 0x22C</code>, the arrays at <code>client + 0x378</code>/<code>+0x37C</code>, every obj,<br/>
+mob and <code>vis_contents</code> chain on every flagged turf in view, and the eye’s own<br/>
+obj or mob.</p></div>
+<div class="el-h3"><h3 id="the-other-three-leaves" data-heading="The other three leaves"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The other three leaves<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-other-three-leaves" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>“Send mob changes”</strong> (6738 bytes) is the driver that writes the type 7<br/>
+header and loops <code>send_client_atom_deltas</code> on the mob container. Its only<br/>
+walk of its own is the pool walk for new nodes in front of each call.</li>
+<li><span class="list-bullet"></span><strong>“Send turfmap updates”</strong> (4711 bytes) writes through a <strong>run-length encoder</strong><br/>
+that coalesces repeated turf values, capping each run at 255. Large uniform<br/>
+areas - space, solid floor - are already cheap; visually noisy maps are not.</li>
+<li><span class="list-bullet"></span><strong>“Send pending animations”</strong> (1769 bytes) is the smallest, touches each of the<br/>
+obj/mob/image/area tables once, and does no list walking.</li>
+</ul></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="open-questions" data-heading="Open questions"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Open questions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#open-questions" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Why a full walk swaps its last node for a later one whose next-on-tile id is<br/>
+<code>0xFFFF</code>.</li>
+<li><span class="list-bullet"></span>What the function at <code>0x3F00E0</code> tests on the connection before the caller<br/>
+sends another message of a backlog, and what the untraced flag in<br/>
+<code>send_maps_client</code> that forces both containers stands for.</li>
+<li><span class="list-bullet"></span><code>client_area_track_update</code> has nine call sites; four were traced and all four<br/>
+pass the area container. The other five were not checked, so “it is only ever<br/>
+used for areas” is unproven.</li>
+<li><span class="list-bullet"></span>Whether <code>client_sent_pair_append</code>’s linear scan ever grows enough to matter.</li>
+<li><span class="list-bullet"></span>Whether the Windows client applies type 7 and 8 messages the way the Linux<br/>
+copy of its code does<br/>
+.</li>
+<li><span class="list-bullet"></span>What makes a client ask for an update divisor above 1.</li>
+<li><span class="list-bullet"></span>Whether Windows 1687 wires the same pool the same way. The option string is<br/>
+present in <code>byondcore.dll</code>, but the Windows <code>send_maps</code> was not opened.</li>
+<li><span class="list-bullet"></span>What <code>SendMapsThreads</code> vtable slots 4 and 5 really do. They are called as<br/>
+per-thread begin/end hooks, but what sits in those slots does not read like<br/>
+one, so either the slot indexing or the reading is off by something.</li>
+<li><span class="list-bullet"></span>Live Crimson Grid sub-zone numbers (10 map workers, ~111 players) live in<br/>
+<a href="../history/crimson_grid_send_maps_profile_2026_12_20" class="internal internal-link broken" data-slug="history/crimson_grid_send_maps_profile_2026_12_20">crimson_grid_send_maps_profile_2026_12_20.md</a>: <code>map hud update</code><br/>
+dominates serial main-thread work (7.24% of tick), while <code>map turf loop</code><br/>
+(55.5%) and <code>map vis check</code> (34.6%) take 90.1% of worker CPU. Other codebases<br/>
+(such as Monkestation) are not yet sub-zoned.</li>
+</ul></div>
+<div class="el-p"><p>Continuing into the four heavy leaf routines means reading IDA and asserting new<br/>
+facts that DM-side advice would then rest on, so each one needs its own<br/>
+exact-build evidence.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#the-short-version" data-for="the-short-version">The short version</a></li><li class="depth-0"><a href="#the-tick-path" data-for="the-tick-path">The tick path</a></li><li class="depth-1"><a href="#when-the-bytes-leave" data-for="when-the-bytes-leave">When the bytes leave</a></li><li class="depth-1"><a href="#the-worker-pool-is-a-real-fork-join" data-for="the-worker-pool-is-a-real-fork-join">The worker pool is a real fork-join</a></li><li class="depth-1"><a href="#how-work-is-divided-and-why-it-genuinely-runs-in-parallel" data-for="how-work-is-divided-and-why-it-genuinely-runs-in-parallel">How work is divided, and why it genuinely runs in parallel</a></li><li class="depth-1"><a href="#the-pool-needs-at-least-two-clients-due-in-the-same-tick" data-for="the-pool-needs-at-least-two-clients-due-in-the-same-tick">The pool needs at least two clients due in the same tick</a></li><li class="depth-0"><a href="#the--map-threads-flag" data-for="the--map-threads-flag">The -map-threads flag</a></li><li class="depth-0"><a href="#the-built-in-profiler-21-phases-and-which-are-which" data-for="the-built-in-profiler-21-phases-and-which-are-which">The built-in profiler: 21 phases, and which are which</a></li><li class="depth-1"><a href="#the-per-client-number-lies-when-threading-is-on" data-for="the-per-client-number-lies-when-threading-is-on">The “Per client” number lies when threading is on</a></li><li class="depth-0"><a href="#recording-major-phases-with-byond-tracy" data-for="recording-major-phases-with-byond-tracy">Recording major phases with byond-tracy</a></li><li class="depth-0"><a href="#two-levers-that-do-not-exist" data-for="two-levers-that-do-not-exist">Two levers that do not exist</a></li><li class="depth-1"><a href="#the-per-client-update-divisor-is-client-controlled" data-for="the-per-client-update-divisor-is-client-controlled">The per-client update divisor is client-controlled</a></li><li class="depth-1"><a href="#the-client-loop-is-opeak-players-not-ocurrent" data-for="the-client-loop-is-opeak-players-not-ocurrent">The client loop is O(peak players), not O(current)</a></li><li class="depth-0"><a href="#what-this-means-in-practice" data-for="what-this-means-in-practice">What this means in practice</a></li><li class="depth-0"><a href="#what-the-per-client-sender-spends-time-on" data-for="what-the-per-client-sender-spends-time-on">What the per-client sender spends time on</a></li><li class="depth-0"><a href="#the-obj-and-mob-writer-send_client_atom_deltas" data-for="the-obj-and-mob-writer-send_client_atom_deltas">The obj and mob writer: send_client_atom_deltas</a></li><li class="depth-1"><a href="#the-container" data-for="the-container">The container</a></li><li class="depth-1"><a href="#what-sets-the-flags" data-for="what-sets-the-flags">What sets the flags</a></li><li class="depth-1"><a href="#when-the-writer-runs-at-all" data-for="when-the-writer-runs-at-all">When the writer runs at all</a></li><li class="depth-1"><a href="#one-section-per-walk-ten-sections" data-for="one-section-per-walk-ten-sections">One section per walk, ten sections</a></li><li class="depth-1"><a href="#the-version-checks" data-for="the-version-checks">The version checks</a></li><li class="depth-1"><a href="#the-250-limit" data-for="the-250-limit">The 250 limit</a></li><li class="depth-1"><a href="#the-caller-loops-while-more_pending-is-set" data-for="the-caller-loops-while-more_pending-is-set">The caller loops while more_pending is set</a></li><li class="depth-1"><a href="#how-many-walks-that-is" data-for="how-many-walks-that-is">How many walks that is</a></li><li class="depth-1"><a href="#what-a-replacement-writer-has-to-reproduce" data-for="what-a-replacement-writer-has-to-reproduce">What a replacement writer has to reproduce</a></li><li class="depth-1"><a href="#there-are-four-containers-one-per-atom-kind" data-for="there-are-four-containers-one-per-atom-kind">There are four containers, one per atom kind</a></li><li class="depth-1"><a href="#the-turf-container-in-detail" data-for="the-turf-container-in-detail">The turf container in detail</a></li><li class="depth-1"><a href="#one-genuine-linear-scan-remains" data-for="one-genuine-linear-scan-remains">One genuine linear scan remains</a></li><li class="depth-1"><a href="#what-that-means-for-dm" data-for="what-that-means-for-dm">What that means for DM</a></li><li class="depth-1"><a href="#the-other-three-leaves" data-for="the-other-three-leaves">The other three leaves</a></li><li class="depth-0"><a href="#open-questions" data-for="open-questions">Open questions</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../profiling/readme" class="internal">Profiling - Runtime Instrumentation</a></li><li><a href="../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../vm/world_variables" class="internal">How world.&lt;var> reads work</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

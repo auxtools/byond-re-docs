@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Atom Instance Structs (obj / mob / turf / area / image / client)</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Atom Instance Structs (obj / mob / turf / area / image / client)"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-23T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Atom Instance Structs (obj / mob / turf / area / image / client)"/><meta name="twitter:description" content="VarBlock base offsets and instance sizes for the non-datum object types. VarBlock field layout itself is identical across types - see datum.md."/><meta property="og:description" content="VarBlock base offsets and instance sizes for the non-datum object types. VarBlock field layout itself is identical across types - see datum.md."/><meta property="og:image:alt" content="VarBlock base offsets and instance sizes for the non-datum object types. VarBlock field layout itself is identical across types - see datum.md."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/atom_instances"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/atom_instances"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/structs/atom_instances"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="VarBlock base offsets and instance sizes for the non-datum object types. VarBlock field layout itself is identical across types - see datum.md."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/structs/atom_instances" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-50" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-50" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/structs/">structs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Atom Instance Structs (obj / mob / turf / area / image / client)</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Atom Instance Structs (obj / mob / turf / area / image / client)</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-23</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/datum" class="internal internal-link note-properties-link">reference/structs/datum.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/cell_tracking_node" class="internal internal-link note-properties-link">reference/structs/cell_tracking_node.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/globals" class="internal internal-link note-properties-link">reference/symbols/globals.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/version_splits" class="internal internal-link note-properties-link">reference/version_splits.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-23T00:00:00.000Z">Dec 23, 2026</time><span>30 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>VarBlock base offsets and instance sizes for the non-datum object types.<br/>
+VarBlock field layout itself is identical across types - see<br/>
+<a href="../../reference/structs/datum" class="internal internal-link" data-slug="reference/structs/datum">datum.md</a>.</p></div>
+<div class="el-h2"><h2 id="varblock-location-and-pointer-tables-by-tag" data-heading="VarBlock location and pointer tables, by tag"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>VarBlock location and pointer tables, by tag<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#varblock-location-and-pointer-tables-by-tag" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Tag</th><th>Type</th><th>Pointer table</th><th>Length global</th><th>VarBlock offset</th></tr></thead><tbody><tr><td>33</td><td><code>/datum</code></td><td><code>datum_table_ptr</code></td><td><code>datum_table_count</code></td><td><code>datum + 4</code></td></tr><tr><td>4</td><td><code>/area</code></td><td><code>area_table_ptr</code></td><td><code>area_table_count</code></td><td><code>area + 40</code></td></tr><tr><td>2</td><td>atom A (obj)</td><td><code>atom_a_table_ptr</code></td><td><code>atom_a_table_count</code></td><td><code>atom + 48</code></td></tr><tr><td>3</td><td>atom B (mob)</td><td><code>atom_b_table_ptr</code></td><td><code>atom_b_table_count</code></td><td><code>atom + 48</code></td></tr><tr><td>5</td><td>client</td><td>via <code>get_client</code></td><td>-</td><td><code>client + 188</code> (Win 1669) / <code>client + 156</code> (Lin 1675)</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Tag 4 is <code>/area</code>. List elements use the separate <code>RawList</code> layout in<br/>
+<a href="../../reference/structs/lists" class="internal internal-link" data-slug="reference/structs/lists">lists.md</a>; the area table is not a list-element table.</p></div>
+<div class="el-h2"><h2 id="area-tag-0x04" data-heading="area (tag 0x04)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>area (tag 0x04)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#area-tag-0x04" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Size: 60 bytes (0x3C).</strong> <code>malloc(0x3C)</code> in <code>create_area</code> (<code>0x2125F0</code>,<br/>
+Win 516.1669), which is the sole allocation site for <code>area_table_ptr</code> entries -<br/>
+the only other writes to that global are world teardown (<code>0x1FC353</code>) nulling it<br/>
+out. The same function tags the result with <code>make_typed_value(id, 4)</code> and<br/>
+reports table exhaustion with the literal <code>&quot;areas&quot;</code>.</p></div>
+<div class="el-p"><p>Three further checks agree: the constructor <code>area_init</code> (<code>0x206770</code>) tops out at<br/>
+<code>[area+56] = 1</code>, exactly size-4; <code>area_delete</code> calls plain <code>free(Block)</code> rather<br/>
+than a sized delete; and the constructor’s writes tile the struct with no gap -<br/>
+<code>+40</code>/<code>+44</code>/<code>+48</code>/<code>+50</code>/<code>+52</code> are precisely a 16-byte VarBlock’s<br/>
+<code>var_array_ptr</code> / <code>var_count</code>+<code>var_capacity</code> / <code>generation_ctr</code> / <code>lock</code> /<br/>
+<code>observer_ptr</code>.</p></div>
+<div class="el-p"><p>Stable on every locally available build: Windows 516.1659, 1669, 1679, 1682,<br/>
+1684, 1685, 1687 and Linux 516.1675, 1687 all <code>malloc(0x3C)</code>. Linux 1675’s<br/>
+inlined constructor writes the same <code>+56 = 1</code> refcount. Re-read on 516.1687<br/>
+(2026-09-02): Windows <code>create_area</code> <code>0x2130E0</code> + <code>area_init</code> <code>0x207220</code>, Linux<br/>
+<code>create_area</code> <code>0x31E6D0</code> (constructor inlined) - VarBlock still tiles +40..+56<br/>
+and the type id is still at +0.</p></div>
+<div class="el-p"><p>Verified from <code>area_delete</code> (Win <code>0x1F7140</code>, Lin <code>0x31FBB0</code>):<br/>
+<code>sub_1FC8E0(Block + 40)</code> -> VarBlock at +40; <code>*(_DWORD*)Block</code> -> type_id at<br/>
++0; <code>*((_DWORD*)Block + 14)</code> -> refcount at +56.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>type_id</code></td><td>ObjTypepath ID.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>appearance_id</code></td><td>Appearance ID.</td></tr><tr><td>+32</td><td style="text-align:right;">4</td><td><code>animations</code></td><td>AnimationNode pointer.</td></tr><tr><td>+40</td><td style="text-align:right;">16</td><td><code>vars</code></td><td>Inline VarBlock.</td></tr><tr><td>+56</td><td style="text-align:right;">4</td><td><code>refcount</code></td><td>u32.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>60 + varblock_bytes(inst, 40)</code> is not everything an area can own.<br/>
+<code>get_animation_chain_slot</code> returns <code>area+32</code>, inside the 60-byte allocation, so<br/>
+an area can own the same animation chain described below. The obj/mob/image<br/>
+visibility and image-list offsets must not be applied to areas.</p></div>
+<div class="el-h2"><h2 id="obj--mob-atom-a--atom-b" data-heading="obj / mob (atom A / atom B)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>obj / mob (atom A / atom B)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#obj--mob-atom-a--atom-b" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The layout below is Windows 516.1669. Linux allocation sizes differ; see<br/>
+<a href="../../reference/structs/linux_instance_bytes" class="internal internal-link" data-slug="reference/structs/linux_instance_bytes">linux_instance_bytes.md</a>. Do not copy the whole Windows<br/>
+layout to Linux from the shared pointer width.</p></div>
+<div class="el-p"><p><code>vars</code> at +48 and <code>type_id</code> at +64 re-read on 516.1687 (2026-09-02), both<br/>
+platforms, unchanged: Windows <code>create_obj</code> <code>0x211050</code> / <code>create_mob</code> <code>0x210C10</code><br/>
+with init helpers <code>0x207640</code> / <code>0x2074E0</code>; Linux <code>create_obj</code> <code>0x333E00</code> /<br/>
+<code>create_mob</code> <code>0x334500</code>, constructors inlined. GCC merges the Linux <code>type_id</code><br/>
+and <code>loc</code> stores into one <code>movq [edi+40h], xmm3</code>, which Hex-Rays prints as<br/>
+<code>*(_QWORD *)(v17 + 64) = v44</code> - that is two 4-byte fields, not one 8-byte one.<br/>
+The generation counter lands at atom+56 and area+48 in the same build, i.e.<br/>
+VarBlock base +8 both times, which corroborates the two different bases.</p></div>
+<div class="el-p"><p><strong><code>loc</code> is the first 8 bytes of the instance</strong>, a plain Value - 516.1687, both<br/>
+platforms, read 2026-09-12. <code>get_atom_loc</code> answers the obj and mob arms with a<br/>
+single 8-byte load at offset 0 and hands the result straight to <code>values_equal</code>,<br/>
+which is the whole of <code>x in obj</code> / <code>x in mob</code><br/>
+(<a href="../../reference/vm/is_in" class="internal internal-link" data-slug="reference/vm/is_in">is_in.md</a>). It is not in the marked table above because that<br/>
+table starts at +44; the field is recorded here instead.</p></div>
+<div class="el-p"><p>The fields a replay recorder reads on 516.1687 (step offsets at <code>+24</code>/<code>+28</code>,<br/>
+pixel offsets at <code>+36</code>..<code>+42</code>, <code>dir</code>, the appearance ids at <code>+100</code>/<code>+108</code>,<br/>
+the change counter), each checked live on both platforms, are in<br/>
+<a href="../../demowriter/recorder_516#where-per-atom-state-lives-obj-and-mob" class="internal internal-link alias broken" data-slug="demowriter/recorder_516" data-filtered="ExplicitPublish">demowriter/recorder_516.md > Where per-atom state lives (obj and mob)</a>.</p></div>
+<div class="el-p"><p>Two more obj/mob fields on 516.1687, the same offset on both platforms, read<br/>
+in disassembly and checked by the replay recorder’s probe world on both:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+72</td><td style="text-align:right;">4</td><td><code>next</code></td><td>The next obj (or mob) in its container’s list, <code>0xFFFF</code> for the last. <code>obj_link_to_loc</code> (Windows <code>0x1EF940</code>, Linux <code>0x30E310</code>) and <code>mob_link_to_loc</code> (<code>0x1EEE30</code> / <code>0x30E580</code>) set their own to <code>0xFFFF</code>, walk to the end of the list and link it there, so a list runs oldest first; they bump the linked atom’s change counter, not its predecessor’s. The list heads are in <a href="../../reference/structs/cell_tracking_node" class="internal internal-link" data-slug="reference/structs/cell_tracking_node">cell_tracking_node.md</a></td></tr><tr><td>+112</td><td style="text-align:right;">4</td><td><code>particles</code></td><td>The <code>/particles</code> datum’s id, <code>0xFFFF</code> for none. Only objs and mobs carry one. Setting it, or any var of the datum, bumps the change counter (the datum’s watcher, registered by <code>set_atom_particles</code>); deleting the datum sets this to <code>0xFFFF</code> and bumps it too</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two notes on the 514.1589 table below, neither re-checked on a current build.<br/>
+Its <code>+0 type (atom base, u8)</code> row is consistent with this: the tag byte of the<br/>
+loc Value sits at exactly +0. Its <code>+0x40 loc (turf index)</code> row is <strong>not</strong> - the<br/>
+authoritative table above puts <code>type_id</code> at +64, and the 1687 reading puts <code>loc</code><br/>
+at 0. Treat that row as suspect rather than as a second loc field.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+44</td><td style="text-align:right;">4</td><td><code>animations</code></td><td>AnimationNode pointer.</td></tr><tr><td>+48</td><td style="text-align:right;">16</td><td><code>vars</code></td><td>Inline VarBlock.</td></tr><tr><td>+64</td><td style="text-align:right;">4</td><td><code>type_id</code></td><td>ObjTypepath ID.</td></tr><tr><td>+76</td><td style="text-align:right;">4</td><td><code>attached_images</code></td><td>ImageListNode pointer; image indices, not embedded image links.</td></tr><tr><td>+80</td><td style="text-align:right;">4</td><td><code>vis_contents</code></td><td>ValueVector pointer.</td></tr><tr><td>+84</td><td style="text-align:right;">4</td><td><code>vis_locs</code></td><td>ValueVector pointer.</td></tr><tr><td>+168</td><td style="text-align:right;">4</td><td><code>refcount</code></td><td>u32. The last dword of the 172-byte obj, and inside the prefix mobs share. Read on <strong>516.1687 Windows</strong> 2026-09-19 from <code>value_get_ref_count</code>, which answers both the obj and the mob arms with it; not re-checked on 1669, where the rest of this table was read. <strong>Windows only:</strong> the same function on 516.1687 Linux (<code>0x2EFED0</code>) reads the obj/mob count at <code>+164</code>, and a client’s at <code>+1164</code> where Windows reads <code>+1204</code>.</td></tr></tbody></table></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">172</td><td><code>obj</code></td><td>Shared Obj prefix. Remaining bytes are not fully mapped here.</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="mob-only-fields-that-decide-what-a-player-sees-5161687" data-heading="Mob-only fields that decide what a player sees (516.1687)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Mob-only fields that decide what a player sees (516.1687)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#mob-only-fields-that-decide-what-a-player-sees-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Read from <code>get_mob_var</code>’s <code>case</code>s on both platforms; the two functions were<br/>
+matched by their string-id <code>case</code> values. Its switch keys are string-table ids,<br/>
+and the first few hundred ids are the same builtin names in every world. They<br/>
+were turned into names with <code>byond-dmb</code> on <code>OculisStation-jit</code>’s<br/>
+<code>tgstation.dmb</code>, and checked by <code>loc</code> = 50 and <code>dir</code> = 58 landing on the fields<br/>
+this file already has. Not re-checked on 1669, so they are kept out of the<br/>
+marked table above. Every Windows row except <code>key</code> and <code>ckey</code> was also measured<br/>
+live (§ “View fields” has the probe): setting each var moved exactly its offset<br/>
+to the value set. The replay recorder reads <code>ckey</code> and the four sight fields on<br/>
+both platforms, and <code>crates/replay-format/tests/player_view.rs</code> checks what it<br/>
+read against DM.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Win</th><th>Lin</th><th>Type</th><th>DM var</th></tr></thead><tbody><tr><td>+172</td><td>not read</td><td>string id</td><td><code>key</code></td></tr><tr><td>+176</td><td>+172</td><td>string id</td><td><code>ckey</code></td></tr><tr><td>+192</td><td>not read</td><td><code>u16</code></td><td><code>client</code> (client slot index)</td></tr><tr><td>+196</td><td>+192</td><td><code>u16</code></td><td><code>sight</code></td></tr><tr><td>+198</td><td>+194</td><td><code>u16</code>, bit 0</td><td><code>see_infrared</code></td></tr><tr><td>+200</td><td>+196</td><td><code>u8</code></td><td><code>see_in_dark</code></td></tr><tr><td>+201</td><td>+197</td><td><code>u8</code></td><td><code>see_invisible</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>invisibility</code> and <code>infra_luminosity</code> are appearance fields<br/>
+(<a href="../../reference/structs/appearance" class="internal internal-link" data-slug="reference/structs/appearance">appearance.md</a>), not mob fields. Any builtin var not in<br/>
+<code>get_mob_var</code>’s switch lives in the VarBlock. The mob’s type index is 4 bytes<br/>
+lower on Linux too: <code>+176</code> against <code>+180</code> on Windows.</p></div>
+<div class="el-p"><p><strong>A mob’s type is an index, not the <code>+64</code> id.</strong> <code>value_get_typepath</code> reads a<br/>
+<code>u32</code> type index at <code>+180</code> on Windows and <code>+176</code> on Linux (516.1687), and<br/>
+<code>get_mob_type_by_id</code> maps it through <code>mob_type_table</code>: bounded unsigned by<br/>
+<code>mob_type_count</code>, 16-byte entries, the type id in each entry’s first dword.<br/>
+<code>create_mob</code> writes the index and copies that dword to <code>+64</code> (Windows<br/>
+<code>0x210E95</code>/<code>0x210EA4</code>, Linux <code>0x334813</code>/<code>0x334819</code>), so <code>+64</code> holds the right<br/>
+id when the mob is made, but DM’s <code>type</code> reads the index. How a read uses it:<br/>
+<a href="../../reference/structs/datum" class="internal internal-link" data-slug="reference/structs/datum">datum.md</a> § “How <code>get_variable</code> reads a stored var”.</p></div>
+<div class="el-h3"><h3 id="5141589-field-level-cross-reference-windows-verified-via-compiled-function-decompilation" data-heading="514.1589 field-level cross-reference (Windows, verified via compiled-function decompilation)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>514.1589 field-level cross-reference (Windows, verified via compiled-function decompilation)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#5141589-field-level-cross-reference-windows-verified-via-compiled-function-decompilation" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Field</th><th>Offset (dec)</th><th>Offset (hex)</th><th>Verified by</th></tr></thead><tbody><tr><td>type (atom base, <code>u8</code>)</td><td>0</td><td>+0x00</td><td><code>set_pixel_x</code> branch target</td></tr><tr><td>pixel_x (<code>i16</code>)</td><td>36</td><td>+0x24</td><td><code>set_pixel_x</code> (<code>0x21C5D0</code>)</td></tr><tr><td>pixel_y (<code>i16</code>)</td><td>38</td><td>+0x26</td><td><code>set_pixel_y</code> (<code>0x21C8B0</code>)</td></tr><tr><td>pixel_w (<code>i16</code>)</td><td>40</td><td>+0x28</td><td><code>set_pixel_w</code> (<code>0x21C3C0</code>)</td></tr><tr><td>pixel_z (<code>i16</code>)</td><td>42</td><td>+0x2A</td><td><code>set_pixel_z</code> (<code>0x21CBB0</code>)</td></tr><tr><td>loc (turf index)</td><td>64</td><td>+0x40</td><td><code>create_obj</code> (<code>0x210130</code>)</td></tr><tr><td>loc_x</td><td>68</td><td>+0x44</td><td><code>create_obj</code></td></tr><tr><td>dir (<code>u8</code>)</td><td>96</td><td>+0x60</td><td><code>create_obj</code>; <code>set_movable_dir</code> (<code>0x1F9520</code>)</td></tr><tr><td>dir_with_appearance (<code>u8</code>)</td><td>97</td><td>+0x61</td><td><code>create_obj</code></td></tr><tr><td>appearance</td><td>100</td><td>+0x64</td><td>multiple appearance setters</td></tr><tr><td>appearance2</td><td>104</td><td>+0x68</td><td><code>create_obj</code></td></tr><tr><td>cached_appearance</td><td>108</td><td>+0x6C</td><td>pixel setters / <code>create_obj</code></td></tr><tr><td>timestamp (<code>f32</code>)</td><td>116</td><td>+0x74</td><td><code>set_appearance</code></td></tr><tr><td>update_flags</td><td>120</td><td>+0x78</td><td>pixel setters</td></tr><tr><td>generation (<code>i16</code>)</td><td>166</td><td>+0xA6</td><td>pixel setters</td></tr><tr><td>vis_contents ptr (Obj)</td><td>80</td><td>+0x50</td><td><code>get_vis_contents</code>. A <strong>ValueVector</strong>, not a <code>RawList</code> - see below</td></tr><tr><td>vis_locs ptr (Obj)</td><td>84</td><td>+0x54</td><td>ValueVector</td></tr><tr><td>vis_contents ptr (Mob)</td><td>80</td><td>+0x50</td><td>same as Obj</td></tr><tr><td>vis_locs ptr (Mob)</td><td>84</td><td>+0x54</td><td>ValueVector</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="valuevector---the-vis_contents--vis_locs-container" data-heading="ValueVector - the vis_contents / vis_locs container"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>ValueVector - the <code>vis_contents</code> / <code>vis_locs</code> container<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#valuevector---the-vis_contents--vis_locs-container" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>Not a <code>RawList</code>.</strong> A <code>RawList</code> is<br/>
+24 bytes with <code>assoc_part</code> at <code>+4</code> and <code>length</code> at <code>+12</code>. This is a 16-byte<br/>
+anonymous struct from <code>sub_1F9710</code> (Win 1669), read off raw disassembly:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>data</code></td><td>Value pointer; malloc(8 * allocated).</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>count</code></td><td>u32.</td></tr><tr><td>+8</td><td style="text-align:right;">4</td><td><code>allocated</code></td><td>u32.</td></tr><tr><td>+12</td><td style="text-align:right;">4</td><td><code>freelist_next</code></td><td>Pool link pointer.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>operator new(0x10)</code> for the header, then <code>malloc(0x20)</code> for <code>allocated = 4</code> -<br/>
+i.e. 8-byte elements, so they really are <code>Value</code>s. Pooled on a freelist at<br/>
+<code>0x42D9A0</code> (count at <code>0x42D9A4</code>), linked through <code>+12</code>.</p></div>
+<div class="el-p"><p>Living at obj/mob <code>+80</code>/<code>+84</code> and image <code>+36</code>/<code>+40</code>. <code>get_instance_mem_stats</code><br/>
+charges <code>8 * *(v + 8)</code> for each - <strong>capacity, not count</strong>. <code>allocated</code> happens<br/>
+to sit at <code>+8</code> in both layouts, so treating one as a <code>RawList</code> gets that byte<br/>
+charge right by accident. Reading <code>length</code> or <code>assoc_part</code> off one is garbage.</p></div>
+<div class="el-p"><p>They carry <strong>no list-table id</strong>, which is why <code>get_indexed_element</code> dispatches<br/>
+them on their own tags (<code>0x4B</code>..<code>0x4D</code>, <code>0x54</code>) rather than as tag <code>0x0F</code>. A<br/>
+census therefore never sees them in its list inventory at all - so a list<br/>
+stored only in one has to be reached by walking the vector itself, which<br/>
+<code>byond_heap::walk</code>’s <code>Site::VisVector</code> pass does (elements are <code>data[0..count]</code>,<br/>
+not <code>[0..allocated]</code>). <code>byond_memprofile::bytes::value_vector_bytes</code> reads the<br/>
+same struct for the byte side, and <code>byond_heap::raw_types::ValueVector</code> mirrors<br/>
+the layout.</p></div>
+<div class="el-p"><p><strong>An area has neither field.</strong> Only obj, mob and image carry the pair; reading<br/>
+obj’s <code>+80</code>/<code>+84</code> off a 60-byte area runs past the allocation.</p></div>
+<div class="el-p"><p><strong>The pair opens a 16-byte visibility block</strong> (516.1687, both platforms, read<br/>
+in IDA), the same one a turf keeps at <code>+0x14</code> in its<br/>
+<a href="../../reference/structs/cell_tracking_node" class="internal internal-link" data-slug="reference/structs/cell_tracking_node">cell_tracking_node.md</a>. On an obj or mob, <code>+92</code> is the<br/>
+<code>u16</code> revision <code>vis_contents_notify</code> writes on every change, 0 once the vector<br/>
+is released: read directly (<code>mov [esi+5Ch], ax</code>, W <code>0x1F9496</code>, L <code>0x323C2A</code>).<br/>
+The rest follows from the block’s layout on the turf node and was not read on<br/>
+an obj: <code>+88</code>/<code>+90</code> the cached turf origin, <code>+94</code> the visit-depth byte, <code>+95</code><br/>
+the origin-dirty byte. On an image the block starts at <code>+36</code>, so its revision<br/>
+is at <code>+48</code>.</p></div>
+<div class="el-p"><p><strong>Obj <code>+164</code> W / <code>+160</code> L is a <code>u16</code></strong> that the flick message and the type-199<br/>
+message send for an obj or mob when it is not 0. On 516.1687 both allocators<br/>
+(L <code>create_obj</code> <code>0x333E00</code> / <code>create_mob</code> <code>0x334500</code>) store it from a global<br/>
+<code>u16</code> counter (L <code>0x7F81D4</code>) that advances once per new obj or mob; the only<br/>
+other writers are two static template atoms (<code>0x2EEBD0</code>, <code>0x2EEED0</code>). That<br/>
+makes it a per-atom serial, which <a href="../../demowriter/recorder_516" class="internal internal-link broken" data-slug="demowriter/recorder_516" data-filtered="ExplicitPublish">recorder_516.md</a>‘s slot-reuse<br/>
+probe should have seen differ between an old and a new atom in one slot, yet<br/>
+it reports <code>+56</code> as the only difference. Which of the two is wrong was not<br/>
+checked.</p></div>
+<div class="el-p"><p>Instance sizes (514.1589, same in 516.1669 unless noted): <strong>Obj 172 bytes</strong><br/>
+(<code>0xAC</code>, <code>malloc(0xACu)</code> in <code>create_obj</code> <code>0x210560</code>); <strong>Mob 204 bytes</strong><br/>
+(<code>0xCC</code>, <code>malloc(0xCCu)</code> in <code>create_mob</code> <code>0x210130</code>) - Mob shares the Obj<br/>
+prefix, larger for mob-specific fields at +172..+201 (<code>key</code>, <code>ckey</code>, the type<br/>
+index at +180, the client slot and the view fields above).</p></div>
+<div class="el-h2"><h2 id="turf" data-heading="turf"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>turf<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#turf" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>A turf is spread across <strong>three</strong> structures, and they are easy to conflate.<br/>
+Read the table below as “which struct”, not just “which offset”.</p></div>
+<div class="el-h3"><h3 id="the-28-byte-slot-record" data-heading="The 28-byte slot record"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The 28-byte slot record<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-28-byte-slot-record" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>Size: 28 bytes</strong> (<code>malloc(0x1C)</code> in the find-or-intern at <code>0x1EDDA0</code>,<br/>
+Win 1669), independently corroborated by <code>get_instance_mem_stats</code> case 1<br/>
+charging <code>28 * slot_count</code>. These are interned and shared: identical turfs point<br/>
+at one record.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>type_id</code></td><td>Interned key word, and the turf’s ObjType ID: <code>get_turf_type_id</code> returns it (516.1687 W and L).</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>area_id</code></td><td>Area ID in the interned key.</td></tr><tr><td>+8</td><td style="text-align:right;">4</td><td><code>key_8</code></td><td>Interned key word.</td></tr><tr><td>+12</td><td style="text-align:right;">4</td><td><code>key_12</code></td><td>Interned key word.</td></tr><tr><td>+16</td><td style="text-align:right;">1</td><td><code>key_byte</code></td><td>Copied from the key.</td></tr><tr><td>+20</td><td style="text-align:right;">4</td><td><code>flags</code></td><td>Bit 0 seeded from area[+200].</td></tr><tr><td>+24</td><td style="text-align:right;">4</td><td><code>next_index</code></td><td>Hash-chain slot index, not pointer; 0xFFFF ends chain.</td></tr></tbody></table></div></div>
+<div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">On 516.1687, <code>+4</code> is the appearance id and <code>+8</code> the area id.</div></div><div class="callout-content">
+<p><code>turf_set_appearance</code> stores the new appearance at key <code>+4</code>, <code>turf_slot_intern</code><br/>
+takes its appearance reference on <code>+4</code>, and <code>turf_set_area</code> replaces <code>+8</code><br/>
+(both platforms). The 1669 table above, and the <code>BYOND_TurfSlot</code> type the<br/>
+IDA bootstrap applies from it, call <code>+4</code> the area, and seed the flag from the<br/>
+area where 1687 copies it from the appearance (<code>+200</code> W, <code>+198</code> L). 1669 was<br/>
+not re-read, so the table may be wrong there too.</p>
+</div></div></div>
+<div class="el-p"><p>On 516.1687 the record is (full intern, GC, and layout rules in <a href="../../memory/turf_slot_intern_and_gc" class="internal internal-link" data-slug="memory/turf_slot_intern_and_gc">turf_slot_intern_and_gc.md</a>):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>W</th><th>L</th></tr></thead><tbody><tr><td>+0</td><td><code>type_id</code> (<code>u32</code>)</td><td><code>type_id</code> (<code>u32</code>)</td></tr><tr><td>+4</td><td><code>appearance_id</code> (<code>u32</code>, refcounted)</td><td><code>appearance_id</code> (<code>u32</code>, refcounted)</td></tr><tr><td>+8</td><td><code>area_id</code> (<code>u32</code>)</td><td><code>area_id</code> (<code>u32</code>)</td></tr><tr><td>+12</td><td><code>overlay_misc_id</code> (<code>u32</code> <code>byond_miscs</code> ID of an appearance-ID array, refcounted together with its entries; <code>0xFFFF</code> on all 516.1687 callers)</td><td>the same</td></tr><tr><td>+16</td><td><code>pinned</code> byte (set by the map loader and <code>map_resize</code>; <code>turf_slot_gc</code> keeps a pinned record)</td><td><code>pinned</code> byte</td></tr><tr><td>+17</td><td>(3 bytes uninitialized padding at <code>+17..+19</code>)</td><td><code>flags</code> byte, bit 0 copied from appearance <code>+198</code> (<code>bounds_flags</code>), bits 1..7 and <code>+18..+19</code> uninitialized</td></tr><tr><td>+20</td><td><code>flags</code> dword, bit 0 copied from appearance <code>+200</code> (<code>bounds_flags</code>), bits 1..31 uninitialized</td><td><code>next_index</code> (<code>u32</code> hash-chain index, <code>0xFFFF</code> ends chain)</td></tr><tr><td>+24</td><td><code>next_index</code> (<code>u32</code> hash-chain index, <code>0xFFFF</code> ends chain)</td><td>-</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Linux records are <strong>24 bytes</strong> (<code>malloc(0x18)</code> in <code>turf_slot_intern</code>), Windows<br/>
+28. The flag bit is what makes <code>turf_set_appearance</code> call<br/>
+<code>map_changes_mark_cell</code>.</p></div>
+<div class="el-p"><p>The table at <code>0x42DB00</code> (Win 1669) is a <strong>pointer array</strong> of <code>0x42DB04</code> entries,<br/>
+so a record is <code>table[slot]</code> - not <code>table + 28 * slot</code>. The intern hash is a<br/>
+fixed 1024-bucket array at <code>0x42DDA0</code>, <code>0xFFFF</code>-initialized.</p></div>
+<div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner"><code>+0x14</code> is not a <code>vis_contents</code> pointer.</div></div><div class="callout-content">
+<p><code>+20</code> here is the flags dword.<br/>
+The <code>vis_contents</code>/<code>vis_locs</code> pair at <code>+20</code>/<code>+24</code> belongs to the<br/>
+<strong>image-tracking node</strong>, a different per-cell structure - see<br/>
+<a href="../../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a>. That node is also where a <code>+40</code> field lives,<br/>
+which is 16 bytes past the end of the <em>other</em> per-cell node.</p>
+</div></div></div>
+<div class="el-h3"><h3 id="the-24-byte-var-tracking-node" data-heading="The 24-byte var-tracking node"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The 24-byte var-tracking node<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-24-byte-var-tracking-node" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Where a turf’s DM vars live, allocated lazily - only once a var is written away<br/>
+from its type default. <code>malloc(0x18)</code> in the node allocator (<code>0x1EE520</code>,<br/>
+Win 1669); reached from <code>sub_201A60</code>’s turf branch (tag 1) via the bucket array<br/>
+<code>turf_var_table</code>.</p></div>
+<div class="el-p"><p>Re-read on 516.1687 (2026-09-02), both platforms, unchanged: Windows allocator<br/>
+<code>0x1EECF0</code> still <code>push 18h; call malloc</code> and writes the cell key at +0, the<br/>
+chain <code>next</code> at +4, then +8..+24 as one VarBlock; Linux <code>0x2D2BF0</code> is the same<br/>
+shape off <code>malloc(0x18)</code>. The accessor moved to <code>0x202500</code> on Windows 1687 and<br/>
+its turf arm still does <code>result += 2</code> on a <code>_DWORD *</code>, which is the +8.</p></div>
+<div class="el-p"><p>The bucket array holds <code>mask + 1</code> entries, and that is still written by one<br/>
+initializer at 1687 - Windows <code>0x102158D1</code> (<code>mov mask, eax; inc eax; mov count, eax; shl eax,2; malloc</code>), Linux <code>0x2E74A8</code> (the same rule spelled<br/>
+<code>add</code>/<code>lea</code>/<code>calloc</code>). That is why the census walks <code>mask + 1</code> rather than<br/>
+reading the count global.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>cell_id</code></td><td>Cell key used as the hash key.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>next</code></td><td>Null-terminated chain pointer.</td></tr><tr><td>+8</td><td style="text-align:right;">16</td><td><code>vars</code></td><td>Inline VarBlock, including its own generation_ctr and observer_ptr.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Four independent witnesses, the clearest being the map-resize rehash copying the<br/>
+whole block with one 16-byte <code>movups xmmword ptr [eax+8]</code>. On 1684 the allocator<br/>
+has exactly two callers and both <code>malloc(0x18)</code>, so “every node is 24 bytes” is<br/>
+exhaustive rather than sampled. <code>byond_heap::raw_types::TurfVarNode</code> mirrors it.</p></div>
+<div class="el-h3"><h3 id="the-image-tracking-node" data-heading="The image-tracking node"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The image-tracking node<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-image-tracking-node" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>52 bytes on 1659/1669, 48 on 1679+ (<a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>). Shares the<br/>
+bucket sizing with the var-tracking table but is otherwise unrelated. It is the<br/>
+<code>CellTrackingNode</code>; full layout and field evidence in<br/>
+<a href="../../reference/structs/cell_tracking_node" class="internal internal-link" data-slug="reference/structs/cell_tracking_node">cell_tracking_node.md</a>.</p></div>
+<div class="el-p"><p><strong>152 / 148 is not a turf size.</strong> <code>set_loc</code> (<code>0x210830</code>) has<br/>
+<code>dword_42DB10 + 152 * index</code>, which reads like a turf stride and is not one.<br/>
+That expression is <code>obj_type_table + 152 * type_id</code>, the <strong>obj-type prototype</strong><br/>
+lookup, whose stride is 152 (Win 1669) / 148 (Lin 1675). <code>52</code> is likewise<br/>
+<code>get_instance_mem_stats</code> case 1’s charge for the <em>image-tracking</em> chain, not a<br/>
+turf size.</p></div>
+<div class="el-h2"><h2 id="image" data-heading="image"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>image<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#image" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Size: 80 bytes (0x50)</strong>, Windows 516.1669. <code>malloc(0x50)</code> in the image<br/>
+constructor at <code>0x20C4B0</code> - a single allocation site, taken by both the<br/>
+free-list-reuse and table-grow paths, which then stores the pointer into<br/>
+<code>image_table</code>. Confirmed by three independent checks: the constructor’s highest<br/>
+field write is <code>[inst+0x4C] |= 1</code>, exactly size-4; <code>image_delete</code> (<code>0x1F7710</code>)<br/>
+calls plain <code>free</code> on the whole pointer rather than a sized delete; and the<br/>
+function errors with the literal <code>&quot;images&quot;</code> and finishes with<br/>
+<code>make_typed_value(slot, 13)</code>, tag 13 being <code>/image</code>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>appearance_id</code></td><td>Addref’d via sub_1F1F70.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>type_id</code></td><td>Obj type ID.</td></tr><tr><td>+8</td><td style="text-align:right;">16</td><td><code>vars</code></td><td>VarBlock; generation at +16 comes from word_42DD98.</td></tr><tr><td>+24</td><td style="text-align:right;">8</td><td><code>attachment</code></td><td>Atom Value; attachment target.</td></tr><tr><td>+32</td><td style="text-align:right;">4</td><td><code>animations</code></td><td>AnimationNode pointer; 72-byte nodes, next at +56.</td></tr><tr><td>+36</td><td style="text-align:right;">4</td><td><code>vis_contents</code></td><td>ValueVector pointer, not RawList.</td></tr><tr><td>+40</td><td style="text-align:right;">4</td><td><code>vis_locs</code></td><td>ValueVector pointer.</td></tr><tr><td>+52</td><td style="text-align:right;">4</td><td><code>sub_object</code></td><td>Pointer to the 272-byte mutable-appearance block, null on a plain image. See below.</td></tr><tr><td>+56</td><td style="text-align:right;">4</td><td><code>timestamp</code></td><td>f32 from sub_228DD0.</td></tr><tr><td>+60</td><td style="text-align:right;">4</td><td><code>refcount</code></td><td>u32.</td></tr><tr><td>+76</td><td style="text-align:right;">4</td><td><code>flags</code></td><td>u32.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>+64..+75</code> are left uninitialized by the constructor.</p></div>
+<div class="el-p"><p>On 516.1687 Windows the constructor is <code>image_ctor</code>, and its field writes agree<br/>
+with this table at <code>+0</code>, <code>+4</code>, <code>+24</code>, <code>+32</code>, <code>+52</code>, <code>+56</code>, <code>+60</code> and <code>+76</code><br/>
+(delegated read, 2026-10-04). The rest of the table was not re-read there.</p></div>
+<div class="el-p"><p>On 516.1687, both platforms, the replay recorder reads <code>+0</code>, <code>+24</code> and <code>+36</code>,<br/>
+and <code>crates/replay-format/tests/player_view.rs</code> checks the appearance and the<br/>
+attachment against DM. Only the low byte of the attachment’s tag dword is the<br/>
+tag: <code>1</code> turf, <code>2</code> obj, <code>3</code> mob, <code>4</code> area.</p></div>
+<div class="el-h3"><h3 id="the-mutable-appearance-block-5161687" data-heading="The mutable-appearance block (516.1687)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The mutable-appearance block (516.1687)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-mutable-appearance-block-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>A <code>/mutable_appearance</code> is an image whose <code>+52</code> pointer is set; a plain image<br/>
+has null there, and <code>set_image_var</code> branches on exactly that. The block is where<br/>
+a mutable appearance keeps its vars between writes, so that a write is a store<br/>
+and not a search of the appearance table. What that saves:<br/>
+<a href="../../reference/structs/appearance#what-a-var-write-costs" class="internal internal-link alias" data-slug="reference/structs/appearance">reference/structs/appearance.md > What a var write costs</a>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>What</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">240</td><td>Laid out like an <code>Appearance</code>: <code>layer</code> is written at <code>+100</code>, <code>plane</code> at <code>+182</code>, the offsets <a href="../../reference/structs/appearance" class="internal internal-link" data-slug="reference/structs/appearance">appearance.md</a> gives</td></tr><tr><td>+240</td><td style="text-align:right;">4</td><td>Pending <code>underlays</code> list id, <code>0xFFFF</code> for none</td></tr><tr><td>+244</td><td style="text-align:right;">4</td><td>Pending <code>overlays</code> list id</td></tr><tr><td>+248</td><td style="text-align:right;">4</td><td>Pending <code>verbs</code> list id</td></tr><tr><td>+252</td><td style="text-align:right;">4</td><td>Pending <code>color</code> list id. Re-parsed on every intern and never cleared; parsing it cannot raise</td></tr><tr><td>+256</td><td style="text-align:right;">4</td><td>Pending <code>filters</code> list id</td></tr><tr><td>+260</td><td style="text-align:right;">4</td><td>Cached appearance id from the last <code>mutable_appearance_intern</code>, <code>0xFFFF</code> when stale. Dropped by every var write, and by a DM read of <code>overlays</code>, <code>underlays</code>, <code>verbs</code>, <code>filters</code>, or <code>color</code> while a matrix is set</td></tr><tr><td>+268</td><td style="text-align:right;">1</td><td>The block holds its own references to the pending lists, so intern releases them</td></tr><tr><td>+269</td><td style="text-align:right;">1</td><td>Has interned before</td></tr><tr><td>+270</td><td style="text-align:right;">1</td><td>Intern in progress; with a stale id, intern answers <code>0xFFFF</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Size 272. Linux allocates 268 bytes (<a href="../../reference/structs/linux_instance_bytes" class="internal internal-link" data-slug="reference/structs/linux_instance_bytes">linux_instance_bytes.md</a>),<br/>
+4 fewer, the same 4 the Linux <code>Appearance</code> is short by: every field from the<br/>
+pending lists on sits 4 lower (<code>+236</code> underlays through <code>+266</code> in progress).</p></div>
+<div class="el-p"><p><strong>516.1694 change</strong> (<a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>, read in IDA on 516.1694<br/>
+Windows and Linux; 1691..=1693 not checked): the redundant second appearance id<br/>
+at <code>+264</code> (Windows) is removed, shifting the three trailing flag bytes down by 4<br/>
+bytes to <code>+264</code> (owns refs), <code>+265</code> (has cached appearance ref) and <code>+266</code><br/>
+(intern in progress). Windows <code>operator new</code> still allocates 272 bytes (<code>0x110</code>);<br/>
+Linux allocation size was not re-read. <code>IncOwnRefs</code> (<code>sub_102075F0</code> W) and<br/>
+<code>DecOwnRefs</code> (<code>sub_101F9460</code> W) also refcount <code>render_source</code> (<code>+188</code>) and<br/>
+<code>render_target</code> (<code>+192</code>) strings.</p></div>
+<div class="el-p"><p><code>mutable_appearance_intern</code> (W <code>0x10223B60</code>, L <code>0x3151B0</code>, 516.1687) returns at<br/>
+once when the cached id is set. Otherwise it converts each pending overlay and<br/>
+underlay (same risks as adding that element to <code>overlays</code> directly), parses the<br/>
+filters, where a <code>list(type = ...)</code> spec or a filter pointing at another<br/>
+object can raise, and clears all four list<br/>
+fields but <code>color</code>. <code>value_get_appearance_id</code> only calls it on the main thread.<br/>
+Read in IDA on both platforms, 516.1687.</p></div>
+<div class="el-p"><p>The pending ids are ordinary <code>/list</code> ids: an index into the same list table a<br/>
+tag <code>0x0F</code> value uses. Intern looks each one up with a check that treats an id<br/>
+past the table count, an empty slot and a zero length as “nothing pending”, then<br/>
+walks the list’s items. While <code>+268</code> is clear the block does not own a reference<br/>
+to the list, so the id can point at a freed slot.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A DM read of <code>overlays</code> or <code>underlays</code> on the block returns <code>{0x0F, id}</code>,<br/>
+building the list first from the overlays already interned (tag <code>0x3A</code><br/>
+entries) when none is pending. <code>m.overlays += x</code> then stores <code>x</code> raw, with no<br/>
+conversion, so the conversion and its risks wait until intern.</li>
+<li><span class="list-bullet"></span>Each entry goes through the same conversion as an atom’s <code>overlays +=</code>. A<br/>
+nested mutable appearance recurses into intern. The in-progress flag stops a<br/>
+cycle (<code>m.overlays += m</code>): the inner call answers the stale <code>0xFFFF</code> and the<br/>
+entry is dropped.</li>
+<li><span class="list-bullet"></span>Pending <code>verbs</code> cannot raise. Pending <code>filters</code> can only through a filter<br/>
+written as a list (<code>list(type = ...)</code>, up to two lists deep) or a filter that points<br/>
+back at another object; a list of <code>filter()</code> results cannot. The rule per<br/>
+element: <a href="../../reference/structs/appearance#turning-a-value-into-filters" class="internal internal-link alias" data-slug="reference/structs/appearance">reference/structs/appearance.md > Turning a value into filters</a>.</li>
+<li><span class="list-bullet"></span>Intern releases the block’s reference to each pending list. A probe on 516.1687<br/>
+Windows, where the list held the only reference to a new <code>/obj</code> with a<br/>
+<code>Del()</code> override, saw that <code>Del()</code> not run in the interpreter. Whether<br/>
+freeing the list can run <code>Del()</code> for any other entry kind is not checked.</li>
+</ul></div>
+<div class="el-h2"><h2 id="the-72-byte-chain-at-objmob-44-and-image-32" data-heading="The 72-byte chain at obj/mob +44 and image +32"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The 72-byte chain at obj/mob <code>+44</code> and image <code>+32</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-72-byte-chain-at-objmob-44-and-image-32" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Linked at <code>+56</code>, 72 bytes per node, charged a flat <code>72</code> by<br/>
+<code>get_instance_mem_stats</code>. One node type hangs off six kinds: obj, mob, image,<br/>
+the per-cell tracking node, area and client.</p></div>
+<div class="el-p"><p><strong>These are animation nodes</strong> (Windows 516.1669). The DM <code>animate</code> handler<br/>
+ends in <code>animate_add_step</code>, which obtains this slot through<br/>
+<code>get_animation_chain_slot</code>, allocates 72-byte nodes, and initializes them with<br/>
+<code>sub_1EB190</code>. The destructor <code>sub_1ED030</code> follows the chain and releases the<br/>
+stored appearance IDs. Evidence and addresses are in<br/>
+<a href="../../reference/structs/cell_tracking_node" class="internal internal-link" data-slug="reference/structs/cell_tracking_node">cell_tracking_node.md</a> and <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>.</p></div>
+<div class="el-p"><p>The same chain identification, 72-byte node size, and obj/mob/image/area<br/>
+slots are independently confirmed on Linux 516.1669. The client slot is<br/>
+at <code>+576</code> there, versus Windows <code>+608</code>; see the Linux evidence in<br/>
+<a href="../../reference/structs/cell_tracking_node" class="internal internal-link" data-slug="reference/structs/cell_tracking_node">cell_tracking_node.md</a>. The whole atom layout is not<br/>
+being declared identical across platforms.</p></div>
+<div class="el-p"><p>This chain is not verb storage. Do <strong>not</strong> write “verbs live at<br/>
+<code>appearance+64</code>” either: where verbs live is open, see<br/>
+<a href="../../reference/structs/verification_queue" class="internal internal-link broken" data-slug="reference/structs/verification_queue" data-filtered="ExplicitPublish">verification_queue.md</a>.</p></div>
+<div class="el-p"><p>This makes the image row of <code>GetServerMemUsage</code> unusual: its <code>80</code> base and its<br/>
+<code>(img[+52] ? 272 : 0)</code> term are both real allocation sizes, not padded<br/>
+accounting constants. Unlike <code>list</code> (a 24-byte struct charged 32), nothing in<br/>
+the image section is a fudge.</p></div>
+<div class="el-p"><p><strong>Two different fields sit at <code>+76</code>.</strong> The image struct carries its own field<br/>
+there (the flags above, written by <code>0x20C847</code>). The <code>+76</code> <em>expressions in image<br/>
+code paths</em> are something else: the constructor’s and <code>image_delete</code>’s<br/>
+<code>linked_list_remove(... + 76, ...)</code> index off<br/>
+<code>atom_a_table_ptr</code>/<code>atom_b_table_ptr</code>, so those are <code>atom + 76</code> (the image<br/>
+tracking back-link, see <a href="../../memory/gc_erasure_analysis" class="internal internal-link" data-slug="memory/gc_erasure_analysis">gc_erasure_analysis.md</a>). The <code>inst+76</code> in the<br/>
+obj/mob section of <a href="../../memory/get_server_mem_usage_analysis" class="internal internal-link" data-slug="memory/get_server_mem_usage_analysis">get_server_mem_usage_analysis.md</a> is the atom one.</p></div>
+<div class="el-h2"><h2 id="client-client_table_ptr-entry" data-heading="client (client_table_ptr entry)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>client (<code>client_table_ptr</code> entry)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#client-client_table_ptr-entry" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Size is version- and platform-dependent</strong> - the only base size in this file<br/>
+that is not one number:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Build</th><th>Size</th><th>Allocation</th></tr></thead><tbody><tr><td>Win 516.1659, 1669, 1679, 1682</td><td><strong>1200</strong> (0x4B0)</td><td><code>operator new(0x4B0)</code></td></tr><tr><td>Win 516.1684, 1685, 1687</td><td><strong>1208</strong> (0x4B8)</td><td><code>operator new(0x4B8)</code></td></tr><tr><td>Lin 516.1659, 1675, 1681</td><td><strong>1160</strong> (0x488)</td><td><code>operator new(0x488)</code></td></tr><tr><td>Lin 516.1684, 1685, 1687</td><td><strong>1168</strong> (0x490)</td><td><code>operator new(0x490)</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The Windows growth is the <strong>same change</strong> <a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a> already<br/>
+records from the opposite direction: that row has an 8-byte field inserting at<br/>
+1684 (<code>slot_b</code> +0x8C->+0x94, <code>VarBlock</code> +0xBC->+0xC4, <code>world</code> +0x3CC->+0x3D4),<br/>
+found by offset scanning and <code>verify-recipes</code> rather than by reading allocation<br/>
+sizes. An inserted 8-byte field and a <code>sizeof</code> that grows by 8 at the same build<br/>
+are one fact reached two ways, which is as good as corroboration gets here.</p></div>
+<div class="el-p"><p>Linux moves the same way. <a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a> records the Linux client<br/>
+insertion (<code>VarBlock</code> 0x9C->0xA4); 516.1681 sits before it - pre-insertion<br/>
+offsets, <code>operator new(0x488)</code> - and 516.1684 sits after, at<br/>
+<code>operator new(0x490)</code>. That puts the Linux change in <code>(1681, 1684]</code>.</p></div>
+<div class="el-p"><p>The allocation site is <code>client_connection_alloc</code> (<code>0x1C7B50</code> Win 516.1669;<br/>
+<code>0x3FD240</code> Lin 516.1659, <code>0x408F40</code> Lin 516.1675, <code>0x408990</code> Lin 516.1681,<br/>
+<code>0x408D20</code> Lin 516.1684), the only function that stores into<br/>
+<code>client_table_ptr</code>; the other write to that global is <code>CloseServer</code> freeing it.<br/>
+It is a C++ object, so Hex-Rays renders the site as<br/>
+<code>if (operator new(0x4B0)) v4 = sub_1C6950();</code> - the <code>mov ecx, eax</code> that makes<br/>
+<code>client_ctor</code> (<code>0x1C6950</code>) a <code>__thiscall</code> on the fresh pointer is dropped from<br/>
+the pseudocode and only visible in the disassembly at <code>0x1C7C07</code>.</p></div>
+<div class="el-p"><p>Each size has <strong>three independent witnesses</strong> that all move together: the<br/>
+<code>operator new</code>, the sized <code>operator delete</code> on the normal destruction path<br/>
+(<code>0x1C94A8</code> @1669, <code>0x1C9918</code> @1684), and the sized delete in the constructor’s<br/>
+SEH unwind funclet (<code>0x396A20</code> @1669, <code>0x398990</code> @1684). For a C++ object that<br/>
+sized-delete pair is stronger evidence than a highest-field-write check, since<br/>
+MSVC emits the exact <code>sizeof(T)</code> there.</p></div>
+<div class="el-div"><div class="callout note" data-callout="note"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">The 1683 build was not available locally.</div></div><div class="callout-content">
+<p>The growth therefore lands somewhere in<br/>
+<code>1683..=1684</code>. <code>byond_memprofile::bytes::client_base</code> thresholds at 1684, so a<br/>
+1683 world would be charged 8 bytes per client too little. There is no runtime<br/>
+fix available: a struct size has no code site to scan for, unlike every<br/>
+address in <code>byond_scan</code>’s catalog.</p>
+</div></div></div>
+<div class="el-p"><p>A client owns substantial secondary heap that no byte formula here follows: the<br/>
+constructor alone <code>malloc</code>s a 512-byte buffer at Win 1669 <code>client+600</code>, and<br/>
+<code>client_teardown</code> makes 26 <code>free</code> calls. Those offsets were not cross-checked<br/>
+against any other build, and the struct demonstrably resized at 1684, so they<br/>
+are exactly the kind of thing that moves silently. <code>bytes::client_bytes</code><br/>
+charges base + VarBlock only and the report discloses the gap.</p></div>
+<div class="el-p"><p>Verified from Win <code>erase_ref</code> (<code>0x155E10</code>), Lin <code>erase_ref</code> (<code>0x3E6C30</code>, lib1675<br/>
+build), Win <code>client_teardown</code> (<code>0x1C7F80</code>), Lin <code>client_teardown</code> (<code>0x409400</code>).<br/>
+Fixed owned Values (no DM var names, not in the VarBlock). Offsets differ<br/>
+between platforms due to C++ struct layout differences.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Win</th><th>Lin</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+124</td><td>+92</td><td style="text-align:right;">8</td><td><code>mob</code></td><td>Mob reference Value.</td></tr><tr><td>+132</td><td>+100</td><td style="text-align:right;">8</td><td><code>slot_a</code></td><td>Fixed Value in the erasure scan. It is <code>client.eye</code> (see “View fields” below).</td></tr><tr><td>+140</td><td>+108</td><td style="text-align:right;">8</td><td><code>slot_b</code></td><td>Fixed Value in the erasure scan. It is <code>client.virtual_eye</code> (see “View fields” below).</td></tr><tr><td>+188</td><td>+156</td><td style="text-align:right;">16</td><td><code>vars</code></td><td>Inline VarBlock.</td></tr><tr><td>+600</td><td>-</td><td style="text-align:right;">4</td><td><code>buffer</code></td><td>Pointer to a 512-byte constructor allocation; Windows 1669 only.</td></tr><tr><td>+608</td><td>-</td><td style="text-align:right;">4</td><td><code>animations</code></td><td>AnimationNode pointer; Linux 1669 uses +576, not checked on 1675.</td></tr><tr><td>+972</td><td>+932</td><td style="text-align:right;">8</td><td><code>world</code></td><td>World slot Value (client_world_var_erased). It is <code>client.statobj</code> (see “View fields” below).</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The world slot at +972/+976 is the highest field recorded here and fits inside<br/>
+1200 with room to spare, which is the cheapest sanity check on the base size.</p></div>
+<div class="el-h3"><h3 id="view-fields-5161687" data-heading="View fields (516.1687)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>View fields (516.1687)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#view-fields-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Read 2026-09-27 from <code>get_client_var</code>’s <code>case</code>s, with ids named the same way<br/>
+as the mob table above. These are 1687 offsets, after the 1684 insertion, so<br/>
+anything past <code>+132</code> is 8 higher than on 1669. They are what a replay has to<br/>
+record to show what one player saw<br/>
+. The Linux column was read from Linux<br/>
+<code>get_client_var</code> and the <code>view</code> setter in disassembly. The replay recorder reads<br/>
+every row with a Linux offset on both platforms, and<br/>
+<code>crates/replay-format/tests/player_view.rs</code> checks what it read against DM.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Win</th><th>Lin</th><th>Type</th><th>DM var / meaning</th></tr></thead><tbody><tr><td>+124</td><td>+92</td><td>Value</td><td><code>mob</code></td></tr><tr><td>+132</td><td>+100</td><td>Value</td><td><code>eye</code> (the <code>slot_a</code> above)</td></tr><tr><td>+140</td><td>not read</td><td>Value</td><td>not identified. It is the 8-byte field inserted at 1684. It held the mob, and changed to the new eye obj a moment after <code>eye</code> did</td></tr><tr><td>+148</td><td>+116</td><td>Value</td><td><code>virtual_eye</code> (<code>slot_b</code>, +140 on 1669): where the view is actually centered. It briefly took the new eye after <code>eye =</code> and <code>lazy_eye =</code>, then settled on a turf</td></tr><tr><td>+156</td><td>not read</td><td>string id</td><td><code>edge_limit</code></td></tr><tr><td>+180</td><td>not read</td><td><code>u8</code></td><td><code>dir</code></td></tr><tr><td>+181</td><td>+149</td><td><code>u8</code></td><td><code>perspective</code></td></tr><tr><td>+184</td><td>+152</td><td><code>u32</code></td><td>change flags, see below</td></tr><tr><td>+256 / +258 / +260 / +262</td><td>+224 / +226 / +228 / +230</td><td><code>i16</code></td><td><code>pixel_x</code> / <code>pixel_y</code> / <code>pixel_w</code> / <code>pixel_z</code></td></tr><tr><td>+276</td><td>not read</td><td>Value</td><td><code>lazy_eye</code></td></tr><tr><td>+284</td><td>not read</td><td>Value</td><td><code>view</code>, as DM set it (a number or a <code>&quot;WxH&quot;</code> string)</td></tr><tr><td>+300 / +302</td><td>+268 / +270</td><td><code>u16</code></td><td>the view’s width and height in tiles, which the <code>view</code> setter caches after clamping</td></tr><tr><td>+340</td><td>+308</td><td>48</td><td><code>client.images</code> container, see “The screen and images containers” below. Its count at <code>+356</code> is what <code>get_length</code> returns for tag <code>0x46</code></td></tr><tr><td>+856</td><td>+820</td><td>48</td><td><code>client.screen</code> container, same layout. Its count at <code>+872</code> is what <code>get_length</code> returns for tag <code>0x47</code></td></tr><tr><td>+980</td><td>not read</td><td>Value</td><td><code>statobj</code> (the <code>world</code> slot above, +972 on 1669)</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The two 500.1205 names in <a href="../../anchoring/legacy_symbol_names_500_1205" class="internal internal-link" data-slug="anchoring/legacy_symbol_names_500_1205">legacy_symbol_names_500_1205.md</a>,<br/>
+<code>SetLinkEye</code> and <code>SetLinkStatObj</code>, fit the <code>eye</code> and <code>statobj</code> readings.</p></div>
+<div class="el-p"><p><strong>Change flags at <code>+184</code>.</strong> Adding to or removing from <code>client.screen</code> sets<br/>
+bit <code>0x2</code> (<code>append_to_list</code> / <code>remove_from_list</code>, tag <code>0x47</code>), and so does a<br/>
+screen object’s appearance changing (<code>clients_flag_screen_atom_changed</code>).<br/>
+<code>send_maps</code> clears <code>0x2</code> when it sends the screen. Adding to <code>client.images</code><br/>
+sets bit <code>0x8</code>; which function clears it was not read (<code>0x1E7100</code> tests it),<br/>
+but live it was clear again within the same tick. <strong>Removing from<br/>
+<code>client.images</code> set no bit at all</strong> in the probe below, so <code>0x8</code> alone misses<br/>
+image removals. The other bits (<code>0x1</code>, <code>0x4</code>, <code>0x20</code>, <code>0x40</code>, <code>0x80</code>,<br/>
+<code>0x100</code>, <code>0x200</code>) were not identified; the probe only saw some of them fire.</p></div>
+<div class="el-p"><p><strong>Measured live</strong> on Windows 516.1687, 2026-09-27. A probe world ran in<br/>
+<code>dreamseeker.exe</code>, which hosts the world and a client in one process, and<br/>
+changed one var per second from DM. A Python script read the mob and client<br/>
+with <code>ReadProcessMemory</code> in a tight loop, finding the mob through<br/>
+<code>atom_b_table_ptr</code> and the client through the mob’s <code>+192</code> slot index. Neither<br/>
+was kept. What it saw:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Every var the probe set moved exactly its offset to the value set: <code>sight</code>,<br/>
+<code>see_in_dark</code>, <code>see_invisible</code>, <code>see_infrared</code>, <code>eye</code>, <code>perspective</code>,<br/>
+<code>dir</code>, the four pixel offsets, <code>view</code>, <code>lazy_eye</code>, <code>statobj</code>, and both list<br/>
+lengths. The mob’s <code>+192</code> slot led to a client whose <code>+124</code> pointed back at<br/>
+that mob. <code>perspective</code> read 1 for <code>EYE_PERSPECTIVE</code>, <code>view = 9</code> stored the<br/>
+number 9, and the defaults were <code>statobj</code> = the mob, <code>see_in_dark</code> = 2 and<br/>
+<code>view</code> = a string. <code>edge_limit</code> was not probed.</li>
+<li><span class="list-bullet"></span><code>client.screen +=</code>, <code>-=</code>, and a screen object’s <code>icon_state</code> change each set<br/>
+<code>0x2</code>, and it was clear again about a millisecond later.</li>
+<li><span class="list-bullet"></span>Setting all four pixel offsets set <code>0xC4</code>. At the end of that tick <code>0xC4</code><br/>
+was gone and <code>0x2</code> was set instead, and <code>0x2</code> cleared one tick later.<br/>
+<code>view = 9</code> set <code>0x82</code>, cleared within the tick.</li>
+<li><span class="list-bullet"></span><code>eye</code>, <code>perspective</code>, <code>dir</code>, <code>lazy_eye</code> and <code>statobj</code> set no bit the script<br/>
+saw. It caught every other set-then-clear here, so a missed one would have<br/>
+to be shorter than those. It shows on screen for <code>perspective</code>: after<br/>
+<code>perspective = EYE_PERSPECTIVE</code> alone, DreamSeeker went on hiding what the<br/>
+mob could not see, and switched to the eye’s sight only when the same proc<br/>
+also set <code>pixel_y</code> and back (<code>crates/replay-recorder/test/player</code>, Windows,<br/>
+2026-10-26).</li>
+</ul></div>
+<div class="el-p"><p><code>sight</code>, <code>see_in_dark</code>, <code>see_invisible</code> and <code>see_infrared</code> are mob vars, not<br/>
+client vars (“Mob-only fields” above).</p></div>
+<div class="el-h3"><h3 id="the-screen-and-images-containers-5161687" data-heading="The screen and images containers (516.1687)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The screen and images containers (516.1687)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-screen-and-images-containers-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>client.screen</code> (<code>+856</code> Windows, <code>+820</code> Linux) and <code>client.images</code> (<code>+340</code><br/>
+Windows, <code>+308</code> Linux; both 8 less before 516.1684, from the <code>client_screen_offset</code> and<br/>
+<code>client_images_offset</code> recipes) are the same container type, laid out the same on both<br/>
+platforms: a red-black tree keyed by the item’s Value, whose nodes also sit in a<br/>
+paged pool that keeps DM’s own list order. Read 2026-09-27 from the tree find<br/>
+(<code>0x116A80</code>), insert (<code>0x116620</code>), index lookup (<code>0x1643C0</code>) and the tag<br/>
+<code>0x46</code>/<code>0x47</code> arms of the list builtins, then walked live with the same<br/>
+probe setup as above. The walk matched <code>for(A in client.screen)</code> item for<br/>
+item. The replay recorder walks a list in DM order on both platforms when its<br/>
+insert or erase hook noted a change on that container or the client/mob pairing<br/>
+changed (<code>crates/replay-recorder/src/clients.rs</code>). The refscanner walks them<br/>
+too, in pool order, through <code>walk_client_container</code> in byond-runtime’s <code>crates/byond-heap</code>. And<br/>
+<code>crates/replay-format/tests/player_view.rs</code> checks the order against DM’s.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Container offset</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td>tree root node</td></tr><tr><td>+4</td><td>first node in sorted order</td></tr><tr><td>+8</td><td>last node in sorted order</td></tr><tr><td>+12</td><td>the pool’s free list, read in disassembly only</td></tr><tr><td>+16</td><td><code>u32</code> item count, the DM <code>len</code></td></tr><tr><td>+20</td><td><code>u32</code> pool page count</td></tr><tr><td>+24</td><td>pointer to the pool page table, 8 bytes per page; the first <code>u32</code> of each is the page pointer, which can be null</td></tr><tr><td>+28</td><td>a spare node, read in disassembly only</td></tr><tr><td>+32</td><td><code>u32</code> slots per page, read in disassembly only; the recorder takes mask + 1</td></tr><tr><td>+36</td><td><code>u32</code> shift: item index <code>i</code> is on page <code>i >> shift</code></td></tr><tr><td>+40</td><td><code>u32</code> mask: slot <code>i &amp; mask</code> in that page, 44 bytes per slot</td></tr><tr><td>+44</td><td><code>u32</code>, nonzero when a removal left a hole the pool has not closed yet</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Each node is 44 bytes:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Node offset</th><th>Meaning</th></tr></thead><tbody><tr><td>+0 / +4 / +8</td><td>tree left / right / parent</td></tr><tr><td>+12 / +16</td><td>next / previous node in sorted order</td></tr><tr><td>+20</td><td><code>u32</code> the node’s slot in the pool, which is its position in DM’s list order while the pool has no hole</td></tr><tr><td>+24</td><td><code>u16</code> tree color; <code>0xFFFF</code> marks a freed pool slot</td></tr><tr><td>+28</td><td>the item, a Value</td></tr><tr><td>+36</td><td>a second Value: the number 1 in <code>client.screen</code>, the image itself in <code>client.images</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two ways to walk it:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Sorted:</strong> start at <code>+4</code> and follow node <code>+12</code>. The order is by Value tag,<br/>
+then id, so objs come before mobs, lowest id first. This is the order<br/>
+<code>0x1D7560</code> (a per-client pass <code>send_maps</code> makes) walks.</li>
+<li><span class="list-bullet"></span><strong>DM order:</strong> go through the pool pages and skip any slot whose <code>+24</code> is<br/>
+<code>0xFFFF</code>. This is the order DM’s <code>client.screen[i]</code> and <code>for</code> loops see,<br/>
+which is the order the items were added.</li>
+</ul></div>
+<div class="el-p"><p>Removing an item frees its slot. The pool closes the hole on its next indexed<br/>
+read (the <code>+44</code> flag); in the probe the screen pool was already closed up when<br/>
+read, and the images pool still had its hole. So a reader has to skip freed<br/>
+slots and cannot trust node <code>+20</code> while <code>+44</code> is set.</p></div>
+<div class="el-p"><p><code>client.screen</code> only accepts objs and mobs: <code>append_to_list</code> refuses any other<br/>
+tag with “wrong type of value for list”. The client is sent DM order, so that<br/>
+is the order that breaks ties between screen objects on the same plane and<br/>
+layer.</p></div>
+<div class="el-h2"><h2 id="misc_v2-union-12-bytes---proc-metadata-payload" data-heading="Misc_V2 (union, 12 bytes) - proc metadata payload"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Misc_V2 (union, 12 bytes) - proc metadata payload<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#misc_v2-union-12-bytes---proc-metadata-payload" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Critical:</strong> <code>resources/prof.c</code> models <code>struct misc</code> as a sequential 36-byte<br/>
+struct with three 12-byte sub-structs. <strong>This is wrong for 516.1669.</strong> Each<br/>
+misc-table entry is 12 bytes; the three “variants” (bytecode/locals/<br/>
+parameters) are separate table entries indexed independently, not sub-fields<br/>
+of one entry. Each <code>Misc_V2</code> is a <strong>union</strong> of three 12-byte interpretations:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">2</td><td><code>count</code></td><td>u16.</td></tr><tr><td>+2</td><td style="text-align:right;">2</td><td><code>padding</code></td><td>Alignment.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>unk_0</code></td><td>u32; absent from V1.</td></tr><tr><td>+8</td><td style="text-align:right;">4</td><td><code>bytecode</code></td><td>Pointer to u32 words.</td></tr></tbody></table></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">2</td><td><code>count</code></td><td>u16.</td></tr><tr><td>+2</td><td style="text-align:right;">2</td><td><code>padding</code></td><td>Alignment.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>unk_0</code></td><td>u32; absent from V1.</td></tr><tr><td>+8</td><td style="text-align:right;">4</td><td><code>names</code></td><td>Pointer to VariableId names.</td></tr></tbody></table></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">2</td><td><code>params_count_mul_4</code></td><td>u16.</td></tr><tr><td>+2</td><td style="text-align:right;">2</td><td><code>padding</code></td><td>Alignment.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>unk_0</code></td><td>u32; absent from V1.</td></tr><tr><td>+8</td><td style="text-align:right;">4</td><td><code>data</code></td><td>Pointer to ParametersData.</td></tr></tbody></table></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">12</td><td><code>bytecode</code></td><td>Bytecode_V2 interpretation of this union.</td></tr><tr><td>+0</td><td style="text-align:right;">12</td><td><code>locals</code></td><td>Locals_V2 interpretation of this union.</td></tr><tr><td>+0</td><td style="text-align:right;">12</td><td><code>parameters</code></td><td>Parameters_V2 interpretation of this union.</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="parametersdata-16-bytes" data-heading="ParametersData (16 bytes)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>ParametersData (16 bytes)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#parametersdata-16-bytes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>unk_0</code></td><td>u32.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>unk_1</code></td><td>u32.</td></tr><tr><td>+8</td><td style="text-align:right;">4</td><td><code>name</code></td><td>VariableId parameter name.</td></tr><tr><td>+12</td><td style="text-align:right;">4</td><td><code>unk_4</code></td><td>u32; default value type or flags.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Version split at build 513.1539:</strong> V1 structs lack <code>unk_0</code> (8 bytes each);<br/>
+516.1669 uses V2 (12-byte entries).</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#varblock-location-and-pointer-tables-by-tag" data-for="varblock-location-and-pointer-tables-by-tag">VarBlock location and pointer tables, by tag</a></li><li class="depth-0"><a href="#area-tag-0x04" data-for="area-tag-0x04">area (tag 0x04)</a></li><li class="depth-0"><a href="#obj--mob-atom-a--atom-b" data-for="obj--mob-atom-a--atom-b">obj / mob (atom A / atom B)</a></li><li class="depth-1"><a href="#mob-only-fields-that-decide-what-a-player-sees-5161687" data-for="mob-only-fields-that-decide-what-a-player-sees-5161687">Mob-only fields that decide what a player sees (516.1687)</a></li><li class="depth-1"><a href="#5141589-field-level-cross-reference-windows-verified-via-compiled-function-decompilation" data-for="5141589-field-level-cross-reference-windows-verified-via-compiled-function-decompilation">514.1589 field-level cross-reference (Windows, verified via compiled-function decompilation)</a></li><li class="depth-1"><a href="#valuevector---the-vis_contents--vis_locs-container" data-for="valuevector---the-vis_contents--vis_locs-container">ValueVector - the vis_contents / vis_locs container</a></li><li class="depth-0"><a href="#turf" data-for="turf">turf</a></li><li class="depth-1"><a href="#the-28-byte-slot-record" data-for="the-28-byte-slot-record">The 28-byte slot record</a></li><li class="depth-1"><a href="#the-24-byte-var-tracking-node" data-for="the-24-byte-var-tracking-node">The 24-byte var-tracking node</a></li><li class="depth-1"><a href="#the-image-tracking-node" data-for="the-image-tracking-node">The image-tracking node</a></li><li class="depth-0"><a href="#image" data-for="image">image</a></li><li class="depth-1"><a href="#the-mutable-appearance-block-5161687" data-for="the-mutable-appearance-block-5161687">The mutable-appearance block (516.1687)</a></li><li class="depth-0"><a href="#the-72-byte-chain-at-objmob-44-and-image-32" data-for="the-72-byte-chain-at-objmob-44-and-image-32">The 72-byte chain at obj/mob +44 and image +32</a></li><li class="depth-0"><a href="#client-client_table_ptr-entry" data-for="client-client_table_ptr-entry">client (client_table_ptr entry)</a></li><li class="depth-1"><a href="#view-fields-5161687" data-for="view-fields-5161687">View fields (516.1687)</a></li><li class="depth-1"><a href="#the-screen-and-images-containers-5161687" data-for="the-screen-and-images-containers-5161687">The screen and images containers (516.1687)</a></li><li class="depth-0"><a href="#misc_v2-union-12-bytes---proc-metadata-payload" data-for="misc_v2-union-12-bytes---proc-metadata-payload">Misc_V2 (union, 12 bytes) - proc metadata payload</a></li><li class="depth-1"><a href="#parametersdata-16-bytes" data-for="parametersdata-16-bytes">ParametersData (16 bytes)</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../memory/get_server_mem_usage_analysis" class="internal">DungServer::GetServerMemUsage - Analysis (516.1669 / 516.1685 Windows)</a></li><li><a href="../../memory/turf_slot_intern_and_gc" class="internal">Turf Slot Interning and Garbage Collection</a></li><li><a href="../../reference/structs/animation_node" class="internal">AnimationNode</a></li><li><a href="../../reference/structs/appearance" class="internal">Appearance</a></li><li><a href="../../reference/structs/cell_tracking_node" class="internal">CellTrackingNode (formerly DatumImageTrackingNode)</a></li><li><a href="../../reference/structs/datum" class="internal">Datum</a></li><li><a href="../../reference/structs/linux_instance_bytes" class="internal">Linux Instance Byte Formulas (libbyond.so)</a></li><li><a href="../../reference/structs/view_calc" class="internal">The view calculator behind view(), viewers() and hearers()</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../../reference/version_splits" class="internal">Version Split Points</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

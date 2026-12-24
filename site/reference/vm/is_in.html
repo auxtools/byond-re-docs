@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>x in container - the IsIn container switch</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="x in container - the IsIn container switch"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-05T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="x in container - the IsIn container switch"/><meta name="twitter:description" content="Opcode 0xA9, operand 0x05. Stack bottom-to-top is container, x; it pops both, sets test_flag and pushes nothing."/><meta property="og:description" content="Opcode 0xA9, operand 0x05. Stack bottom-to-top is container, x; it pops both, sets test_flag and pushes nothing."/><meta property="og:image:alt" content="Opcode 0xA9, operand 0x05. Stack bottom-to-top is container, x; it pops both, sets test_flag and pushes nothing."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/is_in"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/is_in"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/vm/is_in"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Opcode 0xA9, operand 0x05. Stack bottom-to-top is container, x; it pops both, sets test_flag and pushes nothing."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/vm/is_in" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-76" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-76" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>x in container - the IsIn container switch</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">x in container - the IsIn container switch</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-05</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/opcodes" class="internal internal-link note-properties-link">reference/vm/opcodes.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/dmasm_spec" class="internal internal-link note-properties-link">reference/vm/dmasm_spec.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/value" class="internal internal-link note-properties-link">reference/structs/value.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/cell_tracking_node" class="internal internal-link note-properties-link">reference/structs/cell_tracking_node.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../vm/dmeow_runtime_semantics" class="internal internal-link note-properties-link">vm/dmeow_runtime_semantics.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-05T00:00:00.000Z">Dec 05, 2026</time><span>5 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Opcode <code>0xA9</code>, operand <code>0x05</code>. Stack bottom-to-top is <code>container, x</code>; it pops<br/>
+both, sets <code>test_flag</code> and pushes nothing. The other three operands are the<br/>
+range and block forms - see <a href="../../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>.</p></div>
+<div class="el-p"><p>The handler is inlined into <code>exec_proc</code> on both platforms.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th>Windows 516.1687</th><th>Linux 516.1687</th></tr></thead><tbody><tr><td>handler entry</td><td><code>0x14678E</code></td><td><code>0x384FF6</code></td></tr><tr><td>operand-<code>0x05</code> path</td><td><code>0x14694C</code></td><td><code>0x38506F</code></td></tr><tr><td>container switch</td><td>index bytes <code>0x1550F0</code> -> jump table <code>0x1550CC</code></td><td>flat jump table <code>0x6889D8</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Windows uses a 68-byte index table addressed by <code>tag - 1</code> feeding a 9-entry<br/>
+jump table; Linux uses one flat 69-entry table addressed by the raw tag. Same<br/>
+nine destinations, same groupings. That is ordinary MSVC-versus-GCC switch<br/>
+lowering, not a behavior difference.</p></div>
+<div class="el-h2"><h2 id="the-switch-is-atoms-only" data-heading="The switch is atoms only"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The switch is atoms only<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-switch-is-atoms-only" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Every arm is an atom.</strong> Null, <code>/list</code>, <code>/alist</code> and every list-subtype tag<br/>
+fall through to the default, which is one call to <code>value_in_container</code>. So a<br/>
+reader looking for “the list case” in the switch will not find one.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Container tag</th><th>Windows</th><th>Linux</th><th>Behavior</th></tr></thead><tbody><tr><td><code>0x02</code> obj, <code>0x03</code> mob</td><td><code>0x1469D8</code></td><td><code>0x3AAA6C</code></td><td><code>values_equal(container, get_atom_loc(x))</code>. Two calls, no branches.</td></tr><tr><td><code>0x01</code> turf, <code>0x18</code></td><td><code>0x1469FF</code></td><td><code>0x3AAB60</code></td><td>false unless <code>get_atom_loc(x)</code> is a turf; true when it is this turf; otherwise <code>cell_tracking_node_lookup(turf_id)</code> and a scan of the node’s <code>overlapping_movables</code>.</td></tr><tr><td><code>0x04</code> area</td><td><code>0x146A83</code></td><td><code>0x3AAAF6</code></td><td><code>value_slot_assign(x_slot, get_atom_loc(x))</code>, then <code>values_equal(container, x_slot)</code>; on false, when the rewritten value is a turf it re-enters the obj/mob arm, which compares the container against that turf’s area.</td></tr><tr><td><code>0x0D</code> image, <code>0x44</code></td><td><code>0x1469BE</code></td><td><code>0x3AABBC</code></td><td>unconditionally false</td></tr><tr><td><code>0x0E</code>, <code>0x1A</code></td><td><code>0x1469AA</code></td><td><code>0x3AAACD</code></td><td>true iff <strong>x</strong>’s tag is <code>0x01</code>..<code>0x04</code></td></tr><tr><td><code>0x17</code></td><td>-</td><td>-</td><td>rewrites the container tag to <code>0x03</code> and falls into the obj/mob arm</td></tr><tr><td><code>0x19</code></td><td>-</td><td>-</td><td>rewrites it to <code>0x04</code> and falls into the area arm</td></tr><tr><td><code>0x1C</code></td><td>-</td><td>-</td><td>rewrites it to <code>0x02</code> and jumps to the obj/mob arm</td></tr><tr><td>everything else</td><td><code>0x146AFF</code></td><td><code>0x3A11D2</code></td><td><code>value_in_container(x, container)</code>, result straight into <code>test_flag</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Tags <code>0x0E</code>, <code>0x17</code>, <code>0x18</code>, <code>0x19</code>, <code>0x1A</code>, <code>0x1C</code> and <code>0x44</code> are <strong>not<br/>
+identified</strong>. They are listed by number because that is all the switch says<br/>
+about them; <a href="../../reference/structs/value" class="internal internal-link" data-slug="reference/structs/value">value.md</a> does not name them either, and<br/>
+guessing a tag identity is how that file’s <code>0x0D</code>/<code>0x3F</code> mix-up happened.</p></div>
+<div class="el-p"><p>One lead worth chasing rather than asserting: <code>ValueTag::World</code> in<br/>
+<code>auxtools/src/raw_types/values.rs</code> (<code>tooling/auxtools</code> checkout) names <code>0x0E</code>,<br/>
+and “true iff x is a turf, obj, mob or area” is exactly what <code>x in world</code><br/>
+should answer. That is one source plus a behavioral fit, not<br/>
+evidence.</p></div>
+<div class="el-h2"><h2 id="the-three-helpers" data-heading="The three helpers"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The three helpers<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-three-helpers" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Name</th><th>Windows 1687</th><th>Linux 1687</th><th>Shape</th></tr></thead><tbody><tr><td><code>get_atom_loc</code></td><td><code>0x1FFCC0</code></td><td><code>0x2D9F60</code></td><td><code>Value(u8 tag, u32 data)</code>; <code>edx:eax</code> on Windows, hidden callee-popped pointer on Linux</td></tr><tr><td><code>values_equal</code></td><td><code>0x24CCD0</code></td><td><code>0x4B8350</code></td><td><code>bool __cdecl(u8, u32, u8, u32)</code></td></tr><tr><td><code>value_in_container</code></td><td><code>0x17F8B0</code></td><td><code>0x3C9890</code></td><td>2 callers on each platform</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>values_equal</code> is the whole comparison rule: <code>mov al, [a_tag]; cmp al, [b_tag]</code><br/>
+then a dword compare of the data, and nothing else. <strong>Tag as a byte, data as a<br/>
+dword, no float compare.</strong> That is why <code>0 in list(-0)</code> is false while<br/>
+<code>L.Find(0)</code> on that list is true.</p></div>
+<div class="el-p"><p><code>get_atom_loc</code> answers a turf’s area for tag <code>0x01</code>, the first 8 bytes of the<br/>
+instance for <code>0x02</code> and <code>0x03</code>, <code>image + 24</code> for <code>0x0D</code>, map coordinates for<br/>
+<code>0x56</code>, and a null Value for every other tag. Each arm bounds-checks the id<br/>
+against its table count and reads a null slot as a null Value, so a stale id<br/>
+answers null rather than faulting.</p></div>
+<div class="el-p"><p><strong>Nothing on the obj/mob, turf or area path can raise.</strong> Every callee those<br/>
+three arms reach is a leaf with no <code>runtime_error</code> and no throw, checked on both<br/>
+platforms. That is what lets dmeow call <code>get_atom_loc</code> through a plain<br/>
+<code>extern &quot;C&quot;</code> frame - see <code>crates/dmeow/src/runtime/membership.rs</code>.</p></div>
+<div class="el-h2"><h2 id="value_in_container-raises-and-not-the-same-way-on-both-platforms" data-heading="value_in_container raises, and not the same way on both platforms"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>value_in_container</code> raises, and not the same way on both platforms<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#value_in_container-raises-and-not-the-same-way-on-both-platforms" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The generic helper is the one to be careful with. Its <code>/list</code> case raises<br/>
+”bad list” when the id does not resolve, on both platforms: Linux calls<br/>
+<code>runtime_error</code> directly, Windows goes through <code>list_id_to_ptr_checked</code><br/>
+(<code>0x16B580</code>). Its <code>/alist</code> case raises the same way, from a cold stub on Linux<br/>
+(<code>0x144CAF</code>, which calls <code>runtime_error</code> and then hits <code>ud2</code>) and from the<br/>
+resolver on Windows. Anything calling this from outside the interpreter needs a<br/>
+catching shim.</p></div>
+<div class="el-p"><p><strong>The <code>/alist</code> case is a tree lookup:</strong> <code>assoc_tree_find(record root, x) != 0</code>,<br/>
+with the tree’s key comparer (<code>0x24CC60</code> W / <code>0x4B8370</code> L). Numbers compare as<br/>
+<code>f32</code> there, so <code>0</code> finds a <code>-0</code> key, which the <code>/list</code> case’s <code>values_equal</code><br/>
+never does. The <code>iter_filter_accepts</code> mask below does not apply to it.<br/>
+dmeow walks the same tree itself (<code>membership.rs</code>).</p></div>
+<div class="el-p"><p>It covers every non-atom container in one body: <code>/list</code> (a linear scan calling<br/>
+<code>values_equal</code> per element), <code>/alist</code>, contents and vis-contents families, vars<br/>
+and verbs lists, savefile buffers, type paths, and a generic iterator for the<br/>
+rest. Tags <code>0x00</code>, <code>0x06</code>, <code>0x0D</code>, <code>0x21</code>, <code>0x2A</code> and <code>0x53</code> return false<br/>
+outright.</p></div>
+<div class="el-p"><p><strong>The default arm filters by what <code>x</code> is</strong> (Windows 516.1687, read 2026-10-08).<br/>
+It turns <code>x</code>’s tag into a mask, and <code>iter_filter_accepts</code> (<code>0x17F800</code>) then<br/>
+skips every element whose tag the mask does not cover. For <code>x</code> a turf, obj,<br/>
+mob, string or tag <code>0x0C</code> the mask covers <code>x</code>’s own tag, so the filter changes<br/>
+nothing. For the verbs (<code>0x11</code>-<code>0x14</code>), contents (<code>0x17</code>-<code>0x19</code>, <code>0x1C</code>),<br/>
+overlays and underlays (<code>0x32</code>-<code>0x39</code>) and vis-contents/vis-locs<br/>
+(<code>0x4B</code>-<code>0x50</code>) families the mask covers a different tag, so no element is<br/>
+ever tried and <code>x in L</code> is false even when <code>L</code> holds <code>x</code>. Matters for a<br/>
+container that goes through this arm and holds such a value, for instance a<br/>
+proc’s <code>args</code> (<a href="../../reference/vm/arglist_expansion" class="internal internal-link" data-slug="reference/vm/arglist_expansion">arglist_expansion.md</a>). Not read on Linux.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#the-switch-is-atoms-only" data-for="the-switch-is-atoms-only">The switch is atoms only</a></li><li class="depth-0"><a href="#the-three-helpers" data-for="the-three-helpers">The three helpers</a></li><li class="depth-0"><a href="#value_in_container-raises-and-not-the-same-way-on-both-platforms" data-for="value_in_container-raises-and-not-the-same-way-on-both-platforms">value_in_container raises, and not the same way on both platforms</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../jit/dmeow_dmir_lowering" class="internal">DMIR, Lowering, And Ownership</a></li><li><a href="../../reference/structs/atom_instances" class="internal">Atom Instance Structs (obj / mob / turf / area / image / client)</a></li><li><a href="../../reference/structs/cell_tracking_node" class="internal">CellTrackingNode (formerly DatumImageTrackingNode)</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../../reference/vm/opcodes" class="internal">Opcodes</a></li><li><a href="../../vm/dmeow_runtime_semantics" class="internal">BYOND Runtime Semantics</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

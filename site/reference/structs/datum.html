@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Datum</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Datum"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-18T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Datum"/><meta name="twitter:description" content="DatumId u32 - index into datum_table (see globals.md). 0xFFFF = invalid/null. Datum (tag 33, ValueTag::Datum) Size: 28 bytes (0x1C)."/><meta property="og:description" content="DatumId u32 - index into datum_table (see globals.md). 0xFFFF = invalid/null. Datum (tag 33, ValueTag::Datum) Size: 28 bytes (0x1C)."/><meta property="og:image:alt" content="DatumId u32 - index into datum_table (see globals.md). 0xFFFF = invalid/null. Datum (tag 33, ValueTag::Datum) Size: 28 bytes (0x1C)."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/datum"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/datum"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/structs/datum"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="DatumId u32 - index into datum_table (see globals.md). 0xFFFF = invalid/null. Datum (tag 33, ValueTag::Datum) Size: 28 bytes (0x1C)."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/structs/datum" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-52" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-52" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/structs/">structs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Datum</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Datum</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-18</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/atom_instances" class="internal internal-link note-properties-link">reference/structs/atom_instances.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/globals" class="internal internal-link note-properties-link">reference/symbols/globals.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/runtime_semantics" class="internal internal-link note-properties-link">reference/vm/runtime_semantics.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-18T00:00:00.000Z">Dec 18, 2026</time><span>16 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-h2"><h2 id="datumid" data-heading="DatumId"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>DatumId<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#datumid" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>u32</code> - index into <code>datum_table</code> (see <a href="../../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a>).<br/>
+<code>0xFFFF</code> = invalid/null.</p></div>
+<div class="el-h2"><h2 id="datum-tag-33-valuetagdatum" data-heading="Datum (tag 33, ValueTag::Datum)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><span id="datum-tag-33-valuetag-datum" class="heading-alias"></span>Datum (tag 33, <code>ValueTag::Datum</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#datum-tag-33-valuetagdatum" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Size: 28 bytes</strong> (<code>0x1C</code>). Confirmed by <code>malloc(0x1Cu)</code> in the datum<br/>
+allocator (<code>0x20FDF0</code>).</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>type_id</code></td><td>u32 index into ObjTypepath.</td></tr><tr><td>+4</td><td style="text-align:right;">16</td><td><code>vars</code></td><td>Inline VarBlock, including the observer pointer at Datum+16.</td></tr><tr><td>+20</td><td style="text-align:right;">4</td><td><code>flags</code></td><td>u32; the type’s <code>_dm_interface</code> bits (below), plus 0x10, deletion in progress.</td></tr><tr><td>+24</td><td style="text-align:right;">4</td><td><code>refcount</code></td><td>u32; 0x70000000 is the mid-deletion re-entry guard. Also +24 on 516.1687 W and L, read off the refcount helpers (<a href="../../reference/symbols/functions#what-the-datum-and-list-arms-do" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > What the datum and list arms do</a>).</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Fields <code>+4..+19</code> form the <strong>VarBlock</strong> (below). This is the same 16-byte shape used across every object type, just at a<br/>
+different base offset.</p></div>
+<div class="el-p"><p>The <code>flags</code> word holds the type’s <code>_dm_interface</code> bits, the ones <code>stddef.dm</code><br/>
+sets on each builtin type (a copy is at<br/>
+<code>editors-and-clients/rmd/prelude/stddef.dm</code>, defines at lines 189-200). The<br/>
+allocator starting the word at 1, <code>_DM_datum</code>, before the type’s value lands,<br/>
+fits that. The bits BYOND’s code tests:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Bit</th><th><code>stddef.dm</code> name</th><th>Set on</th><th>Tested by</th></tr></thead><tbody><tr><td><code>0x20</code></td><td><code>_DM_sound</code></td><td><code>/sound</code></td><td><code>output_to_target</code> (<code>target &lt;&lt; value</code>), which reads a datum with this bit as a sound message and sends it with no DM code and no <code>runtime_error</code>, and turns any other datum into text per client instead. A <code>/sound</code> is <code>_DM_datum\|_DM_sound\|_DM_RscFile</code> (<code>0x221</code>)</td></tr><tr><td><code>0x100</code></td><td><code>_DM_Icon</code></td><td><code>/icon</code></td><td><code>turn()</code>, which copies the datum through <code>new &lt;same type>(src)</code> and runs the icon-operations builtin on var <code>0x2B</code> of the copy; <code>value_get_appearance_id</code>, which needs both <code>0x100</code> and <code>0x200</code></td></tr><tr><td><code>0x200</code></td><td><code>_DM_RscFile</code></td><td><code>/icon</code> and <code>/sound</code>, the types that wrap a resource file</td><td><code>flick()</code>, which turns any such datum into a resource through a DM proc call (<a href="../../demowriter/recorder_516#flick-and-vis_contents" class="internal internal-link alias broken" data-slug="demowriter/recorder_516" data-filtered="ExplicitPublish">demowriter/recorder_516.md > Flick and vis_contents</a>)</td></tr><tr><td><code>0x400</code></td><td><code>_DM_Matrix</code></td><td><code>/matrix</code></td><td><code>turn()</code>, which calls <code>matrix(src, angle, MATRIX_ROTATE)</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>0x10</code> is none of <code>stddef.dm</code>’s bits; BYOND sets it at run time while it<br/>
+deletes the datum. The <code>turn()</code> rows were confirmed by result on a live<br/>
+516.1687 world 2026-09-19: <code>turn(new/icon, 90)</code> returns a new <code>/icon</code> and<br/>
+<code>turn(matrix(), 90)</code> returns a new <code>/matrix</code> rotated 90 degrees. The flick row<br/>
+was read in IDA on 516.1687, both platforms, and the replay recorder’s probe<br/>
+flicks an <code>/icon</code> datum on both.</p></div>
+<div class="el-p"><p><strong>Allocator initial state:</strong> <code>+0 = 0xFFFF</code> (overwritten with <code>type_id</code>);<br/>
+<code>+4..+15 = 0</code>; <code>+16 = 0</code>; <code>+20 = 1</code> (overwritten from the type descriptor);<br/>
+<code>+24 = 1</code> (initial refcount).</p></div>
+<div class="el-h2"><h2 id="varblock-inline-16-bytes-base-offset-varies-by-object-type" data-heading="VarBlock (inline, 16 bytes; base offset varies by object type)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>VarBlock (inline, 16 bytes; base offset varies by object type)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#varblock-inline-16-bytes-base-offset-varies-by-object-type" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>var_array_ptr</code></td><td>Pointer to sorted VarArrayEntry heap array; null if empty.</td></tr><tr><td>+4</td><td style="text-align:right;">2</td><td><code>var_count</code></td><td>u16; live entries.</td></tr><tr><td>+6</td><td style="text-align:right;">2</td><td><code>var_capacity</code></td><td>u16; capacity grows in steps of 4.</td></tr><tr><td>+8</td><td style="text-align:right;">2</td><td><code>generation_ctr</code></td><td>u16; each write copies one global counter into it, then increments the counter (516.1687, <a href="#how-set_variable-writes-a-stored-var-5161687-windows-and-linux" class="internal internal-link alias">How `set_variable` writes a stored var (516.1687, Windows and Linux)</a>).</td></tr><tr><td>+10</td><td style="text-align:right;">1</td><td><code>lock</code></td><td>u8; the VarBlock destructor increments and decrements it, and the particles registrar refuses to add a watcher while it is nonzero. The write path never reads it.</td></tr><tr><td>+11</td><td style="text-align:right;">1</td><td><code>padding</code></td><td>Alignment.</td></tr><tr><td>+12</td><td style="text-align:right;">4</td><td><code>observer_ptr</code></td><td>Pointer to a COW watcher-list header, not a Value reference.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>observer_ptr</code> is <strong>not</strong> a ref source: it points to a copy-on-write header<br/>
+<code>{data_ptr, item_count, unk, refcount}</code> whose items are 20-byte watch records<br/>
+carrying a cleanup-callback function pointer. User-code datum refs live only<br/>
+in the <code>VarArrayEntry</code> array.</p></div>
+<div class="el-p"><p>The watch records hold no owning <code>Value</code>s either, so nothing that walks<br/>
+references needs to visit them. Read in IDA on 516.1669 Windows: removal writes<br/>
+a null <code>Value</code> over the slot with no <code>dec_ref_count</code>; insertion is a raw<br/>
+20-byte copy; copy-on-write duplicates the array without <code>inc_ref</code>; and<br/>
+copy-assign, reserve and resize are raw <code>memcpy</code>/<code>free</code>. The teardown callback<br/>
+fires only when <code>world_path</code> is set (a world is loaded) and otherwise abandons the entries. The same<br/>
+destructor (<code>sub_1FC8E0</code> @1669) does loop <code>dec_ref_count</code> over the 16-byte var<br/>
+rows first, so the missing release here is deliberate. Record <code>+0</code>/<code>+4</code> looks<br/>
+like an opaque context pair for the two callbacks at <code>+12</code>/<code>+16</code>: nothing ever<br/>
+dispatches on it as a tagged <code>Value</code>. On 516.1687 record <code>+8</code> is a name<br/>
+filter (<code>0xFFFF</code> matches any name) and the callback at <code>+0xC</code> is a change<br/>
+callback that every matching write calls.</p></div>
+<div class="el-p"><p><strong>VarBlock base offset by object type:</strong> see <a href="../../reference/structs/atom_instances" class="internal internal-link" data-slug="reference/structs/atom_instances">atom_instances.md</a><br/>
+for the full pointer-table/base-offset matrix (datum/list/obj/mob/client).</p></div>
+<div class="el-h2"><h2 id="vararrayentry-16-bytesentry-sorted-array-by-var_name_id" data-heading="VarArrayEntry (16 bytes/entry, sorted array by var_name_id)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>VarArrayEntry (16 bytes/entry, sorted array by <code>var_name_id</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#vararrayentry-16-bytesentry-sorted-array-by-var_name_id" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Binary-searched and insertion-sorted in both <code>get_var</code> (<code>0x202630</code>) and<br/>
+<code>set_var</code> (<code>0x2184B0</code>).</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>var_slot_index</code></td><td>u32 index into variable_names.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>var_name_id</code></td><td>StringId of the var name; sort key.</td></tr><tr><td>+8</td><td style="text-align:right;">4</td><td><code>value_tag</code></td><td>Stored Value tag word; only its low byte is meaningful.</td></tr><tr><td>+12</td><td style="text-align:right;">4</td><td><code>value_data</code></td><td>ValueData union.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The binary search compares <code>(var_name_id &amp; 0xFFFFFF)</code> against <code>entry[mid]+4</code>.<br/>
+<code>var_slot_index</code> indexes <code>variable_names</code> (see<br/>
+<a href="../../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a>), where<br/>
+<code>variable_names[var_slot_index] == var_name_id</code>. Resolve a var<br/>
+name string: <code>get_string_table_entry(var_name_id)</code> -> <code>*StringEntry</code><br/>
+-> dereference +0 for the C string.</p></div>
+<div class="el-p"><p><strong>SetVar write sequence for a new entry</strong> (<code>0x2184B0</code>):</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light github-dark"><code data-language="c" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="normal">entry</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span data-token-type="important">var_slot_index</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">;</span></span>
+<span data-line><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="normal">entry</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">1</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="normal"> variable_names</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">[</span><span data-token-type="important">var_slot_index</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">];</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">  // == var_name_id</span></span>
+<span data-line><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="normal">entry</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">; </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="normal">entry</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">;</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">                          // initial null</span></span>
+<span data-line><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="normal">entry</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">2</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> new_tag; </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="normal">entry</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">[</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">] </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> new_data;</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">inc_ref_count</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(new_tag, new_data);</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">dec_ref_count</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(old_tag, old_data);</span></span></code></pre></figure></div>
+<div class="el-p"><p>Insertion shifts existing entries to preserve sort order. Capacity grows 4<br/>
+slots at a time via <code>realloc(var_array, 16 * new_capacity)</code>.</p></div>
+<div class="el-h2"><h2 id="how-get_variable-reads-a-stored-var-5161687-windows-and-linux" data-heading="How get_variable reads a stored var (516.1687, Windows and Linux)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How <code>get_variable</code> reads a stored var (516.1687, Windows and Linux)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-get_variable-reads-a-stored-var-5161687-windows-and-linux" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read statically in both 516.1687 databases, for the <code>/datum</code> (tag <code>0x21</code>),<br/>
+turf (tag <code>0x01</code>), obj (tag <code>0x02</code>) and mob (tag <code>0x03</code>) receivers. The tables<br/>
+above are still the 516.1669 Windows reading; this section adds the read<br/>
+<em>semantics</em> on the default build. The layout half is live-proven on 1687:<br/>
+<code>byond-heap</code> walks <code>datum_table</code> -> VarBlock at +4 -> 16-byte entries on both<br/>
+platforms, and dmeow’s inline reads of all four receivers pass its test suite<br/>
+on both.</p></div>
+<div class="el-h3"><h3 id="the-path" data-heading="The path"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The path<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-path" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every function named here has its 516.1687 Windows and Linux addresses in<br/>
+<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> calls (516.1687)“,<br/>
+and the names are applied in both databases.</p></div>
+<div class="el-ol"><ol>
+<li>
+<p><code>get_variable</code> switches on the receiver’s tag byte.</p>
+</li>
+<li>
+<p>The per-kind reader looks the instance up and raises<br/>
+<code>&quot;BYOND Error: bad datum&quot;</code> / <code>&quot;bad turf&quot;</code> / <code>&quot;bad obj&quot;</code> / <code>&quot;bad mob&quot;</code> if it<br/>
+is missing. Datum: <code>get_datum_var</code> calls <code>get_datum_by_id</code>, which is<br/>
+<code>datum_table[id]</code> bounds-checked. Linux inlines <code>get_datum_var</code> into<br/>
+<code>get_variable</code>. Turf: <code>get_turf_var</code> calls <code>get_turf_slot_by_id</code>, which<br/>
+bounds-checks the id against <code>map_cell_count</code> on both platforms. Obj and<br/>
+mob: <code>get_obj_var</code> / <code>get_mob_var</code> index <code>atom_a_table_ptr</code> /<br/>
+<code>atom_b_table_ptr</code> when <code>id &lt; count</code> unsigned, and a null slot is missing<br/>
+too. On Linux both readers take the out pointer in <code>eax</code>, the id in <code>edx</code><br/>
+and the name in <code>ecx</code>.</p>
+</li>
+<li>
+<p>The reader answers a fixed set of <strong>built-in names</strong> itself (below). Every<br/>
+other name goes to <code>get_instance_var</code>. On Linux that is <code>Value *(Value *out, Value receiver, u32 name)</code> with <code>retn 4</code>. Ignore Hex-Rays’<br/>
+<code>__stdcall(_DWORD)</code> guess for it; the disassembly takes four dwords.</p>
+</li>
+<li>
+<p><code>get_instance_var</code> asks <code>get_var_block</code> for the receiver’s VarBlock. Datum:<br/>
+<code>datum + 4</code>. Obj and mob: <code>atom + 48</code>. Turf: hash<br/>
+<code>turf_var_table[turf_id &amp; cell_hash_bucket_mask]</code> (the mask applied as a<br/>
+<code>u16</code>), walk the chain until <code>node[0] == turf_id</code>, and return <code>node + 8</code>.<br/>
+It returns null when there is no instance or no turf var node.</p>
+</li>
+<li>
+<p>Binary search over <code>count = u16 [vb+4]</code> entries at <code>[vb+0]</code>, comparing<br/>
+<code>name &amp; 0xFFFFFF</code> <strong>unsigned</strong> against <code>[entry+4]</code>. The Windows loop<br/>
+uses <code>cmovb</code>/<code>cmova</code>; the Linux one uses <code>jz</code>/<code>jnb</code>.</p>
+</li>
+<li>
+<p><strong>Hit:</strong> returns <code>[entry+8]</code>/<code>[entry+12]</code> as the Value. That is <code>edx:eax</code> on<br/>
+Windows and one <code>movq</code> into <code>*out</code> on Linux. There is <strong>no<br/>
+<code>inc_ref_count</code></strong>, so the result is borrowed, and the caller takes a<br/>
+reference if it keeps the Value.</p>
+</li>
+<li>
+<p><strong>Miss</strong> (no VarBlock, or no entry): <code>value_get_type_index</code> resolves the<br/>
+receiver to a type, and <code>obj_type_find_initial_override</code> searches that<br/>
+type’s override table (type entry <code>+0x78</code>). A hit returns the record’s<br/>
+Value, borrowed. Then <code>obj_type_find_declared_var</code> searches the<br/>
+declared-variable map (<code>+0x70</code>), and the reader returns<br/>
+<code>global_values[slot]</code> only when that entry’s flags bit 0 (static) is set.<br/>
+Otherwise it raises <code>&quot;undefined variable %s/var/%s&quot;</code> through<br/>
+<code>runtime_error_format</code> (world compiled at version <code>>= 0x137</code>) and returns<br/>
+null. This checks the override table <em>first</em>,<br/>
+which is not the order § “Where <code>initial()</code> finds its answer” in<br/>
+<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> describes for <code>get_initial_variable</code>.<br/>
+They are different functions, so do not copy one description onto the<br/>
+other.</p>
+<p>The receiver’s type comes from <code>u32 [datum+0]</code> for a <code>/datum</code> (no flags<br/>
+read), and for a turf from <code>get_turf_type_id</code>: <code>id &lt; map_cell_count</code>, then<br/>
+<code>slot = map_cell_to_turf_slot[id]</code>, then <code>rec = turf_slot_table[slot]</code>,<br/>
+type <code>u32 [rec+0]</code> or none for a null <code>rec</code>. BYOND does not bound <code>slot</code>.<br/>
+Seven sites rewrite <code>map_cell_to_turf_slot</code> (a turf changing type), so the<br/>
+type has to be looked up on every read.</p>
+<p>An obj’s type is <code>u32 [obj+64]</code>. A mob’s takes two steps: <code>value_get_typepath</code><br/>
+reads a type <em>index</em> at <code>+180</code> on Windows and <code>+176</code> on Linux, and<br/>
+<code>value_get_type_index</code> maps it through <code>get_mob_type_by_id</code>, which checks<br/>
+<code>index &lt; mob_type_count</code> unsigned and returns <code>mob_type_table + 16 * index</code>.<br/>
+The type id is that entry’s first dword. Out of range means no type, and<br/>
+the override search finds nothing. <code>create_mob</code> also copies that dword to<br/>
+<code>+64</code>, so <code>+64</code> is right when the mob is made, but <code>type</code> reads <code>+180</code>.</p>
+<p><strong>The <code>+0x78</code> table is already flattened.</strong> <code>optimize_obj_type_var_defs</code><br/>
+builds it once per type at world load: the parent’s flattened table, plus<br/>
+the type’s own non-static declared vars (value from<br/>
+<code>global_values[slot]</code>), plus its own overrides. So one search answers an<br/>
+inherited default with no parent walk. A static var never enters it, which<br/>
+is why only statics reach the <code>+0x70</code> step. Nothing writes <code>+0x70</code> or<br/>
+<code>+0x78</code> after load. The record layout is in <a href="../../reference/structs/obj_type" class="internal internal-link" data-slug="reference/structs/obj_type">obj_type.md</a>.</p>
+</li>
+</ol></div>
+<div class="el-p"><p>The read path never touches <code>lock</code>, <code>generation_ctr</code>, <code>observer_ptr</code>, or the<br/>
+datum’s <code>flags</code> (a datum mid-deletion reads normally). Nothing in it calls DM<br/>
+code.</p></div>
+<div class="el-h3"><h3 id="built-in-names-that-never-reach-the-varblock" data-heading="Built-in names that never reach the VarBlock"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Built-in names that never reach the VarBlock<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#built-in-names-that-never-reach-the-varblock" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Name ids as the arm’s <code>switch</code> compares them. Both platforms carry the<br/>
+same sets.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Datum (tag <code>0x21</code>):</strong> 37, 38, 85, 94, 130. Name 38 raises<br/>
+<code>&quot;reading from non-readable variable&quot;</code>.</li>
+<li><span class="list-bullet"></span><strong>Turf (tag <code>0x01</code>):</strong> 37-53, 58, 67, 73, 85, 94, 98, 99, 115, 130,<br/>
+148-151, 165, 169, 180, 181, 184, 187, 188, 218, 219, 236-238, 240-242,<br/>
+254, 262, 267-270, 279, 281, 282, 284, 297-299, 353-355.</li>
+<li><span class="list-bullet"></span><strong>Obj (tag <code>0x02</code>):</strong> 37-53, 58, 67, 73, 85, 94, 98, 99, 115, 130,<br/>
+148-151, 165, 169, 180, 181, 184, 187-189, 218, 219, 221-229, 235-238,<br/>
+240-242, 254, 262, 267-270, 279, 281, 282, 284, 297-299, 318, 353-355. Name<br/>
+38 raises <code>&quot;Cannot read from obj.%s.&quot;</code>.</li>
+<li><span class="list-bullet"></span><strong>Mob (tag <code>0x03</code>):</strong> the obj set plus 68-72, 179, 182, 183. Name 38<br/>
+raises <code>&quot;Cannot read from mob.%s.&quot;</code>.</li>
+</ul></div>
+<div class="el-p"><p>Most turf entries only act as built-ins when the world’s compiled version<br/>
+(<code>world_dm_format_version</code>; 516.1687 Windows <code>0x4326C8</code>, Linux <code>0x7FD4D4</code>) passes a per-name threshold.<br/>
+Below that threshold they fall through to the stored-var reader. A direct path<br/>
+that treats the whole list as built-in is correct at every version.</p></div>
+<div class="el-h3"><h3 id="what-this-means-for-a-direct-field-read" data-heading="What this means for a direct field read"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What this means for a direct field read<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-this-means-for-a-direct-field-read" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A hit can be read inline with the same binary search. The Value is<br/>
+borrowed, exactly like the helper’s result. dmeow does this for all four<br/>
+receivers, through one function every proc shares (<code>dmeow_field_read</code>:<br/>
+<code>build_inline_var_read</code> in <code>crates/dmeow/src/codegen/emit/vars.rs</code> emits the<br/>
+call, <code>crates/dmeow/src/codegen/field_stub.rs</code> builds it from<br/>
+<code>crates/dmeow/inline_rust/shared_vars.rs</code>, and the lookups are in<br/>
+<code>crates/dmeow/inline_rust/field_reads.rs</code>).</li>
+<li><span class="list-bullet"></span>A miss can search the type’s flattened <code>+0x78</code> table inline too, since it<br/>
+needs no parent walk, holds borrowed Values, never changes after load and<br/>
+cannot raise. dmeow does this for all four receivers<br/>
+(<code>dmeow_inline_type_default</code>, after <code>dmeow_inline_mob_type</code> for a mob).<br/>
+Anything that table misses (a static, an undeclared name) and any bad id<br/>
+still call <code>get_variable</code>, so statics, <code>global_values</code> and the runtime<br/>
+errors stay BYOND’s.</li>
+<li><span class="list-bullet"></span>Exclude the built-in names above per receiver tag. Other receiver tags<br/>
+(area, client, image, list-likes) have their own arms and were not read<br/>
+here. The <code>/list</code> <code>len</code> read is in <a href="../../reference/structs/lists" class="internal internal-link" data-slug="reference/structs/lists">lists.md</a>.</li>
+<li><span class="list-bullet"></span>dmeow’s field operand comes from <code>get_string_id</code> (<code>resolve_string_id</code> in<br/>
+<code>crates/dmeow/src/dmir/lower.rs</code>), which is a string table index with no<br/>
+top-byte bits, so the <code>&amp; 0xFFFFFF</code> mask does not change it. Masking anyway<br/>
+costs nothing.</li>
+<li><span class="list-bullet"></span>The entry array moves when <code>set_variable</code> grows it, so do not hold an<br/>
+entry pointer across anything that can run DM code or write a var.</li>
+</ul></div>
+<div class="el-h2"><h2 id="how-set_variable-writes-a-stored-var-5161687-windows-and-linux" data-heading="How set_variable writes a stored var (516.1687, Windows and Linux)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How <code>set_variable</code> writes a stored var (516.1687, Windows and Linux)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-set_variable-writes-a-stored-var-5161687-windows-and-linux" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read by one IDA pass; the names below are suggestions and are not applied in<br/>
+either database. Windows addresses are RVAs.</p></div>
+<div class="el-p"><p><strong>Receiver arms.</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>/datum</code> (tag <code>0x21</code>, Windows <code>0x174AA0</code>; Linux inlines it into<br/>
+<code>set_variable</code> at <code>0x3CF868</code>) has no instance lookup of its own. 38 <code>public</code>,<br/>
+94 <code>vars</code> and 130 <code>parent_type</code> raise <code>&quot;Cannot write to datum.%s.&quot;</code>. 85 <code>tag</code><br/>
+goes to <code>atom_tag_set</code>. Everything else, 37 <code>type</code> included, goes to the<br/>
+shared setter (Windows <code>0x218EF0</code>, Linux <code>0x3279C0</code>).</li>
+<li><span class="list-bullet"></span>Turf (tag <code>0x01</code>, Windows <code>0x176460</code>, Linux inline at <code>0x3CF7D8</code>) looks the<br/>
+id up with <code>get_turf_slot_by_id</code> and raises <code>&quot;BYOND Error: bad turf&quot;</code> on a<br/>
+miss. It handles 58 <code>dir</code>, 73 <code>contents</code>, 98 <code>overlays</code>, 99 <code>underlays</code>, 281<br/>
+<code>vis_contents</code>, 282 <code>vis_locs</code>, 299 <code>vis_flags</code> and 355 <code>pixloc</code> itself, most<br/>
+of them gated on the world’s compiled version. Anything else goes to the<br/>
+shared atom setter (Windows <code>0x173CA0</code>, Linux <code>0x3BB890</code>), whose default case<br/>
+is the datum arm.</li>
+<li><span class="list-bullet"></span>Obj (Windows <code>0x176290</code>, Linux inline at <code>0x3CFA00</code>) and mob (Windows<br/>
+<code>0x175E30</code>, Linux <code>0x3CD7D0</code>) look the id up the same way as the read and<br/>
+raise <code>&quot;bad obj&quot;</code> / <code>&quot;bad mob&quot;</code>. Each handles a few names itself (both: 73,<br/>
+98, 99, 281, 282, 355; the mob also 68-72, 179, 182, 183), then passes the<br/>
+rest to a shared obj/mob setter (Windows <code>0x173970</code>, inlined into both arms<br/>
+on Linux), which handles 50-53 and 58 by moving the atom, plus 169, 189,<br/>
+235, 299 and 318 (the particles setter). Anything else goes to the shared<br/>
+atom setter and from there to the datum arm, like a turf.</li>
+<li><span class="list-bullet"></span>Together the write built-ins equal the read built-in lists above for all<br/>
+four receivers. Every default branch along each chain only builds the Value<br/>
+and calls the next step: nothing touches the atom’s flags, its change<br/>
+counter, its appearance or the map-change sets.</li>
+<li><span class="list-bullet"></span>On a turf these read as Numbers and raise on write, before anything is<br/>
+stored: 37 <code>type</code>, 49 <code>verbs</code>, 50 <code>loc</code>, 51 <code>x</code>, 52 <code>y</code>, 53 <code>z</code> (<code>&quot;Cannot write to atom.%s.&quot;</code>), 169 <code>screen_loc</code> (same text, world version <code>>= 0x137</code>),<br/>
+355 <code>pixloc</code> (<code>&quot;Cannot write to %s.%s.&quot;</code>, world version <code>>= 0x204</code>).</li>
+<li><span class="list-bullet"></span>A bad datum id makes the write raise <code>&quot;Undefined variable %s/var/%s\n&quot;</code>. The<br/>
+read raises <code>&quot;bad datum&quot;</code> instead.</li>
+</ul></div>
+<div class="el-p"><p><strong>Writing over an existing entry</strong> (shared setter), in order:</p></div>
+<div class="el-ol"><ol>
+<li><code>get_var_block</code>, then the same unsigned binary search as the read.</li>
+<li>Stamp: <code>[vb+8]</code> (the <code>generation_ctr</code>) gets the value of one global u16<br/>
+counter, then the counter increments (Windows <code>0x430E50</code>, Linux<br/>
+<code>0x7F9700</code>). It is a shared counter, not a per-block count. The per-client<br/>
+tracked-node differ (<code>client_atom_track_diff</code>, Windows <code>0x12C000</code>; inside<br/>
+<code>client_atom_track_update</code>, Linux <code>0x423310</code>) compares a <code>/particles</code><br/>
+datum’s stamp with a cached copy and, on a mismatch, queues the set to be<br/>
+sent again.</li>
+<li>Store the new Value at <code>entry+8</code>/<code>+0xC</code>, then <code>inc_ref_count(new)</code>, then<br/>
+<code>dec_ref_count(old)</code>. Both return at once for a Null (<code>0x00</code>) or Number<br/>
+(<code>0x2A</code>), on both platforms. On Linux <code>set_instance_var</code> takes the stamp at<br/>
+<code>0x327A50</code>, then the 8-byte store, the inc and the dec, then the watcher<br/>
+walk at <code>0x2D89A0</code>.</li>
+<li>If <code>[vb+0xC]</code> (<code>observer_ptr</code>) is set, walk its 20-byte watch records. A<br/>
+record whose <code>+8</code> equals the name, or <code>0xFFFF</code> for any name, has its change<br/>
+callback at <code>+0xC</code> called, inside a catch-all. The only registrar is the<br/>
+<code>particles</code> setter (Windows <code>0x21CB30</code>, Linux <code>0x307480</code>); the callback<br/>
+bumps a u16 on the owning atom.</li>
+</ol></div>
+<div class="el-p"><p><code>lock</code> (<code>+10</code>) is never read on the write path; only the VarBlock destructor<br/>
+(Windows <code>0x1FD0E0</code>) changes it. Nothing on the path reads the datum’s <code>flags</code>.<br/>
+After the store, nothing can raise except a failed allocation while copying a<br/>
+shared watch list.</p></div>
+<div class="el-p"><p><strong>A missing entry</strong> is inserted (the array grows in steps of 4), and a turf<br/>
+with no var node gets one from <code>turf_var_node_get_or_create</code> (Windows<br/>
+<code>0x1EECF0</code>). A turf write does nothing beyond the store and the node. No write<br/>
+removes an entry.</p></div>
+<div class="el-p"><p><strong>What this means for an inline write.</strong> It is possible only when the entry<br/>
+exists, the name is not built-in, and <code>observer_ptr</code> is null. It then has to<br/>
+copy the stamp step from the global counter (<code>byond_scan</code> recipe<br/>
+<code>var_block_generation_counter</code>) and store the Value. The end state of BYOND’s<br/>
+inc of the new value plus the caller’s release of its own reference is the<br/>
+caller’s reference moving into the entry, so an inline write only has to<br/>
+release the old value. dmeow does this on all four receivers, through one<br/>
+function every proc shares (<code>dmeow_field_write</code>: <code>build_inline_var_write</code> in<br/>
+<code>crates/dmeow/src/codegen/emit/vars.rs</code> emits the call, the store is in<br/>
+<code>crates/dmeow/inline_rust/field_writes.rs</code>, reached through<br/>
+<code>crates/dmeow/inline_rust/shared_vars.rs</code>), storing before it releases, so a<br/>
+release that frees the old value sees the entry already changed.</p></div>
+<div class="el-h2"><h2 id="varblock-var_array_ptr-lifecycle-and-free-list-pool-5161687-windows-and-linux" data-heading="VarBlock var_array_ptr lifecycle and free-list pool (516.1687, Windows and Linux)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>VarBlock var_array_ptr lifecycle and free-list pool (516.1687, Windows and Linux)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#varblock-var_array_ptr-lifecycle-and-free-list-pool-5161687-windows-and-linux" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Audited statically across both 516.1687 databases (2026-12-18). Every allocation,<br/>
+mutation, recycling, and free of a <code>VarBlock</code>’s <code>var_array_ptr</code> goes through<br/>
+exactly two functions:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Allocation and mutation (<code>set_instance_var</code>):</strong> The sole site that calls<br/>
+<code>realloc</code> on <code>var_array_ptr</code>, pops recycled arrays from the var-array<br/>
+free-list pool, inserts new entries, or writes to existing entries (aside from<br/>
+<code>dmeow</code>’s inline field-write fast path and <code>scan_mem</code> / <code>erase_ref</code> nulling<br/>
+erased object references).</li>
+<li><span class="list-bullet"></span><strong>Teardown (<code>var_block_destroy</code>):</strong> The sole site that tears down a<br/>
+<code>VarBlock</code>, releases its entry refcounts, and releases <code>var_array_ptr</code>. When<br/>
+the global var-array free-list pool (<code>0x430CB8</code> W / <code>0x7F82AC</code> L) holds fewer<br/>
+than 4,000 (<code>0xFA0</code>) entries, <code>var_block_destroy</code> pushes<br/>
+<code>{var_array_ptr, (0 | var_capacity &lt;&lt; 16), next}</code> onto the pool instead of<br/>
+calling <code>free()</code>. Above 4,000 entries it calls <code>free(var_array_ptr)</code> directly.<br/>
+<code>set_instance_var</code> pops from this same pool when inserting the first variable<br/>
+into an empty <code>VarBlock</code>, and <code>pool_drain</code> (inlined into <code>world_free_tables</code><br/>
+on Linux) frees pooled buffers on drain/teardown.</li>
+</ul></div>
+<div class="el-p"><p><code>var_block_destroy</code> has exactly <strong>9 callers</strong> on both platforms, matching 1-to-1:<br/>
+<code>client_teardown</code>, <code>area_delete</code>, <code>datum_delete</code>, <code>image_delete</code>, <code>mob_free</code>,<br/>
+<code>obj_free</code>, <code>turf_replace</code> (via a 1-caller wrapper on Windows), <code>world_free_tables</code><br/>
+/ <code>cell_hash_tables_free</code> (for turf var nodes), and <code>map_resize</code> (for removed<br/>
+turf cells). <code>world_free_tables</code> frees non-turf objects by calling their per-kind<br/>
+delete/free functions, so world teardown also routes every <code>VarBlock</code> through<br/>
+<code>var_block_destroy</code>.</p></div>
+<div class="el-p"><p>Other consumers of <code>VarBlock</code> fields:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong><code>map_resize</code> rehash:</strong> Moves surviving <code>BYOND_TurfVarNode</code>s by copying the<br/>
+16-byte <code>VarBlock</code> verbatim into the new node and zeroing the old node without<br/>
+calling <code>free(var_array_ptr)</code>.</li>
+<li><span class="list-bullet"></span><strong><code>get_instance_mem_stats</code>:</strong> Charges <code>16 * var_capacity</code> bytes for every<br/>
+non-null <code>var_array_ptr</code> across turfs, objs, mobs, images, and datums. A<br/>
+<code>VarBlock</code> with <code>var_capacity == 0</code> is charged 0 bytes.</li>
+<li><span class="list-bullet"></span><strong><code>scan_mem</code> / <code>erase_ref</code>:</strong> Walks all <code>VarBlock</code> tables reading only<br/>
+<code>var_array_ptr</code> and <code>var_count</code> (never <code>var_capacity</code>), passing each entry’s<br/>
+<code>Value</code> slot to <code>scan_ref_func_ptr</code>. Primitive values (<code>Null</code> <code>0x00</code>, <code>Number</code><br/>
+<code>0x2A</code>) are never modified by <code>erase_ref</code>.</li>
+<li><span class="list-bullet"></span><strong>Readers (<code>get_instance_var</code>, <code>get_instance_var_noerr</code>, <code>dmeow_field_read</code>):</strong><br/>
+Read only <code>var_array_ptr</code> and <code>var_count</code>; none of them inspect <code>var_capacity</code>.</li>
+</ul></div>
+<div class="el-h2"><h2 id="global-variable-value-array" data-heading="Global variable value array"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Global variable value array<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#global-variable-value-array" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Compiled/global variables are <strong>not</strong> stored in a VarBlock - they live in a<br/>
+flat parallel table (<code>global_values</code>/<code>variable_names</code>/<br/>
+<code>global_values_len</code> - see <a href="../../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a>). Each slot is a<br/>
+normal 8-byte <code>Value</code>. <code>Value(0x0E, 1)</code> is the global-vars namespace used by<br/>
+<code>GLOB.foo</code> access; <code>get_variable</code>/<code>set_variable</code> case<br/>
+<code>0x0E</code> with nonzero data binary-searches the global-var metadata and<br/>
+reads/writes <code>global_values + 8 * slot</code> directly. <code>GLOB.foo = x</code> is<br/>
+therefore a direct write to the global value array, not a VarBlock entry.</p></div>
+<div class="el-p"><p>Runtime-validated distinction (tgstation native refscanner test):<br/>
+<code>GLOB.meow_b</code> reports <code>holder_kind=global_var holder_id=1253</code>; a separate<br/>
+<code>holder.held_ref = victim</code> assignment reports as a normal datum VarBlock<br/>
+entry - confirming these are genuinely distinct storage classes.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#datumid" data-for="datumid">DatumId</a></li><li class="depth-0"><a href="#datum-tag-33-valuetagdatum" data-for="datum-tag-33-valuetagdatum">Datum (tag 33, ValueTag::Datum)</a></li><li class="depth-0"><a href="#varblock-inline-16-bytes-base-offset-varies-by-object-type" data-for="varblock-inline-16-bytes-base-offset-varies-by-object-type">VarBlock (inline, 16 bytes; base offset varies by object type)</a></li><li class="depth-0"><a href="#vararrayentry-16-bytesentry-sorted-array-by-var_name_id" data-for="vararrayentry-16-bytesentry-sorted-array-by-var_name_id">VarArrayEntry (16 bytes/entry, sorted array by var_name_id)</a></li><li class="depth-0"><a href="#how-get_variable-reads-a-stored-var-5161687-windows-and-linux" data-for="how-get_variable-reads-a-stored-var-5161687-windows-and-linux">How get_variable reads a stored var (516.1687, Windows and Linux)</a></li><li class="depth-1"><a href="#the-path" data-for="the-path">The path</a></li><li class="depth-1"><a href="#built-in-names-that-never-reach-the-varblock" data-for="built-in-names-that-never-reach-the-varblock">Built-in names that never reach the VarBlock</a></li><li class="depth-1"><a href="#what-this-means-for-a-direct-field-read" data-for="what-this-means-for-a-direct-field-read">What this means for a direct field read</a></li><li class="depth-0"><a href="#how-set_variable-writes-a-stored-var-5161687-windows-and-linux" data-for="how-set_variable-writes-a-stored-var-5161687-windows-and-linux">How set_variable writes a stored var (516.1687, Windows and Linux)</a></li><li class="depth-0"><a href="#varblock-var_array_ptr-lifecycle-and-free-list-pool-5161687-windows-and-linux" data-for="varblock-var_array_ptr-lifecycle-and-free-list-pool-5161687-windows-and-linux">VarBlock var_array_ptr lifecycle and free-list pool (516.1687, Windows and Linux)</a></li><li class="depth-0"><a href="#global-variable-value-array" data-for="global-variable-value-array">Global variable value array</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../memory/readme" class="internal">Memory - GC, Erasure, and Memory Statistics</a></li><li><a href="../../memory/gc_erasure_analysis" class="internal">GC / Erasure / Hard Delete - BYOND 516.1669 Analysis</a></li><li><a href="../../memory/get_server_mem_usage_analysis" class="internal">DungServer::GetServerMemUsage - Analysis (516.1669 / 516.1685 Windows)</a></li><li><a href="../../reference/structs/atom_instances" class="internal">Atom Instance Structs (obj / mob / turf / area / image / client)</a></li><li><a href="../../reference/structs/lists" class="internal">Lists</a></li><li><a href="../../reference/structs/value" class="internal">Value</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/vm/opcodes" class="internal">Opcodes</a></li><li><a href="../../reference/vm/runtime_semantics" class="internal">Runtime Ownership / Refcount Semantics</a></li><li><a href="../../vm/engine_overview_500_1205" class="internal">How the BYOND server works, read from the 2013 build with names</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

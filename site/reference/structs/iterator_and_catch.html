@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Iterator Stack, Iterator Kinds, and Catch Frames</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Iterator Stack, Iterator Kinds, and Catch Frames"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-23T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Iterator Stack, Iterator Kinds, and Catch Frames"/><meta name="twitter:description" content="Imported/reconciled from byond_proc_frame_layout.md and dmeow_deopt_control_flow.md (tier 0, tested against a live deopt/resume path), merged with the IDA-static struct-field decode from this repo’s pre-reorg raw-types doc (now raw_types_verified.md)."/><meta property="og:description" content="Imported/reconciled from byond_proc_frame_layout.md and dmeow_deopt_control_flow.md (tier 0, tested against a live deopt/resume path), merged with the IDA-static struct-field decode from this repo’s pre-reorg raw-types doc (now raw_types_verified.md)."/><meta property="og:image:alt" content="Imported/reconciled from byond_proc_frame_layout.md and dmeow_deopt_control_flow.md (tier 0, tested against a live deopt/resume path), merged with the IDA-static struct-field decode from this repo’s pre-reorg raw-types doc (now raw_types_verified.md)."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/iterator_and_catch"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/iterator_and_catch"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/structs/iterator_and_catch"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Imported/reconciled from byond_proc_frame_layout.md and dmeow_deopt_control_flow.md (tier 0, tested against a live deopt/resume path), merged with the IDA-static struct-field decode from this repo’s pre-reorg raw-types doc (now raw_types_verified.md)."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/structs/iterator_and_catch" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-54" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-54" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/structs/">structs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Iterator Stack, Iterator Kinds, and Catch Frames</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Iterator Stack, Iterator Kinds, and Catch Frames</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-23</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/execution_context" class="internal internal-link note-properties-link">reference/structs/execution_context.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/execution_model" class="internal internal-link note-properties-link">reference/vm/execution_model.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-23T00:00:00.000Z">Dec 23, 2026</time><span>31 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Imported/reconciled from <a href="../../structs/byond_proc_frame_layout" class="internal internal-link" data-slug="structs/byond_proc_frame_layout">byond_proc_frame_layout.md</a><br/>
+and <a href="../../jit/dmeow_deopt_control_flow" class="internal internal-link" data-slug="jit/dmeow_deopt_control_flow">dmeow_deopt_control_flow.md</a> (tier 0, tested against a<br/>
+live deopt/resume path), merged with the IDA-static struct-field decode from<br/>
+this repo’s pre-reorg raw-types doc (now <a href="../../history/raw_types_verified" class="internal internal-link broken" data-slug="history/raw_types_verified">raw_types_verified.md</a>).</p></div>
+<div class="el-p"><p>The active (innermost) iterator’s state lives inline in<br/>
+<code>ExecutionContext[0x4C, 0x68)</code> - see <a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a>.<br/>
+This doc covers the two linked structures the EC’s dtor also walks: the<br/>
+saved-outer-iterator stack (EC+0x48) and the catch-frame stack (EC+0x74).</p></div>
+<div class="el-h2"><h2 id="iteratorstackvalue-ec0x48-stack-node---36-bytes" data-heading="IteratorStackValue (EC+0x48 stack node) - 36 bytes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>IteratorStackValue (EC+0x48 stack node) - 36 bytes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#iteratorstackvalue-ec0x48-stack-node---36-bytes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>LIFO stack of <em>outer</em> iterators, saved when a <code>for</code> loop nests inside another<br/>
+active loop. <strong>Size confirmed 36 bytes</strong> via <code>malloc(0x24)</code> in the IterPush<br/>
+handler.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>Size</th><th>Field</th><th>Mirrors (in the inline EC block)</th><th>Notes</th></tr></thead><tbody><tr><td>+0</td><td>4</td><td><code>iterator_array</code> (<code>current_iterator</code>)</td><td>EC+0x4C</td><td>Array pointer</td></tr><tr><td>+4</td><td>4</td><td><code>iterator_allocated</code></td><td>EC+0x50</td><td>Capacity</td></tr><tr><td>+8</td><td>4</td><td><code>iterator_length</code></td><td>EC+0x54</td><td>Count</td></tr><tr><td>+12</td><td>4</td><td><code>iterator_index</code></td><td>EC+0x58</td><td>Position</td></tr><tr><td>+16</td><td>8</td><td><code>iterator_filter_type</code> (<strong>owned Value</strong>)</td><td>EC+0x5C/+0x60</td><td>Inc-ref’d on clone, released on dtor</td></tr><tr><td>+24</td><td>1</td><td><code>iterator_kind</code></td><td>EC+0x68</td><td><code>u8</code></td></tr><tr><td>+25</td><td>3</td><td>(padding)</td><td>-</td><td></td></tr><tr><td>+28</td><td>4</td><td><code>iterator_filter_bitflags</code></td><td>EC+0x64</td><td>Saved out of order relative to the inline block’s field order</td></tr><tr><td>+32</td><td>4</td><td><code>next</code></td><td>EC+0x48 (previous head)</td><td>Linked-list link</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Total: <strong>36 bytes</strong>.</p></div>
+<div class="el-p"><p>The same layout holds on 516.1687, read from both handlers on both platforms:<br/>
+Windows IterPush <code>0x10146614</code> / IterPop <code>0x101466A8</code>, Linux IterPush<br/>
+<code>0x37B15C</code> / IterPop <code>0x37E493</code>. Linux reads the same node offsets from EC<br/>
+fields 4 lower (array <code>+0x48</code>, head <code>+0x44</code>, kind byte <code>+0x64</code>, flags<br/>
+<code>+0x60</code>). Both allocate the node with <code>malloc</code> and free it with <code>free</code>, the<br/>
+CRT’s on Windows (<code>__imp_malloc</code> / <code>__imp_free</code>) and libc’s on Linux.</p></div>
+<div class="el-p"><p><strong>The node owns its filter Value.</strong> IterPush copies the inline Value into the<br/>
+node without taking a reference, then zeroes the inline copy. IterPop<br/>
+<code>dec_ref_count</code>s the inline Value before moving the node’s back in. A node<br/>
+built by hand can hold null there.</p></div>
+<div class="el-h3"><h3 id="iterpush--iterpop-confirmed-at-opcode-level" data-heading="IterPush / IterPop (confirmed at opcode level)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>IterPush / IterPop (confirmed at opcode level)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#iterpush--iterpop-confirmed-at-opcode-level" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p><strong>IterPush</strong> (<code>0x146314</code>): <code>node = malloc(0x24)</code>; copies the whole inline<br/>
+block <code>EC[0x4C, 0x6C)</code> into the node (array, allocated, length, index,<br/>
+current Value, kind byte, flags); sets <code>node->next (+32) = EC+0x48</code>; sets<br/>
+<code>EC+0x48 = node</code>; zeroes the inline block <code>EC[0x4C, 0x64)</code>; advances<br/>
+<code>bytecode_offset</code>.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>IterPop</strong> (<code>0x1463A9</code>): releases the active iterator’s value array<br/>
+(dec-ref each element, <code>free</code>) at <code>EC+0x4C</code>; if <code>EC+0x48 != 0</code>, restores<br/>
+the top node into the inline block, sets <code>EC+0x48 = node->next</code>, frees the<br/>
+node; else clears the inline block, nulls the current Value, zeroes<br/>
+kind/flags.</p>
+<p>Both halves of that release are null-tolerant, which is what makes a<br/>
+zero-length iterator safe to hand back to the interpreter: the element<br/>
+release helper <code>Value_array_release(array, length)</code> is a <code>while (length--)</code> loop that<br/>
+never touches a NULL array at length 0, and the <code>free</code> at <code>0x1463C7</code> is a<br/>
+plain <code>free(NULL)</code>. Every proc’s first <code>for</code>-loop already exercises this<br/>
+against a zeroed inline block.</p>
+<p>One thing the “zeroes kind/flags” ending hides: <code>0x146413</code> falls straight<br/>
+through to <code>emit_runtime_error(&quot;bad loop operation&quot;)</code>. <code>0x14641A</code> has a<br/>
+single xref and it is ordinary flow, so this is a genuine fall-through<br/>
+rather than a separate handler. Read it as defensive: the compiler only<br/>
+emits IterPop to close a loop nested inside another one, right after the<br/>
+IterPush in front of that inner IterLoad, so well-formed bytecode always<br/>
+leaves <code>EC+0x48</code> non-null by the time IterPop runs.</p>
+<p><strong>A top-level loop gets neither opcode.</strong> Checked with <code>dmb-dump</code> on<br/>
+516.1687: a lone <code>for(x in ...)</code> ends in a plain jump past the loop. Its<br/>
+array stays in <code>EC+0x4C</code> after the loop finishes, still holding its element<br/>
+refs, until the next IterLoad in the same frame releases it or the frame<br/>
+returns. A live <code>refcount()</code> probe shows exactly that extra ref sitting on an<br/>
+object between two sequential loops.</p>
+</li>
+</ul></div>
+<div class="el-h2"><h2 id="iterload---building-the-inline-iterator-block" data-heading="IterLoad - building the inline iterator block"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>IterLoad - building the inline iterator block<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#iterload---building-the-inline-iterator-block" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The IterLoad/create-iterator opcode handler starts ~<code>0x14682E</code>:</p></div>
+<div class="el-ol"><ol>
+<li>Reads <code>iterator_kind</code> (EC+0x68) <strong>directly from a bytecode operand</strong><br/>
+(<code>mov [edi+68h], al</code> @<code>0x14683C</code> / <code>0x14683F</code>), then a flags dword operand<br/>
+into <code>EC+0x64</code>. The DM compiler emits the kind hint per loop -<br/>
+<code>for(x in list)</code> emits kind 5, <code>for(k, v in list)</code> emits kind 20 (<code>0x14</code>).<br/>
+The full map is in “Which kind the compiler emits” below.</li>
+<li>Releases the previous iterator’s values and zeroes <code>index</code>/<code>length</code>.</li>
+<li>Inspects the collection value and either sets a global-walker kind (no<br/>
+materialized array needed) or, for a generic <strong>list value</strong>, calls the<br/>
+snapshot builder <code>iter_list_snapshot</code> (cited as <code>sub_17CB10</code> on 1669) and<br/>
+keeps kind 5.</li>
+</ol></div>
+<div class="el-h3"><h3 id="which-kind-the-compiler-emits" data-heading="Which kind the compiler emits"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Which kind the compiler emits<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#which-kind-the-compiler-emits" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-blockquote"><blockquote>
+<p>Applies to: <code>dm.exe</code> 516.1687 for the emitted operand; IterLoad handler read<br/>
+on 516.1687 Windows (image base <code>0x10000000</code>). The Linux kind-5 case<br/>
+(<code>0x3A1056</code>) behaves the same; the other kinds were not read there.</p>
+<p>Kind 5 sends a string, number, datum, image, client, resource, typepath,<br/>
+pointer, pixloc or vector to the catch-all, where <code>copy_list(V, 0, 0, 0)</code><br/>
+asks a length helper that has no case for them and answers 0. The loop gets<br/>
+an empty array, raises nothing, and the popped value’s reference is dropped<br/>
+when the next handler overwrites the frame scratch slot.</p>
+</blockquote></div>
+<div class="el-p"><p>Found by compiling a throwaway world with every <code>for(x in ...)</code> form and<br/>
+reading the operands back with <code>dmb-dump</code>, then following each case of the<br/>
+IterLoad kind switch (<code>0x10146BB3</code>, table <code>0x10155144</code>, <code>kind - 5</code>, 16<br/>
+entries). The DM type filter (<code>for(var/mob/x in ...)</code>, <code>as mob|obj</code>) never<br/>
+changes the kind; it only fills the flags operand.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Kind</th><th>DM source</th><th>IterLoad case</th><th>What it does</th></tr></thead><tbody><tr><td>5</td><td><code>in list</code>, <code>in world</code>, <code>in atom</code>, <code>in A.contents</code>, <code>in args</code>, <code>in D.vars</code>, bare <code>for(var/mob/x)</code>, any expression not listed below (<code>typesof()</code>, <code>bounds()</code>, a stored <code>orange()</code> result)</td><td><code>0x10146BBA</code></td><td>pop the collection, dispatch on its type (see below)</td></tr><tr><td>6</td><td><code>block(A, B)</code> (two turfs)</td><td><code>0x10146DF6</code></td><td>pops 2, <code>block_iterator_init</code> reads both corners through <code>block_bounds_from_turfs</code> and stores the 6-Value state block below in <code>EC+0x4C</code> instead of the turfs. IterNext kind 6 (<code>0x10147666</code>) steps its current turf in place</td></tr><tr><td>7</td><td><code>view(d, c)</code></td><td><code>0x10147015</code></td><td>pops 2 through <code>pop_view_center_and_dist</code>, then <code>view_list_build</code></td></tr><tr><td>8</td><td><code>oview(d, c)</code></td><td><code>0x10147076</code></td><td>same, <code>oview_list_build</code></td></tr><tr><td>9, 10, 12</td><td>not emitted</td><td><code>0x1015387D</code></td><td>IterLoad does nothing; these only arise from kind 5’s internal remap</td></tr><tr><td>11</td><td>not emitted by 516.1687</td><td><code>0x10146D76</code></td><td>pops end into <code>EC+0x5C</code> and start into <code>EC+0x58</code>. <code>for(x in 1 to n)</code> compiles to <code>ForRange</code>/<code>ForRangeStep</code> instead, so this is left over from older compilers</td></tr><tr><td>13</td><td><code>range(d, c)</code></td><td><code>0x101470D7</code></td><td>same, <code>range_list_build</code></td></tr><tr><td>14</td><td><code>orange(d, c)</code></td><td><code>0x10147138</code></td><td>same, <code>orange_list_build</code></td></tr><tr><td>15</td><td><code>viewers(d, c)</code></td><td><code>0x10147199</code></td><td>same, <code>viewers_list_build</code></td></tr><tr><td>16</td><td><code>oviewers(d, c)</code></td><td><code>0x101471F9</code></td><td>same, <code>oviewers_list_build</code></td></tr><tr><td>17</td><td><code>hearers(d, c)</code></td><td><code>0x10147259</code></td><td>same, <code>hearers_list_build</code></td></tr><tr><td>18</td><td><code>ohearers(d, c)</code></td><td><code>0x101472B9</code></td><td>same, <code>ohearers_list_build</code></td></tr><tr><td>19</td><td><code>block(x1, y1, z1, x2, y2, z2)</code></td><td><code>0x10146E9D</code></td><td>pops 6 coordinates, <code>block_list_build</code> materializes the turfs into <code>EC+0x4C</code></td></tr><tr><td>20</td><td><code>for(k, v in list)</code></td><td><code>0x10146BBA</code></td><td>same case as kind 5</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Kinds 7, 8 and 13-18 are one family. The compiler always pushes exactly two<br/>
+arguments, in source order, and <code>pop_view_center_and_dist</code> works out which is<br/>
+the center and which the distance, filling a null one with <code>usr</code>. The case then<br/>
+calls a one-line cdecl wrapper, handing it <code>&amp;EC+0x4C/+0x50/+0x54</code> to write the<br/>
+array into:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>view/oview/range/orange call <code>view_range_list_build(..., exclude, is_range)</code><br/>
+and pass the loop’s normalized flags from <code>EC+0x64</code> as the filter. The <code>o</code><br/>
+forms pass the center Value as <code>exclude</code>; range/orange pass <code>is_range = 1</code>.</li>
+<li><span class="list-bullet"></span>viewers/oviewers call <code>viewers_range_list_build</code>, hearers/ohearers call<br/>
+<code>hearers_range_list_build</code>, with the same center-as-exclude split. <strong>These<br/>
+four cases pass a constant <code>1</code> (mob) as the filter, not <code>EC+0x64</code></strong> - on both<br/>
+platforms (Windows <code>0x101471BC</code>, Linux <code>0x3A21C2</code>, 516.1687). IterNext still<br/>
+applies the loop’s own filter afterwards, so <code>for(var/obj/O in viewers())</code><br/>
+walks nothing.</li>
+</ul></div>
+<div class="el-p"><p>Linux 516.1687 lays the same cases out with the same wrappers and the same<br/>
+prototypes (<code>EC+0x48/+0x4C/+0x50</code>, filter from <code>EC+0x60</code>); only the case order<br/>
+in <code>exec_proc</code> differs.</p></div>
+<div class="el-p"><p>Prototypes and read status for all of these: <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> §<br/>
+“Loop iterator helpers (516.1687 Windows)”.</p></div>
+<div class="el-p"><p>IterNext sends kinds 7, 8, 12 and 13-19 to the same body as kind 5: the<br/>
+IterNext switch (<code>0x10147339</code>, index table <code>0x101551DC</code>) lands on <code>0x10147A7C</code>,<br/>
+and kind 5’s own case jumps into the same body at <code>0x10147A88</code> after its<br/>
+bounds check. So from IterNext on, <code>for(x in orange(3, A))</code> is a plain array<br/>
+walk. Kind 6 is not in that group.</p></div>
+<div class="el-p"><p>Only a literal <code>orange(...)</code> call inside the <code>for</code> gets kind 14. Assigning it<br/>
+to a variable first gives kind 5, since the compiler then sees a plain list.</p></div>
+<div class="el-h4"><h4 id="kind-6-state-block" data-heading="Kind 6 state block"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Kind 6 state block<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#kind-6-state-block" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-blockquote"><blockquote>
+<p>Applies to: 516.1687 Windows. IterLoad case <code>0x10146DF6</code>,<br/>
+<code>block_iterator_init</code> and IterNext case <code>0x10147666</code>, read as disassembly.</p>
+</blockquote></div>
+<div class="el-p"><p><code>block_iterator_init</code> sizes the iterator array to six Values and IterNext kind<br/>
+6 reads them back by offset. Entries 0-4 use only the data half as a counter;<br/>
+none of them carries a reference.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Entry</th><th>Offset</th><th>Holds</th></tr></thead><tbody><tr><td>0</td><td>+0x00</td><td>x steps left in this row</td></tr><tr><td>1</td><td>+0x08</td><td>y steps left in this z-level</td></tr><tr><td>2</td><td>+0x10</td><td>z steps left</td></tr><tr><td>3</td><td>+0x18</td><td>x extent, copied back into entry 0 at the end of each row</td></tr><tr><td>4</td><td>+0x20</td><td>y extent, copied back into entry 1 at the end of each z-level</td></tr><tr><td>5</td><td>+0x28</td><td>the current turf Value; its id at +0x2C moves by 1, <code>world_maxx</code> or <code>map_cells_per_z</code> per step, and it becomes the number 0 when the walk ends</td></tr></tbody></table></div></div>
+<div class="el-p"><p>How the walk behaves:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A corner that is not a turf</strong> (null, an obj, a mob) runs the loop zero<br/>
+times and raises nothing. <code>block_bounds_from_turfs</code> zeroes everything and<br/>
+returns false, <code>block_iterator_init</code> ignores that, entry 5 ends up null, and<br/>
+IterNext’s first test ends the loop. The only raise on this path is<br/>
+<code>runtime_error(&quot;out of memory&quot;)</code> when the <code>0x30</code>-byte <code>realloc</code> fails.</li>
+<li><span class="list-bullet"></span><strong>The end test</strong> runs on entry 5 before every step. Tag 0, tag <code>0x22</code>, the<br/>
+number 0.0 (NaN does not count) and a string with id 0 end the loop. A turf<br/>
+never does, id 0 included. Nothing is skipped by it.</li>
+<li><span class="list-bullet"></span><strong>The type filter is the only thing that skips a turf.</strong> After the end test<br/>
+IterNext jumps into the shared tail at <code>0x10147AA5</code>, which calls<br/>
+<code>iter_filter_accepts(value, EC+0x64)</code> when the flags are not 0. A rejected<br/>
+turf goes back to IterNext’s top at <code>0x10147320</code> and steps again.</li>
+<li><span class="list-bullet"></span><strong>Order</strong> is x fastest, then y (<code>+ world_maxx</code>), then z (<code>+ map_cells_per_z</code>),<br/>
+the same order <code>block_list_build</code> and <code>block_turfs_list_build</code> add turfs in.</li>
+<li><span class="list-bullet"></span><strong>The box is always inside the map</strong>, because both corners are real turfs.<br/>
+<code>world_maxx</code> and <code>map_cells_per_z</code> are read again on every step, which the<br/>
+array forms do not do: a loop body that resizes the map changes what kind 6<br/>
+walks.</li>
+</ul></div>
+<div class="el-h3"><h3 id="who-owns-what-per-kind" data-heading="Who owns what, per kind"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Who owns what, per kind<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#who-owns-what-per-kind" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-blockquote"><blockquote>
+<p>Applies to: 516.1687 Windows. Static read of every IterLoad case, every<br/>
+IterNext case and kind 20’s builder <code>iter_kv_snapshot</code>, then a live<br/>
+<code>refcount()</code> probe world under DreamDaemon 516.1687 covering kinds 5, 7, 8,<br/>
+13, 15, 17, 19, 20 and the kind-5 remaps to 2, 7, 9 and 10. Linux not<br/>
+checked.</p>
+</blockquote></div>
+<div class="el-p"><p><strong>Rule 1: whatever sits in the <code>EC+0x4C</code> array holds one ref per element.</strong><br/>
+Every kind that fills the array does it through one of three paths, and all<br/>
+three take a ref:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p><code>iter_list_snapshot</code>: <code>copy_list</code>, then steal the copy’s storage - kind 5<br/>
+over a list, described below.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><code>add_to_loc_list</code> (BYOND’s own “AddToLocList”): grow the array, store the<br/>
+Value, <code>inc_ref_count</code>. Its de-duplicating wrapper <code>add_to_loc_list_unique</code><br/>
+skips null and repeats, then calls it. The view/range family (7, 8, 13-18),<br/>
+six-argument <code>block()</code> (19) and the kind-5 atom-contents remap to kind 7<br/>
+(<code>iter_atom_contents_build</code> -> <code>view_collect_atom</code>) all append only through<br/>
+these two. A call-graph walk from each builder found no other writer of the output<br/>
+array: the other <code>realloc</code>/<code>memmove</code> calls in those trees work on scratch<br/>
+buffers or global caches.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Kind 20 fills the array with alternating key, value entries through<br/>
+<code>iter_kv_snapshot</code>, 16 bytes per pair: key at <code>+0x0</code>, value at <code>+0x8</code>. Its<br/>
+<code>/list</code> loop (<code>0x1017B790</code>..<code>0x1017B7F6</code>) takes a ref on the key<br/>
+<strong>unconditionally, with no tag test</strong>, then looks the key up with<br/>
+<code>assoc_tree_find(list->assoc_part, key)</code> and takes a ref on the value only<br/>
+when that hits. A key with no associative value gets <code>null_value_const</code><br/>
+stored with no ref.</p>
+<p>The unconditional key ref is the part only the static read can show.<br/>
+<code>refcount()</code> answers 0 for every string (<a href="../../jit/dmeow_testing_recipes" class="internal internal-link broken" data-slug="jit/dmeow_testing_recipes" data-filtered="ExplicitPublish">dmeow_testing_recipes.md</a>), so<br/>
+the probe had no visibility at all into a string-keyed list - which is the<br/>
+common shape. The probe still carries the value half and the two-refs-inside-<br/>
+the-loop total.</p>
+</li>
+</ul></div>
+<div class="el-p"><p><strong>Rule 1 has one narrow exception, and it comes from that same builder.</strong> When<br/>
+<code>iter_kv_snapshot</code> returns 0 it downgrades the loop to kind 5, and its<br/>
+proc-list arms - tags <code>0x11</code>-<code>0x15</code> and <code>0x43</code>, which hold tag-<code>0x26</code> Proc<br/>
+values - fill that array without taking any reference at all. So<br/>
+<code>for(k, v in someatom.verbs)</code> leaves a kind-5 array holding none. That costs<br/>
+nothing: <code>inc_ref_count</code> returns immediately on tag <code>0x26</code>, exactly as it does<br/>
+on turfs, so the skipped call would have done nothing. Every other arm either<br/>
+calls <code>Value_array_addref</code> or inc-refs inline. Which arm does what:<br/>
+<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>, in detail”.</p></div>
+<div class="el-p"><p><strong>A downgraded kv loop still runs its <code>KeyValueIter</code>, and that opcode checks<br/>
+the kind itself.</strong> The handler (opcode <code>0x17E</code>, <code>0x147AEC</code> on 1687 W) opens<br/>
+with <code>cmp byte [edi+0x68], 0x14</code> and forks:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>kind 20 pops the operand stack into the scratch Value slot, releasing what<br/>
+was there;</li>
+<li><span class="list-bullet"></span>any other kind calls <code>Value_release</code> on that slot instead, which zeroes both<br/>
+of its dwords.</li>
+</ul></div>
+<div class="el-p"><p>Both branches then fall into the same store helper at <code>0x1309F0</code>. So on a loop<br/>
+<code>iter_kv_snapshot</code> downgraded to kind 5, the value variable is assigned null,<br/>
+and the stack still balances because the non-20 branch skips the pop that kind<br/>
+20 does: kind-5 <code>IterNext</code> pushed one element, <code>KeyValueIter</code> takes nothing,<br/>
+and the following <code>SetVar</code> takes the key. <code>for(k, v in plain_list)</code> therefore<br/>
+walks elements in <code>k</code> with <code>v</code> null throughout.</p></div>
+<div class="el-p"><p><strong>Rule 2: IterNext never hands its own ref over.</strong> Every IterNext case reads<br/>
+the element into a scratch slot without taking a ref, then pushes it with<br/>
+<code>operand_stack_push_checked</code>, which stores onto the operand stack and calls<br/>
+<code>inc_ref_count</code>. The loop variable ends up with its own ref; the array keeps<br/>
+its. Kind 20 pushes the key and the value that way, one call each. The type<br/>
+filter check <code>iter_filter_accepts</code> looks only at the tag and the flags. When<br/>
+the loop runs out, IterNext pushes <code>null_value_const</code>.</p></div>
+<div class="el-p"><p><strong>Rule 3: the array is released in exactly three places,</strong> all through<br/>
+<code>Value_array_release</code> (dec-ref each element): the next IterLoad in the frame,<br/>
+IterPop (nested loops only, see above), and frame teardown. Running out of<br/>
+elements does not release it - IterNext just resets <code>iterator_index</code> to 0 and<br/>
+pushes null.</p></div>
+<div class="el-p"><p>Per kind, that works out as:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Kind</th><th>Holds refs?</th><th>Notes</th></tr></thead><tbody><tr><td>1, 2, 4 (mob, obj, area table walks)</td><td>No</td><td>builds the Value from the table index each step: <code>atom_b_table_ptr</code> (mob), <code>atom_a_table_ptr</code> (obj), <code>area_table_ptr</code>, each bounded by its <code>_count</code></td></tr><tr><td>3 (map cells)</td><td>No</td><td><code>make_turf_value</code> up to <code>map_cell_count</code>; turfs (tag 1) are not refcounted at all</td></tr><tr><td>5, 7, 8, 12-19</td><td>Yes, one per element</td><td>same shape as the kind-5 snapshot</td></tr><tr><td>6 (two-turf <code>block</code>)</td><td>Effectively no</td><td>entry 5 gets one <code>inc_ref_count</code> and is replaced with <code>value_slot_assign</code> (inc new, dec old), but it only ever holds a turf or a number</td></tr><tr><td>9, 10 (world walks)</td><td>No</td><td>kind 9 walks the mob, obj and area tables and the map cells in turn; kind 10 walks <code>datum_table_ptr</code>, the list table (bounded by <code>list_table_count</code>) and others by the type path it keeps in <code>EC+0x5C</code>, stored with <code>value_slot_assign</code>; type paths are not refcounted</td></tr><tr><td>11 (numeric range)</td><td>No</td><td>end Value moved into <code>EC+0x5C</code> from the stack</td></tr><tr><td>20 (<code>k, v</code>)</td><td>Yes, keys and values</td><td>two entries per pair</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Reading the probe needs one correction. The loops ran back to back in one<br/>
+proc, so every “before” reading after the first loop still includes the<br/>
+previous loop’s leftover array ref, and the new IterLoad drops it. The raw<br/>
+inside-minus-before deltas are therefore +2 or +1 for array kinds and +1 or<br/>
++0 for world walks, depending on whether the loop before held the object.<br/>
+Subtracting that leftover ref, every array kind reads +2 (the array’s ref and<br/>
+the loop variable’s) and every world walk +1 (the loop variable only).<br/>
+<code>break</code> and a mid-loop <code>return</code> leak nothing; the ref from an exited<br/>
+top-level loop disappears at the next IterLoad or the proc’s return.</p></div>
+<div class="el-p"><p>For dmeow this means the ownership half of the kind-5 steal carries over<br/>
+unchanged to the view/range family and kind 19: same array layout, same one<br/>
+ref per element, same IterNext body. The type filter is the part that does<br/>
+not, see below.</p></div>
+<div class="el-h3"><h3 id="the-type-filter-ec0x64-windows--ec0x60-linux" data-heading="The type filter (EC+0x64 Windows / EC+0x60 Linux)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The type filter (<code>EC+0x64</code> Windows / <code>EC+0x60</code> Linux)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-type-filter-ec0x64-windows--ec0x60-linux" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-blockquote"><blockquote>
+<p>Applies to: 516.1687. Bytecode from <code>dm.exe</code> 516.1687 via <code>dmb-dump</code>,<br/>
+handlers read on Windows, behavior confirmed with a DreamDaemon probe world.<br/>
+Three rows of the flag-to-tag table below - <code>0x1</code> mob, <code>0x4</code> string, <code>0x8</code><br/>
+number - plus the <code>0x1000</code> -> 0 normalization also match the Linux<br/>
+interpreter’s own answers (2026-09-15): dmeow’s typed <code>for</code>-in tests apply<br/>
+this table in generated code and compare against the same proc run<br/>
+interpreted, and they agree on both platforms. <code>0x2</code>, <code>0x10</code>, <code>0x20</code> and<br/>
+<code>0x100</code> have no Linux check, and the Linux handler has not been read.</p>
+</blockquote></div>
+<div class="el-p"><p><strong>What the compiler puts in the flags operand.</strong> Only the coarse category of<br/>
+the loop variable’s declared type, or its <code>as</code> clause, goes in:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Loop</th><th>Flags</th><th>Also in the body</th></tr></thead><tbody><tr><td><code>for(var/mob/x in L)</code></td><td><code>0x1</code> (mob)</td><td>nothing</td></tr><tr><td><code>for(var/mob/thing/sub/x in L)</code></td><td><code>0x1</code> (mob)</td><td><code>IsType</code> check against the full path</td></tr><tr><td><code>for(var/datum/thing/x in L)</code>, <code>for(var/list/x in L)</code></td><td><code>0</code></td><td><code>IsType</code> check</td></tr><tr><td><code>for(var/x as num in L)</code> / <code>as text</code></td><td><code>0x8</code> / <code>0x4</code></td><td>nothing</td></tr><tr><td><code>for(var/mob/x as anything in L)</code></td><td><code>0x1000</code></td><td>nothing</td></tr><tr><td><code>for(var/mob/k, v in L)</code></td><td><code>0x1</code> on kind 20</td><td>nothing</td></tr></tbody></table></div></div>
+<div class="el-p"><p>So a plain <code>for(var/mob/x in L)</code> or <code>as num</code> loop gets <strong>no</strong> filtering in the<br/>
+loop body at all. Skipping non-matching elements is entirely IterNext’s job.</p></div>
+<div class="el-p"><p><strong>IterLoad normalizes the flags</strong> before storing them (<code>0x10146B50</code>):<br/>
+<code>0x1000</code> (anything) becomes 0; any of <code>0x38844</code> collapse to <code>0x4</code>; any of<br/>
+<code>0x610</code> collapse to <code>0x10</code>. <code>0x80</code> is cleared first.</p></div>
+<div class="el-p"><p><strong>IterNext applies it with <code>iter_filter_accepts(tag, data, flags)</code></strong> whenever the flags<br/>
+are non-zero, looping back to fetch the next element on a miss. The check<br/>
+looks only at the Value’s tag:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Flag bit</th><th>Accepts tag</th></tr></thead><tbody><tr><td><code>0x1</code></td><td><code>0x03</code> mob</td></tr><tr><td><code>0x2</code></td><td><code>0x02</code> obj</td></tr><tr><td><code>0x4</code></td><td><code>0x06</code> string</td></tr><tr><td><code>0x8</code></td><td><code>0x2A</code> number</td></tr><tr><td><code>0x10</code></td><td><code>0x0C</code> (Resource, per <a href="../../reference/vm/type_predicates" class="internal internal-link" data-slug="reference/vm/type_predicates">type_predicates.md</a>)</td></tr><tr><td><code>0x20</code></td><td><code>0x01</code> turf</td></tr><tr><td><code>0x80</code></td><td><code>0x00</code> null (cleared at IterLoad, so never set at IterNext)</td></tr><tr><td><code>0x100</code></td><td><code>0x04</code> area</td></tr><tr><td><code>0x1000</code></td><td>anything</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Kind 20 checks the key only; the probe’s <code>for(var/mob/k, v in L)</code> over a list<br/>
+keyed by one mob and one string ran once. Nothing filters before that:<br/>
+<code>iter_kv_snapshot</code> takes no flags argument and never reads <code>EC+0x64</code>, and the<br/>
+caller does nothing to the array between the call and the return test.</p></div>
+<div class="el-p"><p><strong>Where the filter is applied, per kind:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>List snapshot (5) and <code>k, v</code> (20):</strong> the array holds every element; only<br/>
+IterNext filters. Probe: an obj in the list gains its snapshot ref inside a<br/>
+<code>for(var/mob/x in L)</code> loop. For kind 20 this is a code fact rather than a<br/>
+probe result - neither builder can see the flags.</li>
+<li><span class="list-bullet"></span><strong>view/range family (7, 8, 13-18):</strong> the builder filters as well. Probe:<br/>
+inside <code>for(var/mob/x in orange(2, c))</code> an obj in range carries no extra<br/>
+ref, while the unfiltered <code>for(var/x in orange(2, c))</code> shows it. Mechanism:<br/>
+<code>view_range_list_build</code> adds areas only under <code>0x100</code>, <code>view_collect_atom</code><br/>
+adds a turf only under <code>0x20</code>, and <code>view_collect_cell_contents</code> walks obj<br/>
+contents only under <code>0x2</code> and mob contents only under <code>0x1</code> (the rest of<br/>
+that function was not read). <code>hearers_range_list_build</code> (read in full on<br/>
+516.1687 L) filters the same way: a visible turf under <code>0x20</code>, its area under<br/>
+<code>0x100</code>, and <code>hearers_collect_turf</code> walks obj contents under <code>0x2</code> and mob<br/>
+contents under <code>0x1</code>; a filter of 0 takes everything. Since its callers pass<br/>
+<code>1</code>, it only ever collects mobs<br/>
+(<a href="../../reference/structs/view_calc#what-hearers-does-with-the-result" class="internal internal-link alias" data-slug="reference/structs/view_calc">reference/structs/view_calc.md > What hearers() does with the result</a>).<br/>
+<code>viewers_range_list_build</code> was not read, so its filtering rests on the flags<br/>
+being passed to it. IterNext still runs its own check on top, which is<br/>
+harmless.</li>
+<li><span class="list-bullet"></span><strong>World walks:</strong> for kinds 1-4 the kind itself is the filter, chosen by<br/>
+IterLoad from the flags; kind 10 keeps a type path in <code>EC+0x5C</code>. Kind 9<br/>
+re-reads <code>EC+0x64</code> on every step and uses bits <code>0x1</code>, <code>0x2</code>, <code>0x100</code> and<br/>
+<code>0x20</code> to pick which tables (mob, obj, area, map cells) to walk.</li>
+</ul></div>
+<div class="el-p"><p>A JIT or a deopt bridge that reproduces a kind-5 or kind-20 loop has to apply<br/>
+the same tag check itself and hand the interpreter the normalized flags; a<br/>
+steal that writes <code>flags = 0</code> switches filtering off for the rest of the<br/>
+loop. dmeow does both: <code>emit_iter_next</code> skips rejected<br/>
+elements inline (kind 20 skips on the key, in <code>emit_iter_next_kv</code>), and the<br/>
+exact-deopt steal writes the normalized flags into <code>EC+0x64</code>. A filter bit<br/>
+with no accepted tag in the table above - <code>DATUM_INSTANCES</code>, or <code>ANYTHING</code><br/>
+mixed with another bit - still refuses the whole proc.</p></div>
+<div class="el-h3"><h3 id="the-value-type-dispatch-step-3-is-two-tables-not-one" data-heading="The value-type dispatch (step 3) is two tables, not one"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The value-type dispatch (step 3) is two tables, not one<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-value-type-dispatch-step-3-is-two-tables-not-one" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Worth spelling out, because the second-stage table is useless on its own and<br/>
+because where a tag <em>fails</em> to land decides the behavior. <strong>Every address in<br/>
+this subsection is 516.1669</strong>, unlike the 1687 addresses in the kind table<br/>
+above. The 1687 equivalents, read 2026-09-15: kind jump table <code>0x10155144</code>,<br/>
+index table <code>0x10155190</code>, type jump table <code>0x10155184</code>, type dispatch<br/>
+<code>0x10146C30</code>, and the three targets <code>0x10146CDC</code> / <code>0x10146C48</code> / <code>0x10146D18</code>.<br/>
+The tags landing on each are the same on both builds.</p></div>
+<div class="el-p"><p>Three tables are involved:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Table</th><th>Address</th><th>Shape</th></tr></thead><tbody><tr><td>Kind switch jump table</td><td><code>0x154F04</code></td><td>16 entries, <code>start_value = 5</code></td></tr><tr><td>Type switch <strong>index</strong> table</td><td><code>0x154F50</code></td><td>28 bytes, <code>u8</code></td></tr><tr><td>Type switch <strong>jump</strong> table</td><td><code>0x154F44</code></td><td>3 entries</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Kind dispatch at <code>0x1468A3</code> subtracts 5 from <code>EC+0x68</code> and bounds-checks<br/>
+against <code>0xF</code>; kinds <strong>5 and 20 share</strong> target <code>0x1468BA</code>, which pops the<br/>
+collection Value off the operand stack. The type dispatch then runs at<br/>
+<code>0x146926</code>:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="mnemonic">movzx</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="keyword">byte</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">278h</span><span data-token-type="punctuation">]</span>  <span data-token-type="comment">; the Value's tag byte</span></span>
+<span data-line><span data-token-type="mnemonic">dec</span>   <span data-token-type="register">eax</span>                       <span data-token-type="comment">; tag - 1</span></span>
+<span data-line><span data-token-type="mnemonic">cmp</span>   <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="value">1Bh</span></span>
+<span data-line><span data-token-type="mnemonic">ja</span>    <span data-token-type="function">def_146941</span>                <span data-token-type="comment">; -> 0x146A18</span></span>
+<span data-line><span data-token-type="mnemonic">movzx</span> <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="register">ds</span><span data-token-type="punctuation">:</span><span data-token-type="property">byte_154F50</span><span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="mnemonic">jmp</span>   <span data-token-type="register">ds</span><span data-token-type="punctuation">:</span><span data-token-type="function">jpt_146941</span><span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">*</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>      <span data-token-type="comment">; table at 0x154F44</span></span></code></pre></figure></div>
+<div class="el-p"><p>The three second-stage targets:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Idx</th><th>Target</th><th>Tags</th><th>Effect</th></tr></thead><tbody><tr><td>0</td><td><code>0x1469DC</code></td><td>1,2,3,4,23,24,25,28</td><td>atom walk via <code>iter_atom_contents_build</code> (<code>sub_186180</code> on 1669), <strong>remaps kind to 7</strong></td></tr><tr><td>1</td><td><code>0x146948</code></td><td>14,26</td><td>world walk, <strong>remaps kind to 9</strong></td></tr><tr><td>2</td><td><code>0x146A18</code></td><td>5-13,15-22,27</td><td>snapshot builder, keeps kind 5</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="null-and-number-and-string-iterate-zero-times" data-heading="Null (and number, and string) iterate zero times"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Null (and number, and string) iterate zero times<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#null-and-number-and-string-iterate-zero-times" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>Tag <code>0x00</code> has no slot in either table.</strong> The <code>dec eax</code> underflows it to<br/>
+<code>0xFFFFFFFF</code> and the unsigned <code>ja</code> catches it, landing on <code>def_146941</code> =<br/>
+<code>0x146A18</code> - byte-identical to where tag 15 (list) arrives. From there<br/>
+<code>copy_list</code>’s <code>default:</code> arm calls <code>get_length</code> -> <code>0</code>, skips the bounds<br/>
+check, and returns a fresh <code>create_list(0)</code>. That header is allocated with no<br/>
+vector part, so the inline block ends up array <code>NULL</code> / allocated <code>0</code> /<br/>
+length <code>0</code> / index <code>0</code> / kind <code>5</code>, and kind-5 <code>IterNext</code> bounds-checks before<br/>
+any load. The body never runs and the NULL array is never dereferenced. There<br/>
+is no error branch on this path - the <code>test al,al; jnz</code> at <code>0x146A44</code> belongs<br/>
+to the kind-20 arm’s <code>iter_kv_snapshot</code> (<code>sub_17B450</code> on 1669; the call is<br/>
+<code>0x10146D3C</code> and the test <code>0x10146D44</code> on 1687).</p></div>
+<div class="el-p"><p><strong>Kind 20 reaches the same place by a different route.</strong> <code>for(k, v in null)</code><br/>
+does not go through <code>copy_list</code> at all: the catch-all bucket hands tag 0 to<br/>
+<code>iter_kv_snapshot</code>, whose own tag switch has no case for it either, so it falls<br/>
+into the generic container walk. That walk is the one piece here not read - the<br/>
+enumerator it calls yields nothing for tag 0 on the evidence of the live probe,<br/>
+not of its own disassembly. The arm around it is read: an empty walk writes<br/>
+length 0, allocates nothing, and returns 0, which is what makes the caller<br/>
+stamp kind 5 over the 20. Net result is identical to the kind-5 route: NULL<br/>
+array, zero iterations, zero allocation.</p></div>
+<div class="el-p"><p>The same <code>ja</code> underflow and the same catch-all bucket swallow <strong>numbers</strong><br/>
+(<code>42 - 1 > 0x1B</code>), <strong>strings</strong> (<code>byte_154F50[5] = 2</code>), and every tag <code>>= 0x1D</code>.<br/>
+So <code>for(x in 5)</code> and <code>for(x in &quot;abc&quot;)</code> behave identically to <code>for(x in null)</code>.<br/>
+Only the tags with their own dispatch slots - the atom and world walkers above</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>actually iterate something.</li>
+</ul></div>
+<div class="el-p"><p>Net allocation on the null path is zero: one transient 24-byte list header,<br/>
+released by the <code>dec_ref_count</code> at <code>0x17CB7E</code> in the same block that built it.</p></div>
+<div class="el-p"><p><code>dmeow</code> uses this: <code>emit_iter_load</code> / <code>emit_iter_load_kv</code> branch on tag 0 and<br/>
+skip the snapshot call entirely rather than deopting, which is what turns the<br/>
+SS13 lazylist pattern (<code>for(x in some_null_lazylist)</code>) from a 26%-of-calls<br/>
+interpreter bail into straight-line native code. Probed live on 516.1669 for<br/>
+both the kind-5 and kind-20 forms before shipping. It deliberately does <em>not</em><br/>
+fold numbers and strings, which still deopt and let the interpreter produce<br/>
+the same zero iterations.</p></div>
+<div class="el-p"><p>A turf (tag 1), an obj (tag 2), a mob (tag 3) and their contents lists (tags<br/>
+<code>0x18</code>, <code>0x1C</code>, <code>0x17</code>) also compile natively. <code>dmeow_iter_load</code> reads all of<br/>
+them through the contents list with <code>get_length</code> and indexed<br/>
+<code>get_assoc_element</code> rather than calling <code>iter_atom_contents_build</code>; an obj or<br/>
+mob is released as the value that was popped, since it holds a reference<br/>
+where a turf does not. An area and the world still hand back. The live harness<br/>
+checks that this yields the interpreter’s order on 516.1687 Windows and Linux;<br/>
+the order was not read from the builder.</p></div>
+<div class="el-h3"><h3 id="list-snapshot-ownership-kind-5-iter_list_snapshot" data-heading="List snapshot ownership (kind 5, iter_list_snapshot)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>List snapshot ownership (kind 5, <code>iter_list_snapshot</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#list-snapshot-ownership-kind-5-iter_list_snapshot" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light github-dark"><code data-language="c" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">temp </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function"> copy_list</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(value);</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">            // snapshots list elements, each +1 ref</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">store </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function"> list_storage</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(temp);</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">free</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important">cur_iter</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">);</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">                    // free old array</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">cur_iter   </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> store</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">array;</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">         // EC+0x4C steals the copy's element array</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">allocated  </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> store</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">capacity;</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">      // EC+0x50</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">length     </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> store</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">count;</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">         // EC+0x54</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">store</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">array </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> store</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">capacity </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> store</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-></span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">count </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> null;</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">  // temp won't free it</span></span>
+<span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">dec_ref</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(temp);</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">                      // release the temp wrapper, NOT the elements</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>current_iterator@0x4C</code> is therefore an <strong>owned, freshly-copied array</strong> of<br/>
+the list’s elements, snapshotted at <strong>loop entry</strong> - BYOND iterates a copy,<br/>
+so mutating the list mid-loop does not affect iteration. Each element is<br/>
+owned (each element carries a ref) - provable from the dtor alone, since it<br/>
+releases <code>length</code> values from the array regardless of how the array was<br/>
+built.</p></div>
+<div class="el-h2"><h2 id="iternext---per-kind-advance-ec0x68-iterator_kind" data-heading="IterNext - per-kind advance (EC+0x68 iterator_kind)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>IterNext - per-kind advance (<code>EC+0x68 iterator_kind</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#iternext---per-kind-advance-ec0x68-iterator_kind" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Dispatches via a byte index-table at <code>0x154F9C</code> into the jump table at<br/>
+<code>0x154F6C</code>. Full kind map (516.1669, IDA-confirmed):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Kind</th><th>Handler</th><th>Description</th></tr></thead><tbody><tr><td>1</td><td><code>0x14767C</code></td><td>Global <strong>mob</strong> table walk, emits tag=3</td></tr><tr><td>2</td><td><code>0x1476FC</code></td><td>Global <strong>obj</strong> table walk, emits tag=2</td></tr><tr><td>3</td><td><code>0x1475A8</code></td><td><strong>Image</strong> table walk, calls <code>sub_75220(index)</code></td></tr><tr><td>4</td><td><code>0x1475FE</code></td><td>Global <strong>area</strong> table walk, emits tag=4</td></tr><tr><td>5</td><td><code>0x1471FE</code></td><td><strong>Snapshot list</strong> (<code>for(x in list)</code>): reads <code>EC+0x4C[index*8]</code>, bounds-checks <code>EC+0x54</code>, post-increments <code>EC+0x58</code></td></tr><tr><td>6</td><td><code>0x147366</code></td><td>Two-turf <code>block(A, B)</code> walk (source form confirmed on 516.1687) - <code>EC+0x4C</code> is a 6-entry state block, not the turfs, stepped in place; ends when entry 5 is falsy and only the loop’s type filter skips a turf (see “Kind 6 state block”); <strong>not</strong> snapshot-safe</td></tr><tr><td>7, 8, 12-19</td><td><code>0x14777C</code></td><td>Same snapshot body as kind 5 - the view/range family and six-argument <code>block()</code>, plus kind 7 reused by IterLoad’s atom remap (see “Which kind the compiler emits”)</td></tr><tr><td>9</td><td><code>0x14743F</code></td><td>Multi-table atom walker - flags bits select which atom tables to walk (bit0->mob, bit1->obj, …)</td></tr><tr><td>10</td><td><code>0x147040</code></td><td>Type-filtered world walk - secondary dispatch on the current value’s tag</td></tr><tr><td>11</td><td><code>0x1472EE</code></td><td>Numeric <strong>range-for</strong> counter, SSE float vs bound at <code>EC+0x5C</code></td></tr><tr><td>20 (<code>0x14</code>)</td><td><code>0x147220</code></td><td><strong>Key-value</strong> iterator (<code>for(k,v in list)</code>) - reads <code>EC+0x4C[index*8]</code> for the key</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Three families:</strong></p></div>
+<div class="el-h3"><h3 id="kind-20-walks-pairs-and-counts-in-values" data-heading="Kind 20 walks pairs, and counts in Values"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Kind 20 walks pairs, and counts in Values<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#kind-20-walks-pairs-and-counts-in-values" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-blockquote"><blockquote>
+<p>Applies to: 516.1687, Windows (IterNext case 20 at <code>0x10147520</code>, image base<br/>
+<code>0x10000000</code>) and Linux (<code>0x3A13A9</code>, EC fields at the Linux offsets). Read<br/>
+2026-09-25. The two builds do the same thing.</p>
+</blockquote></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Field</th><th>Windows</th><th>Linux</th><th>Holds</th></tr></thead><tbody><tr><td>array</td><td>EC+0x4C</td><td>EC+0x48</td><td>alternating key, value - what <code>iter_kv_snapshot</code> builds</td></tr><tr><td>length</td><td>EC+0x54</td><td>EC+0x50</td><td><strong>Values</strong>, i.e. twice the pair count</td></tr><tr><td>index</td><td>EC+0x58</td><td>EC+0x54</td><td><strong>Values</strong> consumed, always even</td></tr><tr><td>filter</td><td>EC+0x64</td><td>EC+0x60</td><td>tested against the key only</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Each step tests <code>index + 1 &lt; length</code>, reads the key at <code>array[index]</code> and the<br/>
+value at <code>array[index + 1]</code>, and adds 2 to the index. If the filter is non-zero<br/>
+and rejects the key, it loops back for the next pair. Otherwise it sets the<br/>
+test flag, pushes the key, then pushes the value. <code>KeyValueIter</code> pops the value<br/>
+into <code>v</code>, and the <code>SetVar</code> after it pops the key into <code>k</code>. Once the pairs run<br/>
+out, it pushes null twice and leaves the test flag clear.</p></div>
+<div class="el-p"><p>Anything handing a kind-20 loop to the interpreter has to use these units. A<br/>
+pair count in <code>length</code> or <code>index</code> makes the interpreter stop halfway, or read<br/>
+a value as a key.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Snapshot walkers (5, 7, 8, 12-19)</strong> - <code>EC+0x4C</code> = owned <code>Value[]</code> array<br/>
+(8-byte stride), <code>EC+0x54</code> = length, <code>EC+0x58</code> = index. Safe to reconstruct<br/>
+for exact deopt. Kind 5 is the canonical <code>for(x in list)</code> form.</li>
+<li><span class="list-bullet"></span><strong>Live-global walkers (1-4, 9, 10)</strong> - backed by mutable world tables;<br/>
+state is just <code>iterator_index</code>/<code>iterator_kind</code>. Resuming is semantically<br/>
+valid but the tables can mutate between deopt and resume - low priority,<br/>
+full-proc-fallback territory.</li>
+<li><span class="list-bullet"></span><strong>Other (6, 11)</strong> - kind 6 (two-turf <code>block()</code>) walks a 6-entry state block,<br/>
+not a list of turfs, so it is not snapshot-safe; dmeow builds its own turf<br/>
+array for it and steals that as kind 5. Kind 11 is a numeric range, needs no<br/>
+array state, and the 516.1687 compiler never emits it.</li>
+</ul></div>
+<div class="el-h2"><h2 id="ownership-summary-dmeow-deopt-recipe-kind-5" data-heading="Ownership summary (dmeow deopt recipe, kind 5)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Ownership summary (dmeow deopt recipe, kind 5)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#ownership-summary-dmeow-deopt-recipe-kind-5" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>To resume mid-loop instead of a full-proc fallback, populate the inline<br/>
+block: <code>current_iterator@0x4C</code> = malloc’d 8-byte-stride Value array with<br/>
+every element inc-ref’d; <code>iterator_allocated@0x50 >= count</code>;<br/>
+<code>iterator_length@0x54 = count</code>; <code>iterator_index@0x58</code> = elements already<br/>
+consumed; <code>iterator_kind@0x68 = 5</code>; <code>flags@0x64 = 0</code>. Ownership balances<br/>
+because the interpreter’s own dtor/IterPop releases the array exactly once -<br/>
+see <a href="../../reference/vm/runtime_semantics" class="internal internal-link" data-slug="reference/vm/runtime_semantics">runtime_semantics.md</a>.</p></div>
+<div class="el-p"><p><strong><code>dmeow</code>’s implementation status:</strong> the JIT now snapshots the list at<br/>
+<code>IterLoad</code> time itself (matching BYOND’s own semantics exactly), so on exact<br/>
+deopt it <strong>steals</strong> that already-owned array straight into<br/>
+<code>EC+0x4C/0x50/0x54/0x58/0x64/0x68</code> rather than re-materializing from a<br/>
+possibly-mutated live list. With list loops open outside that one, it builds<br/>
+one <code>IteratorStackValue</code> node per outer loop (<code>malloc(36)</code>, filter Value null,<br/>
+flag bits at +28) and links them innermost-outer at the head of <code>EC+0x48</code>, so<br/>
+the interpreter’s IterPop and EC teardown free them as their own; an inner<br/>
+<code>IterLoad</code> that hands back resumes at the <code>IterPush</code> in front of it, so BYOND<br/>
+moves the outer loop out of the inline block itself. Kind 20 (kv) is<br/>
+stolen the same way: <code>dmeow_iter_load_kv</code> builds the<br/>
+alternating key/value array and counts in Values, exactly as in “Kind 20 walks<br/>
+pairs, and counts in Values” above, so the steal writes kind 20 and hands over<br/>
+the same numbers. Full detail (including the historical “live-walk” design<br/>
+dmeow has since moved past): <a href="../../jit/dmeow_current_findings" class="internal internal-link" data-slug="jit/dmeow_current_findings">dmeow_current_findings.md</a>.</p></div>
+<div class="el-p"><p>The view/range family (7, 8, 13-18) and six-argument <code>block()</code> (19) compile<br/>
+too. <code>runtime::view_loops</code> decodes the two arguments the way<br/>
+<code>pop_view_center_and_dist</code> does, calls the same builder wrapper (or<br/>
+<code>block_list_build</code>) through a catching shim with its own array slots, and from<br/>
+there it is a kind-5 iterator: same walk, filter, IterPop and steal, which<br/>
+writes kind 5. A text distance (<code>view(&quot;7x5&quot;)</code>) hands the loop back at the<br/>
+IterLoad instead, because <code>view_size_decode</code>’s string arm can raise and has no<br/>
+separate Linux entry point.</p></div>
+<div class="el-p"><p>Two-turf <code>block(A, B)</code> (kind 6) compiles too, but without BYOND’s state block:<br/>
+that is stepped in place, so none of the kind-5 machinery applies to it.<br/>
+<code>runtime::view_loops</code> decodes the two turf ids into corners with <code>world_maxx</code>,<br/>
+<code>world_maxy</code> and <code>map_cell_count</code>, hands them to <code>block_list_build</code> for the<br/>
+array, and from there it is a kind-5 loop, which a mid-loop hand-back steals as<br/>
+kind 5. A non-turf argument gives an empty array. A turf id at or past<br/>
+<code>map_cell_count</code> hands the loop back, since BYOND decodes uninitialized memory<br/>
+there.</p></div>
+<div class="el-p"><p>The same builders also serve the expression forms (<code>var/L = view(...)</code>,<br/>
+<code>range()</code>, both <code>block()</code> forms): <code>runtime::view_loops</code> fills BYOND’s shared<br/>
+scratch list with them exactly as those opcodes’ handlers do, then copies it.<br/>
+See <a href="../../jit/dmeow_dmir_lowering" class="internal internal-link" data-slug="jit/dmeow_dmir_lowering">dmeow_dmir_lowering.md</a> under <code>ScratchList</code>.</p></div>
+<div class="el-p"><p>A null collection produces an <code>array = NULL, allocated = 0, length = 0, index = 0, kind = 5</code> steal, which the null-tolerance note under IterPop above<br/>
+says the interpreter survives. A loop with no list loop around it gets no<br/>
+<code>IterPop</code>, so its finished, empty block is still in the slot when a later<br/>
+hand-back steals it: a range-for body after an inner <code>for(x in null)</code>. dmeow’s<br/>
+<code>nested_loops.dm</code> hands back there on 516.1687, Windows and Linux, and the<br/>
+interpreter finishes the proc with the right answer.</p></div>
+<div class="el-h2"><h2 id="throwhandler-catch-frame-node-ec0x74-stack---12-bytes" data-heading="ThrowHandler (catch-frame node, EC+0x74 stack) - 12 bytes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>ThrowHandler (catch-frame node, EC+0x74 stack) - 12 bytes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#throwhandler-catch-frame-node-ec0x74-stack---12-bytes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>LIFO stack of active <code>try</code>/<code>catch</code> frames, pushed by the Try opcode<br/>
+(<code>0x12C</code>), freed via <code>free_catch_frame</code> (plain <code>free</code>) in Catch/TryJmp.<br/>
+<strong>Size confirmed 12 bytes</strong> via <code>operator new(12)</code> in the Try handler and<br/>
+<code>free(12)</code> in <code>free_catch_frame</code> - the <code>ss220</code> fork’s claim of 8 bytes is<br/>
+wrong.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>Size</th><th>Field</th><th>Notes</th></tr></thead><tbody><tr><td>+0</td><td>2</td><td><code>resume_offset</code></td><td><code>u16</code>; bytecode word offset of the instruction <em>after</em> Try (= <code>bytecode_offset + 1</code> at Try time)</td></tr><tr><td>+2</td><td>2</td><td><code>catch_offset</code></td><td><code>u16</code>; jump target from the Try operand - the catch handler entry point. <code>dmeow</code>’s RE additionally proves this is the try-region upper bound (cleanup @<code>0x1501AC</code> does <code>cmp ax,[node]; cmp ax,[node+2]</code> to test whether the current offset is inside the try range); it is also the throw-jump target - see “The throw target is <code>catch_offset</code>” below.</td></tr><tr><td>+4</td><td>2</td><td><code>stack_size</code></td><td><code>u16</code>; VM stack depth at Try time, for unwinding</td></tr><tr><td>+6</td><td>1</td><td><code>is_native_catch</code></td><td><code>u8</code>; 0 for a DM <code>try</code>, 1 for a frame pushed by native engine code. <code>runtime_error</code> short-circuits on it - see “Native code pushes catch frames too” below. Read on 516.1687 W, 2026-09-20</td></tr><tr><td>+7</td><td>1</td><td>(padding)</td><td>-</td></tr><tr><td>+8</td><td>4</td><td><code>next_handler</code></td><td><code>*mut ThrowHandler</code>; previous head (enclosing try), or null</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Total: <strong>12 bytes</strong>. No owned Values - pure control-flow bookkeeping.</p></div>
+<div class="el-h3"><h3 id="throwhandler-on-5161690" data-heading="ThrowHandler on 516.1690"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>ThrowHandler on 516.1690<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#throwhandler-on-5161690" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>516.1690 grows the node to <strong>16 bytes</strong>. Read on 516.1690 Windows (the Try<br/>
+handler at <code>0x150A56</code>, the catch path in <code>exec_proc</code> at <code>0x153F15</code>,<br/>
+<code>runtime_error</code>) and Linux (<code>clone_proc_context_snapshot</code> copying four dwords<br/>
+per node, <code>runtime_error</code> testing <code>+8</code>).</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>Size</th><th>Field</th><th>Notes</th></tr></thead><tbody><tr><td>+0</td><td>2</td><td><code>resume_offset</code></td><td>unchanged</td></tr><tr><td>+2</td><td>2</td><td><code>catch_offset</code></td><td>unchanged</td></tr><tr><td>+4</td><td>2</td><td><code>stack_size</code></td><td>unchanged</td></tr><tr><td>+6</td><td>2</td><td><code>iterator_depth</code></td><td><strong>new.</strong> <code>iterator_stack_depth(ec)</code> at Try time: how many saved outer loops sat on <code>EC+0x48</code></td></tr><tr><td>+8</td><td>1</td><td><code>is_native_catch</code></td><td>moved from +6</td></tr><tr><td>+9</td><td>3</td><td>(padding)</td><td>-</td></tr><tr><td>+12</td><td>4</td><td><code>next_handler</code></td><td>moved from +8</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The Try handler allocates it with <code>operator new(0x10)</code>, and the catch path<br/>
+frees it with size <code>0x10</code>. Before jumping to <code>catch_offset</code>, the catch path<br/>
+now pops saved loops until the depth is back to <code>iterator_depth</code>, then pops<br/>
+the operand stack to <code>stack_size</code>. That is the release note’s fix for a<br/>
+<code>for(x in list)</code> loop inside a <code>try</code> inside another such loop: a caught error<br/>
+used to leave the inner loop’s saved state on the stack.</p></div>
+<div class="el-p"><p>Native catch frames fill the new field too: <code>value_is_list</code>’s stack-local<br/>
+frame stores <code>stack_size</code> and <code>iterator_depth</code> beside the flag at <code>+8</code>.<br/>
+Anything that builds, copies or walks these nodes (dmeow’s hand-back and sleep<br/>
+code does all three) needs the 516.1690+ offsets on 516.1690 and 516.1694<br/>
+(unchanged on 516.1694 W and L by BinDiff of <code>clone_proc_context_snapshot</code>,<br/>
+<code>runtime_error</code> and <code>exec_proc</code>).</p></div>
+<div class="el-p"><p>The Try opcode sequence: <code>operator new(12)</code> -> set <code>resume_offset</code> -><br/>
+<code>catch_offset</code> -> <code>stack_size</code> -> <code>is_native_catch = 0</code> -> <code>next_handler = old EC+0x74</code><br/>
+-> <code>EC+0x74 = new node</code>. Catch walks the EC+0x74 chain comparing<br/>
+<code>bytecode_offset</code> against each node’s fields to find the matching handler,<br/>
+then <code>free_catch_frame(node, 12)</code>.</p></div>
+<div class="el-h3"><h3 id="native-code-pushes-catch-frames-too" data-heading="Native code pushes catch frames too"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Native code pushes catch frames too<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#native-code-pushes-catch-frames-too" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The Try opcode is not the only producer. Engine code that has to survive a DM<br/>
+runtime error pushes its own node onto the same <code>EC+0x74</code> chain, with<br/>
+<code>is_native_catch</code> set. Byondapi does this around every proc call it makes.<br/>
+Read on 516.1687 Windows (image base <code>0x10000000</code>), 2026-09-20:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>function</th><th>address</th><th>what it does</th></tr></thead><tbody><tr><td><code>push_native_catch_frame</code></td><td><code>0x1012E540</code></td><td>sets <code>is_native_catch = 1</code>, links <code>next_handler</code> to the old head, makes itself the head. Sets the byte even when there is no current context, in which case it links nothing</td></tr><tr><td><code>pop_native_catch_frame</code></td><td><code>0x1012E6C0</code></td><td>restores the head from <code>next_handler</code></td></tr><tr><td><code>find_ancestor_catch_frame</code></td><td><code>0x10134120</code></td><td>the walk <code>exec_proc</code> uses when its own frame has no catch node</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Such a node is a stack local, not <code>operator new</code>d.</strong> In<br/>
+<code>Byond_CallProcByStrId</code> (<code>0x10237730</code>) it is a local IDA sizes at 24 bytes, but<br/>
+only <code>+6</code> and <code>+8</code> are ever written, so the usable layout is the 12 bytes above<br/>
+and the rest is unproven stack slack. Do not free one.</p></div>
+<div class="el-p"><p><code>runtime_error</code> (<code>0x10134D90</code>) branches on the byte. Walking outward from the<br/>
+current context for the first non-null catch head, if that head has<br/>
+<code>is_native_catch</code> set it calls <code>dm_exception_construct(-1, null)</code> and throws<br/>
+immediately - <strong>skipping the <code>/exception</code> datum build and the crash-message<br/>
+counter</strong> at <code>0x1042E3B8</code>. A DM <code>try</code> node takes the other path and throws with<br/>
+the datum attached.</p></div>
+<div class="el-p"><p><strong><code>find_ancestor_catch_frame</code> does not test the byte</strong>, so a compiled or<br/>
+interpreted proc invoked from native code cannot tell that frame apart from a<br/>
+real DM <code>try</code>: <code>exec_proc</code> sees a non-null ancestor catch, sets<br/>
+<code>dm_exception_pending</code> (<a href="../../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a>) and returns normally.<br/>
+That is what makes a runtime error inside a proc called through byondapi<br/>
+silent from the caller’s point of view - byondapi pops its node and returns<br/>
+success either way.</p></div>
+<div class="el-p"><p><strong>The flag does not survive that pop.</strong> Measured live on both platforms at<br/>
+516.1687 (2026-09-20) with a library calling <code>Byond_CallGlobalProc</code> on a proc<br/>
+that raises: the call answers true, and <code>dm_exception_pending</code> already reads 0<br/>
+by the time the library gets control back, so the DM frame that made the<br/>
+<code>call_ext</code> resumes with nothing pending and runs the rest of its body. The<br/>
+probe is <code>dmeow_byondapi_reenter</code> plus the <code>reenter</code> round in<br/>
+<code>crates/dmeow/test/tests/call_ext.dm</code>. Consequence for dmeow: it compiles<br/>
+<code>byond:</code> without adding an error-flag read after the call<br/>
+(<a href="../../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>, opcode <code>0x116</code>).</p></div>
+<div class="el-h3"><h3 id="the-throw-target-is-catch_offset" data-heading="The throw target is catch_offset"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The throw target is <code>catch_offset</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-throw-target-is-catch_offset" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>catch_offset</code> (+2) is also where a throw lands. <code>exec_proc</code>’s <code>DMException</code><br/>
+catch handler, when the frame’s own <code>EC+0x74</code> is non-null, does<br/>
+<code>mov ax, [esi+2]; mov [edx+14h], ax</code> - catch node <code>+2</code> into<br/>
+<code>bytecode_offset</code>. Read on 516.1687, Windows <code>0x101538DE</code>/<code>0x101538E2</code> (image<br/>
+base <code>0x10000000</code>) and Linux <code>0x1415E4</code>/<code>0x1415E8</code>, 2026-09-10. When the<br/>
+frame has no catch, the handler walks the ancestors instead and sets<br/>
+<code>dm_exception_pending</code> (<a href="../../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a>).</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#iteratorstackvalue-ec0x48-stack-node---36-bytes" data-for="iteratorstackvalue-ec0x48-stack-node---36-bytes">IteratorStackValue (EC+0x48 stack node) - 36 bytes</a></li><li class="depth-1"><a href="#iterpush--iterpop-confirmed-at-opcode-level" data-for="iterpush--iterpop-confirmed-at-opcode-level">IterPush / IterPop (confirmed at opcode level)</a></li><li class="depth-0"><a href="#iterload---building-the-inline-iterator-block" data-for="iterload---building-the-inline-iterator-block">IterLoad - building the inline iterator block</a></li><li class="depth-1"><a href="#which-kind-the-compiler-emits" data-for="which-kind-the-compiler-emits">Which kind the compiler emits</a></li><li class="depth-1"><a href="#who-owns-what-per-kind" data-for="who-owns-what-per-kind">Who owns what, per kind</a></li><li class="depth-1"><a href="#the-type-filter-ec0x64-windows--ec0x60-linux" data-for="the-type-filter-ec0x64-windows--ec0x60-linux">The type filter (EC+0x64 Windows / EC+0x60 Linux)</a></li><li class="depth-1"><a href="#the-value-type-dispatch-step-3-is-two-tables-not-one" data-for="the-value-type-dispatch-step-3-is-two-tables-not-one">The value-type dispatch (step 3) is two tables, not one</a></li><li class="depth-1"><a href="#null-and-number-and-string-iterate-zero-times" data-for="null-and-number-and-string-iterate-zero-times">Null (and number, and string) iterate zero times</a></li><li class="depth-1"><a href="#list-snapshot-ownership-kind-5-iter_list_snapshot" data-for="list-snapshot-ownership-kind-5-iter_list_snapshot">List snapshot ownership (kind 5, iter_list_snapshot)</a></li><li class="depth-0"><a href="#iternext---per-kind-advance-ec0x68-iterator_kind" data-for="iternext---per-kind-advance-ec0x68-iterator_kind">IterNext - per-kind advance (EC+0x68 iterator_kind)</a></li><li class="depth-1"><a href="#kind-20-walks-pairs-and-counts-in-values" data-for="kind-20-walks-pairs-and-counts-in-values">Kind 20 walks pairs, and counts in Values</a></li><li class="depth-0"><a href="#ownership-summary-dmeow-deopt-recipe-kind-5" data-for="ownership-summary-dmeow-deopt-recipe-kind-5">Ownership summary (dmeow deopt recipe, kind 5)</a></li><li class="depth-0"><a href="#throwhandler-catch-frame-node-ec0x74-stack---12-bytes" data-for="throwhandler-catch-frame-node-ec0x74-stack---12-bytes">ThrowHandler (catch-frame node, EC+0x74 stack) - 12 bytes</a></li><li class="depth-1"><a href="#throwhandler-on-5161690" data-for="throwhandler-on-5161690">ThrowHandler on 516.1690</a></li><li class="depth-1"><a href="#native-code-pushes-catch-frames-too" data-for="native-code-pushes-catch-frames-too">Native code pushes catch frames too</a></li><li class="depth-1"><a href="#the-throw-target-is-catch_offset" data-for="the-throw-target-is-catch_offset">The throw target is catch_offset</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../jit/dmeow_current_findings" class="internal">dmeow: Current Implementation Guide</a></li><li><a href="../../jit/dmeow_deopt_control_flow" class="internal">Deopt And Control Flow</a></li><li><a href="../../reference/structs/execution_context" class="internal">ExecutionContext (EC)</a></li><li><a href="../../reference/structs/lists" class="internal">Lists</a></li><li><a href="../../reference/structs/view_calc" class="internal">The view calculator behind view(), viewers() and hearers()</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/version_splits" class="internal">Version Split Points</a></li><li><a href="../../reference/vm/byondapi" class="internal">Byondapi</a></li><li><a href="../../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../../reference/vm/opcodes" class="internal">Opcodes</a></li><li><a href="../../structs/byond_proc_frame_layout" class="internal">BYOND ProcInstance / ExecutionContext Frame Layout (516.1669)</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

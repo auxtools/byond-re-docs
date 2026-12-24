@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>What run_passes(&quot;default&lt;O2>&quot;) actually costs</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="What run_passes(&quot;default&lt;O2>&quot;) actually costs"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-10-10T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="What run_passes(&quot;default&lt;O2>&quot;) actually costs"/><meta name="twitter:description" content="Date: 2026-08-08. Measured from a linker map of a real release link, then from live per-proc compile timings. Not estimated."/><meta property="og:description" content="Date: 2026-08-08. Measured from a linker map of a real release link, then from live per-proc compile timings. Not estimated."/><meta property="og:image:alt" content="Date: 2026-08-08. Measured from a linker map of a real release link, then from live per-proc compile timings. Not estimated."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/jit/dmeow_pass_pipeline_cost"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/jit/dmeow_pass_pipeline_cost"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/jit/dmeow_pass_pipeline_cost"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="Date: 2026-08-08. Measured from a linker map of a real release link, then from live per-proc compile timings. Not estimated."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="jit/dmeow_pass_pipeline_cost" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-19" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-19" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../jit/">jit</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>What run_passes(&quot;default&lt;O2>&quot;) actually costs</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">What run_passes(&quot;default&lt;O2>&quot;) actually costs</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">working</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-10-10</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../jit/dmeow_architecture" class="internal internal-link note-properties-link">jit/dmeow_architecture.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../jit/dmeow_dependency_quirks" class="internal internal-link note-properties-link">jit/dmeow_dependency_quirks.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-10-10T00:00:00.000Z">Oct 10, 2026</time><span>13 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><strong>Date:</strong> 2026-08-08. Measured from a linker map of a real release link, then<br/>
+from live per-proc compile timings. Not estimated.</p></div>
+<div class="el-p"><p><strong>Verdict up front: do not build the C++ pass-manager shim.</strong> The size finding<br/>
+below is real, but the latency argument that would have justified acting on it<br/>
+was measured and came back at <strong>1% of total compile time</strong>. Details in<br/>
+”Do it for latency, not for size”.</p></div>
+<div class="el-h2"><h2 id="the-short-version" data-heading="The short version"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The short version<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-short-version" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Every size in this doc was measured against LLVM 22.1. Re-measured on LLVM<br/>
+23.1.1 on 2026-09-13 (default features, same map method): the DLL was 37.15 MB<br/>
+with 25.5 MB of its 27.8 MB <code>.text</code> in LLVM and 0.8 MB in dmeow’s own code, and<br/>
+it dropped to 34.65 MB once <code>jit/mod.rs</code> stopped registering the X86 asm parser<br/>
+and disassembler (<code>X86AsmParser.cpp.obj</code> alone was 2.2 MB of <code>.rdata</code>). The<br/>
+per-object breakdown below was not redone, so read it as proportions rather than<br/>
+as today’s bytes.</p></div>
+<div class="el-p"><p><code>dmeow.dll</code> is ~34 MB. <strong>dmeow’s own code is 0.93 MB of it - 3.8%.</strong> The rest is<br/>
+LLVM, and the single biggest structural reason is that dmeow selects its<br/>
+optimization pipeline by <em>name</em>:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="rust" data-theme="github-light github-dark"><code data-language="rust" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">// crates/dmeow/src/codegen/mod.rs in compile_proc</span></span>
+<span data-line><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">//   (opt_level is &quot;default&lt;O2>&quot; or &quot;default&lt;O1>&quot;)</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="normal">module</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">run_passes</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(opt_level, target_machine, opts)</span></span></code></pre></figure></div>
+<div class="el-p"><p>That is the only <code>run_passes</code> call in <code>codegen/mod.rs</code>.</p></div>
+<div class="el-p"><p><code>run_passes</code> is <code>LLVMRunPasses</code>, which routes through<br/>
+<code>PassBuilder::parsePassPipeline</code>. That parser has to be able to construct <strong>any</strong><br/>
+pass by name at runtime, so the entire LLVM pass registry is genuinely<br/>
+reachable from <code>main</code>. Sanitizers, OpenMP, coroutines, ObjC-ARC, every<br/>
+vectorizer: all linked, none of them dead.</p></div>
+<div class="el-h2"><h2 id="the-measurement" data-heading="The measurement"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The measurement<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-measurement" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>cargo rustc -p dmeow --release -- -C link-arg=/MAP:&lt;path>.map</code>, then attribute<br/>
+each symbol’s bytes to its owning object by address delta. Attributed <code>.text</code> is<br/>
+24.6 MB; the remainder of the 34 MB is <code>.rdata</code>/<code>.data</code>/reloc. Debug info is not<br/>
+a factor - it lives in a separate 35.8 MB <code>.pdb</code>.</p></div>
+<div class="el-p"><p>Passengers visible in the top 30 objects, none of which a DM JIT can use:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Object</th><th>Size</th></tr></thead><tbody><tr><td><code>PassBuilder</code> (two cgus)</td><td>569 KB</td></tr><tr><td><code>Bitcode{Reader,Writer}</code></td><td>280 KB</td></tr><tr><td><code>LLParser</code> (textual <code>.ll</code> parsing)</td><td>198 KB</td></tr><tr><td><code>AttributorAttributes</code></td><td>194 KB</td></tr><tr><td><code>MemorySanitizer</code></td><td>160 KB</td></tr><tr><td><code>OpenMPOpt</code> + <code>OMPIRBuilder</code></td><td>287 KB</td></tr><tr><td><code>MemProfContextDisambiguation</code></td><td>128 KB</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Rough subsystem split of the 24.6 MB: optimization passes 4.85 MB, X86 backend<br/>
+2.85 MB, IR core 2.33 MB, target-independent codegen 1.96 MB, dmeow 0.93 MB,<br/>
+object formats 0.60 MB, JIT/ORC 0.07 MB. The remaining ~10 MB did not bucket<br/>
+cleanly and is mostly LLVM support and pass infrastructure - treat those<br/>
+sub-splits as indicative, not exact. The 0.93 MB dmeow figure and the individual<br/>
+object sizes are direct readings.</p></div>
+<div class="el-h2"><h2 id="two-things-that-will-not-fix-it" data-heading="Two things that will not fix it"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Two things that will not fix it<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#two-things-that-will-not-fix-it" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Both are the obvious ideas, and both are wrong for a specific reason worth<br/>
+recording.</p></div>
+<div class="el-p"><p><strong>LTO does not help.</strong> This is not dead code the linker failed to spot. It is<br/>
+reachable through a runtime string lookup, so no link-time analysis can prove<br/>
+<code>&quot;default&lt;O2>&quot;</code> never names <code>MemorySanitizer</code>. Runtime-string dispatch defeats<br/>
+linker DCE and LTO equally. (Separately: LLVM’s prebuilt <code>.lib</code> files are<br/>
+ordinary COFF objects rather than bitcode, so Rust’s <code>lto = &quot;thin&quot;</code> never sees<br/>
+them at all. Cross-language LTO would need LLVM rebuilt with<br/>
+<code>-DLLVM_ENABLE_LTO=Thin</code> plus <code>lld-link</code>, since MSVC <code>link.exe</code> cannot consume<br/>
+LLVM bitcode.)</p></div>
+<div class="el-p"><p><strong>Narrowing the pipeline string does not help.</strong> Passing a shorter pipeline<br/>
+saves nothing, because the <em>parser</em> is the linkage root, not the string. The<br/>
+registry is linked whether or not the pipeline names anything in it.</p></div>
+<div class="el-p"><p>Related context that is already true and not the problem: LLVM at <code>C:/LLVM23</code> is<br/>
+already built X86-only (<code>llvm-config --targets-built</code> = <code>X86</code>), already links<br/>
+statically (no <code>LLVM-C.dll</code> import), and the workspace already sets<br/>
+<code>lto = &quot;thin&quot;</code> and <code>codegen-units = 1</code>.</p></div>
+<div class="el-h2"><h2 id="what-would-actually-work" data-heading="What would actually work"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What would actually work<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-would-actually-work" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>A small C++ shim that constructs a <code>ModulePassManager</code> by directly instantiating<br/>
+the passes dmeow wants, and never calls <code>LLVMRunPasses</code>. The LLVM <strong>C</strong> API only<br/>
+exposes the string interface, so there is no Rust-side way around this - it has<br/>
+to be C++.</p></div>
+<div class="el-p"><p>Cost: one more C++ file built by <code>crates/dmeow/build.rs</code>, which already compiles<br/>
+dmeow’s other C++ through <code>cc</code>. Risk: hand-picking<br/>
+passes changes generated code quality, which is the thing dmeow exists to be<br/>
+good at.</p></div>
+<div class="el-h2"><h2 id="do-it-for-latency-not-for-size---measured-2026-08-08-and-the-answer-is-no" data-heading="Do it for latency, not for size - measured 2026-08-08, and the answer is no"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Do it for latency, not for size - <strong>measured 2026-08-08, and the answer is no</strong><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#do-it-for-latency-not-for-size---measured-2026-08-08-and-the-answer-is-no" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Size gain is real but modest - single-digit MB off 34 MB. That alone does not<br/>
+justify the risk.</p></div>
+<div class="el-p"><p>The remaining argument was <strong>JIT compile latency</strong>: trim the pipeline, compile<br/>
+procs faster, take the size drop as a side effect. That argument has now been<br/>
+measured and it does not survive. The numbers are below; the short version is<br/>
+that the pipeline this doc is about governs <strong>9% of compile time</strong>, and halving<br/>
+its cost buys <strong>1%</strong>.</p></div>
+<div class="el-h3"><h3 id="o2-is-not-what-most-procs-get" data-heading="O2 is not what most procs get"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>O2 is not what most procs get<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#o2-is-not-what-most-procs-get" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>default&lt;O2></code> does not run on every compiled proc. The split in <code>codegen/mod.rs</code> (see<br/>
+<code>deopt_pipeline_override</code>) sends every proc<br/>
+with a deopt site to <code>default&lt;O1></code>, and that is the common case - across the<br/>
+327 compiles in the test suite:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Arm</th><th>Compiles</th><th>Share</th></tr></thead><tbody><tr><td><code>default&lt;O1></code> (has deopt sites)</td><td>259</td><td>79%</td></tr><tr><td><code>default&lt;O2></code> (no deopt sites)</td><td>68</td><td>21%</td></tr></tbody></table></div></div>
+<div class="el-p"><p>So O2 was already the minority path before any of this.</p></div>
+<div class="el-h3"><h3 id="what-was-measured" data-heading="What was measured"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What was measured<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-was-measured" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>compile_end</code> in <code>dmeow_debug.jsonl</code> now carries three spans - <code>opt_ns</code><br/>
+(<code>run_passes</code>), <code>backend_ns</code> (<code>load_module_and_get_fn</code>, i.e. isel + regalloc +<br/>
+load) and <code>total_ns</code> (all of <code>compile_proc</code>). Three spans rather than one<br/>
+because they trade against each other: a cheaper IR pipeline hands <em>more</em> IR to<br/>
+the backend, so <code>backend_ns</code> rises as <code>opt_ns</code> falls, and only <code>total_ns</code><br/>
+answers “is compiling faster”.</p></div>
+<div class="el-p"><p><code>DMEOW_PASS_PIPELINE</code> overrides the pipeline string for the no-deopt arm only;<br/>
+<code>DMEOW_DEOPT_PASS_PIPELINE</code> covers the other. One DLL covers every variant with<br/>
+no relink.</p></div>
+<div class="el-p"><p><strong>Every <code>backend_ns</code> number below was taken with the machine-code half of LLVM<br/>
+running with optimization off, which it no longer does.</strong> That changed on<br/>
+2026-09-06 and raised backend time from 2.94 ms to 7.92 ms per compile<br/>
+(<a href="../history/dmeow_codegen_opt_level_2026_09_06" class="internal internal-link broken" data-slug="history/dmeow_codegen_opt_level_2026_09_06">dmeow_codegen_opt_level_2026_09_06.md</a>). The <code>opt_ns</code> figures and the<br/>
+pipeline conclusions still stand - the pass pipeline is upstream of the backend<br/>
+and did not move - but the backend share of a compile is now much larger, so<br/>
+re-take the split before using it to argue about compile latency.</p></div>
+<div class="el-p"><p>Three runs of <code>run_tests.ps1 -Release</code>, medians over the 68 no-deopt compiles:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Pipeline</th><th><code>opt_ns</code></th><th><code>backend_ns</code></th><th><code>total_ns</code></th><th>opt as % of compile</th></tr></thead><tbody><tr><td><code>default&lt;O2></code> (today)</td><td>1568 us</td><td>1022 us</td><td>3007 us</td><td>52%</td></tr><tr><td><code>default&lt;O1></code></td><td>1133 us</td><td>1089 us</td><td>2711 us</td><td>42%</td></tr><tr><td>hand-listed (below)</td><td><strong>726 us</strong></td><td>1082 us</td><td><strong>2327 us</strong></td><td>31%</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The backend genuinely does move the other way, just weakly: -54% pass time buys<br/>
+-23% compile time on this population, because <code>backend_ns</code> rises ~6%.</p></div>
+<div class="el-p"><p><strong>The 259 deopt-arm compiles are an untouched control</strong> - they take the same O1<br/>
+path in all three runs, and came in at 5115 / 5268 / 5195 us median. Flat, so<br/>
+the no-deopt delta is the pipeline and not machine noise.</p></div>
+<div class="el-p"><p>Scaled to the whole suite, which is what actually matters:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Pipeline</th><th>Whole-suite compile</th><th>no-deopt part</th><th>deopt control</th></tr></thead><tbody><tr><td><code>default&lt;O2></code></td><td>2239 ms</td><td>199 ms</td><td>2040 ms</td></tr><tr><td><code>default&lt;O1></code></td><td>2246 ms</td><td>180 ms</td><td>2067 ms</td></tr><tr><td>hand-listed</td><td>2218 ms</td><td>150 ms</td><td>2067 ms</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>1% off total compile time.</strong> The no-deopt arm is only 9% of it.</p></div>
+<div class="el-h3"><h3 id="steady-state-runtime-is-unchanged-and-that-is-not-a-win-either" data-heading="Steady-state runtime is unchanged, and that is not a win either"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Steady-state runtime is unchanged, and that is not a win either<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#steady-state-runtime-is-unchanged-and-that-is-not-a-win-either" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>dmeow_perf_full_fixture</code> (the no-deopt fixture, so the one the override<br/>
+reaches), 2000 iterations at work=400, JIT-native median per call:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Pipeline</th><th>native median</th><th>interpreter control</th></tr></thead><tbody><tr><td><code>default&lt;O2></code></td><td>23807 ns</td><td>43711 ns</td></tr><tr><td><code>default&lt;O1></code></td><td>23903 ns</td><td>43711 ns</td></tr><tr><td>hand-listed</td><td>24015 ns</td><td>44031 ns</td></tr></tbody></table></div></div>
+<div class="el-p"><p>That is a spread under 1% on one run each, which is <strong>no difference this setup<br/>
+can resolve</strong> - do not read it as a real regression in either direction. The<br/>
+compile-time deltas above are large enough for n=1; these are not. The<br/>
+interpreter column is a second control and is flat, so the machine was stable<br/>
+across all three runs.</p></div>
+<div class="el-p"><p>So the trimmed pipeline is roughly free at runtime <em>on this fixture</em> - but the<br/>
+fixture is a straight-line numeric loop, which is exactly the shape that does<br/>
+not need O2. This is evidence that trimming is not catastrophic, <strong>not</strong> evidence<br/>
+that it is safe for list-heavy or call-heavy procs. All three runs did pass the<br/>
+full suite, which is a real correctness signal for the pass list itself.</p></div>
+<div class="el-p"><p>The pipeline measured:</p></div>
+<div class="el-pre"><pre><code>function(sroa,early-cse&lt;memssa>,instcombine,simplifycfg,reassociate,
+         loop-simplify,lcssa,loop-mssa(licm),loop(indvars,loop-deletion),
+         gvn,sccp,instcombine,simplifycfg,adce)
+</code></pre></div>
+<div class="el-p"><p><code>sroa</code> is mandatory, not stylistic - <code>codegen/emit/</code> builds an alloca-based frame, so<br/>
+a list without it measures unpromoted allocas rather than a trimmed pipeline.<br/>
+Validate any replacement with <code>C:/LLVM23/bin/opt.exe -passes=... tiny.ll</code> before<br/>
+a timed run; <code>run_passes</code> returns <code>Err</code> on a bad string and every affected<br/>
+compile fails.</p></div>
+<div class="el-p"><p><strong>Use <code>opt.exe</code> to validate a pipeline string, never to time one.</strong> An offline<br/>
+sweep of these same three pipelines over the same 68 modules, using<br/>
+<code>opt -time-passes</code>, put the hand-listed saving at 11% where the live measurement<br/>
+says 54%. Its 0.1 ms print resolution is part of it, but a 5x disagreement is<br/>
+not just rounding, and the in-process number is the one that describes what<br/>
+dmeow actually pays. The offline numbers are not reproduced here on purpose.</p></div>
+<div class="el-h3"><h3 id="verdict" data-heading="Verdict"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Verdict<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#verdict" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Do not write the C++ shim for latency. It buys 1% of compile time and single-digit<br/>
+MB, and costs a <code>cc</code> dependency plus permanent responsibility for a hand-picked<br/>
+pass list on the arm where code quality matters. If per-proc compile latency ever<br/>
+becomes the actual complaint, <code>backend_ns</code> is the bigger half on the arm that<br/>
+dominates (the deopt/O1 arm, 2.1 ms of 5.1 ms) and no pipeline string touches it.</p></div>
+<div class="el-p"><p>What did not get measured: whether O2 is worth its cost on procs more complex<br/>
+than the bench fixtures, and whether the 79% O1 population would be <em>faster at<br/>
+runtime</em> under O2 if the i686 register-exhaustion constraint were solved. That<br/>
+second one is the more interesting question and this work did not touch it.</p></div>
+<div class="el-p"><p>Note the O1/O2 split is <em>not</em> about cost - it was introduced because O2<br/>
+supposedly exhausts registers on i686 for procs with deopt sites, a claim the<br/>
+next section shows was never tested. <code>frame-pointer=all</code> is applied to every<br/>
+compiled proc, not just the deopt arm, so a pipeline change cannot take it<br/>
+away.</p></div>
+<div class="el-h2"><h2 data-heading="The i686 &quot;register exhaustion&quot; constraint does not exist" id="the-i686-register-exhaustion-constraint-does-not-exist"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The i686 “register exhaustion” constraint does not exist<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-i686-register-exhaustion-constraint-does-not-exist" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Measured 2026-08-08, after the above. The O1 fallback for deopt procs turns out<br/>
+to rest on a premise that is <strong>empirically false on the current codebase</strong>, and<br/>
+the docs that restate it (<a href="../jit/dmeow_deopt_control_flow" class="internal internal-link" data-slug="jit/dmeow_deopt_control_flow">dmeow_deopt_control_flow.md</a>,<br/>
+<a href="../jit/dmeow_current_findings" class="internal internal-link" data-slug="jit/dmeow_current_findings">dmeow_current_findings.md</a>, <a href="../history/dmeow_claude_design_history" class="internal internal-link broken" data-slug="history/dmeow_claude_design_history">dmeow_claude_design_history.md</a>) were<br/>
+all repeating a single unverified comment.</p></div>
+<div class="el-h3"><h3 id="where-the-claim-came-from" data-heading="Where the claim came from"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Where the claim came from<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#where-the-claim-came-from" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>git log -S</code> in the pre-merge dmeow archive puts the O1 fallback in <code>220ea4e0</code><br/>
+(“M3”, 2026-05-31) - the same 1321-line commit that introduced deopt itself.<br/>
+There is no isolated failure, no error message, no test: just the comment. Later<br/>
+the same day, <code>e751262a</code> added the explicit <code>frame-pointer=all</code> attribute with<br/>
+the note that “O1 <em>incidentally</em> preserves it on i686.”</p></div>
+<div class="el-p"><p>That is the tell. EBP omission is exactly what a register allocator does when it<br/>
+wants one more register, and the deopt bridge reads params off <code>frame.ebp+8..32</code>.<br/>
+The most likely history is that O2 dropped the frame pointer, the bridge read<br/>
+garbage, and “register exhaustion” was the diagnosis. The frame pointer is now<br/>
+pinned explicitly and unconditionally, so whatever O1 was buying, it is not that.</p></div>
+<div class="el-h3"><h3 id="what-o2-on-deopt-procs-actually-does" data-heading="What O2 on deopt procs actually does"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What O2 on deopt procs actually does<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-o2-on-deopt-procs-actually-does" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>DMEOW_DEOPT_PASS_PIPELINE=default&lt;O2></code>, full suite, release DLL. The<br/>
+<code>frame-pointer=all</code> attribute is applied before the pipeline string on every<br/>
+compiled proc, so this changes optimization level only.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>It compiles.</strong> All 327 compiles took <code>default&lt;O2></code>. No LLVM failure, no<br/>
+”ran out of registers”. The 7 <code>compile_error</code> events are the same DMIR-level<br/>
+rejects as the baseline, not codegen failures.</li>
+<li><span class="list-bullet"></span><strong>The suite passes.</strong> <code>DMEOW_TEST_RESULT: PASS</code>, zero <code>FAIL</code> lines, including<br/>
+every deopt, iterator and range-for test.</li>
+<li><span class="list-bullet"></span><strong>Deopt behavior is unchanged.</strong> The deopt-arm fixture reports identical<br/>
+<code>deopt_calls</code> (48) and the same demotion, so O2 did not move which sites fire.</li>
+</ul></div>
+<div class="el-p"><p><strong>Register pressure is essentially unchanged.</strong> Real spill counts for the same<br/>
+258 deopt-arm procs under both pipelines.</p></div>
+<div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">These numbers describe a backend that no longer exists.</div></div><div class="callout-content">
+<p>They were measured<br/>
+on 2026-08-08, and on 2026-09-06 the machine-code half of LLVM was found to be<br/>
+running with optimization off - its register allocator “kept almost nothing in<br/>
+registers”, per <a href="../handoffs/dmeow/speed/llvm_codegen" class="internal internal-link broken" data-slug="handoffs/dmeow/speed/llvm_codegen">llvm_codegen.md</a> § 1. Spill slots are that<br/>
+half’s output, so every absolute count below came from the handicapped<br/>
+allocator. The O1-against-O2 <em>comparison</em> most likely survives, since both arms<br/>
+ran through the same handicapped backend, and that comparison is all the<br/>
+conclusion rests on. Nobody has re-measured it against the fixed one.</p>
+</div></div></div>
+<div class="el-p"><p>LLVM here is a release build<br/>
+with no <code>-stats</code>, but optimization <em>remarks</em> are not statistics-gated:<br/>
+<code>--pass-remarks-analysis=stack-frame-layout</code> labels each frame slot including<br/>
+<code>Type: Spill</code>, and <code>--pass-remarks-missed=regalloc</code> gives per-function spill and<br/>
+reload counts.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th>O1</th><th>O2</th></tr></thead><tbody><tr><td>spill slots, median</td><td>7</td><td>7</td></tr><tr><td>spill slots, total</td><td>2052</td><td>1930</td></tr><tr><td>spill slots, max</td><td>52</td><td>55</td></tr><tr><td>spill instructions, median</td><td>4</td><td>4</td></tr><tr><td>spill instructions, total</td><td>2689</td><td>2248</td></tr><tr><td>spill instructions, max</td><td>856</td><td>549</td></tr></tbody></table></div></div>
+<div class="el-p"><p>By spill slots O2 is worse on 10 procs, better on 52, identical on 196.</p></div>
+<div class="el-p"><p>Read that carefully, because it is easy to overclaim: <strong>the medians do not move<br/>
+at all.</strong> The totals drop 6% (slots) and 16% (instructions), driven by the tail<br/>
+rather than the typical proc, and the worst single proc gains 3 slots under O2.<br/>
+The supported statement is “O2 does not increase register pressure”, <em>not</em> “O2<br/>
+spills less”. Either way the original premise - that O2 exhausts registers on<br/>
+i686 - is not visible in the data.</p></div>
+<div class="el-p"><p>Do not quote the absolute numbers as dmeow’s own: they come from standalone<br/>
+<code>llc</code>, not MCJIT’s <code>TargetMachine</code>. Both sides are measured identically, so the<br/>
+O1-vs-O2 delta is sound; the absolutes may not be exactly what dmeow emits.</p></div>
+<div class="el-p"><p>Do not count ebp/esp-relative <em>accesses</em> as a stand-in for spill slots. Counted<br/>
+that way O2 looks like it “spills less, not more”, but LICM hoisting a load out<br/>
+of a loop reduces accesses without eliminating a single spill, and frame size<br/>
+does not move.</p></div>
+<div class="el-h3"><h3 id="so-why-keep-o1-anyway" data-heading="So why keep O1 anyway"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>So why keep O1 anyway<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#so-why-keep-o1-anyway" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Compile time, which is the one thing that does move:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>deopt arm (n=261)</th><th>opt</th><th>backend</th><th>total median</th><th>total sum</th></tr></thead><tbody><tr><td><code>default&lt;O1></code> (ships)</td><td>2237 us</td><td>2014 us</td><td>5037 us</td><td>1983 ms</td></tr><tr><td><code>default&lt;O2></code></td><td>3314 us</td><td>1966 us</td><td>6034 us</td><td><strong>2816 ms</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p>O2 costs <strong>+42% compile time</strong> across the arm that is 79% of all compiles.<br/>
+Against that, steady-state on the deopt fixture was 35103 ns (O2) vs 36511 ns<br/>
+(O1) - about 4% in O2’s favor, but over only 48 native calls before demotion,<br/>
+on one run each. That is <strong>not resolvable</strong>, and it is not enough to buy a 42%<br/>
+compile-time regression.</p></div>
+<div class="el-p"><p><strong>Recommendation: leave the default at O1, fix the comment.</strong> The decision is<br/>
+still right; the stated reason is wrong, and a wrong reason is what stops someone<br/>
+from revisiting it when the tradeoff changes. The real reason is compile-time<br/>
+cost, and the real blocker to flipping it is that nobody has measured<br/>
+steady-state on procs big enough to demote less than 48 calls in.</p></div>
+<div class="el-p"><p>Scope: 516.1669, Windows i686, LLVM 22.1.6, the 258 deopt-arm procs in the test<br/>
+suite. Those are small procs. A 1400-word SS13 proc could still hit real<br/>
+pressure - <code>proc_458</code> was the one module whose frame grew (576 -> 608 B), so the<br/>
+tail is not uniformly friendly.</p></div>
+<div class="el-h3"><h3 id="reproducing" data-heading="Reproducing"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Reproducing<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#reproducing" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="powershell" data-theme="github-light github-dark"><code data-language="powershell" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">$</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="normal">env:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="normal">DMEOW_PERF_BENCH </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;" data-token-type="string"> '1'</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">                       # opt-in steady-state bench</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">$</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="normal">env:</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="normal">DMEOW_PASS_PIPELINE </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;" data-token-type="string"> 'default&lt;O1>'</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">          # omit for the O2 default</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">pwsh </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">NoProfile </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">File run_tests.ps1 </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">-</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">Release</span></span></code></pre></figure></div>
+<div class="el-p"><p>Compile spans land in <code>test/dmeow_debug.jsonl</code> as <code>compile_end</code>; the runtime<br/>
+numbers print as <code>DMEOW_PERF_BENCH:</code> lines.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#the-short-version" data-for="the-short-version">The short version</a></li><li class="depth-0"><a href="#the-measurement" data-for="the-measurement">The measurement</a></li><li class="depth-0"><a href="#two-things-that-will-not-fix-it" data-for="two-things-that-will-not-fix-it">Two things that will not fix it</a></li><li class="depth-0"><a href="#what-would-actually-work" data-for="what-would-actually-work">What would actually work</a></li><li class="depth-0"><a href="#do-it-for-latency-not-for-size---measured-2026-08-08-and-the-answer-is-no" data-for="do-it-for-latency-not-for-size---measured-2026-08-08-and-the-answer-is-no">Do it for latency, not for size - measured 2026-08-08, and the answer is no</a></li><li class="depth-1"><a href="#o2-is-not-what-most-procs-get" data-for="o2-is-not-what-most-procs-get">O2 is not what most procs get</a></li><li class="depth-1"><a href="#what-was-measured" data-for="what-was-measured">What was measured</a></li><li class="depth-1"><a href="#steady-state-runtime-is-unchanged-and-that-is-not-a-win-either" data-for="steady-state-runtime-is-unchanged-and-that-is-not-a-win-either">Steady-state runtime is unchanged, and that is not a win either</a></li><li class="depth-1"><a href="#verdict" data-for="verdict">Verdict</a></li><li class="depth-0"><a href="#the-i686-register-exhaustion-constraint-does-not-exist" data-for="the-i686-register-exhaustion-constraint-does-not-exist">The i686 “register exhaustion” constraint does not exist</a></li><li class="depth-1"><a href="#where-the-claim-came-from" data-for="where-the-claim-came-from">Where the claim came from</a></li><li class="depth-1"><a href="#what-o2-on-deopt-procs-actually-does" data-for="what-o2-on-deopt-procs-actually-does">What O2 on deopt procs actually does</a></li><li class="depth-1"><a href="#so-why-keep-o1-anyway" data-for="so-why-keep-o1-anyway">So why keep O1 anyway</a></li><li class="depth-1"><a href="#reproducing" data-for="reproducing">Reproducing</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../jit/readme" class="internal">JIT - dmeow Compiler</a></li><li><a href="../jit/dmeow_deopt_control_flow" class="internal">Deopt And Control Flow</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

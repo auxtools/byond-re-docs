@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>ProcInstance (PI)</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="ProcInstance (PI)"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-23T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="ProcInstance (PI)"/><meta name="twitter:description" content="Canonical layout, unchanged across 516.1669..=1694 Windows and 516.1681..=1694 Linux."/><meta property="og:description" content="Canonical layout, unchanged across 516.1669..=1694 Windows and 516.1681..=1694 Linux."/><meta property="og:image:alt" content="Canonical layout, unchanged across 516.1669..=1694 Windows and 516.1681..=1694 Linux."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/proc_instance"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/proc_instance"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/structs/proc_instance"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Canonical layout, unchanged across 516.1669..=1694 Windows and 516.1681..=1694 Linux."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/structs/proc_instance" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-59" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-59" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/structs/">structs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>ProcInstance (PI)</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">ProcInstance (PI)</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-23</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/execution_context" class="internal internal-link note-properties-link">reference/structs/execution_context.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/runtime_semantics" class="internal internal-link note-properties-link">reference/vm/runtime_semantics.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-23T00:00:00.000Z">Dec 23, 2026</time><span>13 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Canonical layout, unchanged across <strong>516.1669..=1694 Windows</strong> and<br/>
+<strong>516.1681..=1694 Linux</strong>. 1688, 1689, 1690 and 1694 were each checked by<br/>
+diffing against the build before, not re-read field by field: see<br/>
+<a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a> § “Both maps carry to 516.1688,<br/>
+516.1689, 516.1690 and 516.1694 unchanged”, whose clone function copies this<br/>
+struct too. <code>= extools RawList</code> naming aside, this is the<br/>
+auxtools-world’s <code>ProcConstants</code>. Paired 1:1 with an <code>ExecutionContext</code> at<br/>
+PI+0x18 - see <a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a>.</p></div>
+144 bytes (0x90)
+<div class="el-p"><p><strong>Size is 144 bytes, on both platforms.</strong> BYOND has exactly one way to get a<br/>
+<code>ProcInstance</code> - pop the <code>proc_return_queue</code> freelist, or <code>malloc(0x90)</code> when it<br/>
+is empty - and every site that does it agrees:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Build</th><th>Site</th><th>What it does</th></tr></thead><tbody><tr><td>Win 516.1669</td><td><code>sub_12E4A0</code></td><td>the constructor: pool pop (link at <code>+0x18</code>) else <code>malloc(0x90)</code>, then writes <code>proc</code>, <code>flags</code>, <code>mega_hack</code>, <code>usr</code>, <code>src</code>, <code>context</code>, <code>argc</code>, <code>args</code>, <code>time_to_resume</code></td></tr><tr><td>Win 516.1669</td><td><code>clone_proc_context_snapshot</code> (<code>0x155180</code>)</td><td>same pool, <code>malloc(0x90)</code>, <code>qmemcpy(pi, src, 0x90)</code></td></tr><tr><td>Lin 516.1681</td><td><code>sub_372DE0</code> / <code>sub_372E20</code></td><td>the pool alloc/free pair, <code>malloc(0x90)</code>, link at <code>+0x18</code></td></tr><tr><td>Lin 516.1681</td><td><code>exec_proc</code> (<code>sub_3790D0</code>)</td><td>two inlined copies of the same pop-or-<code>malloc(0x90)</code></td></tr><tr><td>Lin 516.1681</td><td><code>sub_3725D0</code></td><td>the frame clone, <code>malloc(0x90)</code> + <code>qmemcpy 0x90</code></td></tr><tr><td>Lin 516.1687</td><td><code>proc_instance_alloc</code> (<code>0x3736C0</code>)</td><td>the pool allocator: pop <code>proc_return_queue</code> (<code>0x7FAF20</code>, link at <code>+0x18</code>) else <code>malloc(0x90)</code>. IDA does not define a function there by itself, and it carries <strong>zero xrefs</strong>, so it may be a cold copy - <code>exec_proc</code> inlines the same shape twice</td></tr><tr><td>Lin 516.1687</td><td><code>exec_proc</code></td><td>two inlined pop-or-<code>malloc(0x90)</code> copies, <code>0x39A5C1</code> and <code>0x39A5EB</code>, both falling to the OOM handler on null</td></tr><tr><td>Lin 516.1687</td><td><code>clone_proc_context_snapshot</code> (<code>0x372EB0</code>)</td><td>the frame clone, <code>malloc(0x90)</code> at <code>0x3731F3</code></td></tr><tr><td>Win 516.1687</td><td><code>sub_1553C0</code></td><td>the frame clone: pool pop off <code>dword_42D970</code> (link at <code>+0x18</code>) else <code>malloc(0x90)</code> at <code>0x1553E7</code>, then <code>qmemcpy(pi, src, 0x90)</code></td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="linux-field-offsets-re-read-on-5161687" data-heading="Linux field offsets re-read on 516.1687"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Linux field offsets re-read on 516.1687<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#linux-field-offsets-re-read-on-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Eight of the nine fields a JIT deopt path writes were re-read on 1687 at fresh<br/>
+addresses, and <strong>none moved</strong>:</p></div>
+<div class="el-div"><div class="callout note" data-callout="note"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Eight, not all nine.</div></div><div class="callout-content">
+<p><code>dmeow</code>’s deopt bridge also writes <code>PI+0x88</code><br/>
+(<code>external_arg_count</code>, the heap-mode flag - see <code>arg_local_store</code> below) to<br/>
+force heap mode before handing the frame to <code>exec_proc</code>. That field is not in<br/>
+the table below. It is confirmed on <strong>Windows</strong> 516.1687; the Linux side of<br/>
+it rests on the 516.1681 reading.</p>
+</div></div></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>offset</th><th>field</th><th>1687 evidence</th></tr></thead><tbody><tr><td>+0x00</td><td><code>proc_id</code></td><td><code>call_proc_by_id</code> writes it at <code>0x3B109A</code> from the id it bounds-checked against <code>0xFFFF</code> at <code>0x3B106C</code>; <code>0x39BAC3 push dword ptr [edx]</code> feeds <code>get_proc_array_entry</code></td></tr><tr><td>+0x04</td><td>flags byte (<code>proc_type</code>)</td><td><code>0x379F90 movzx ecx, byte ptr [eax+4]</code>; <code>call_parent_handler</code> masks it <code>&amp; 0xEB</code> at <code>0x3E7BEF</code>; <code>0x3D56F9 or byte ptr [edi+4], 14h</code> right before <code>call exec_proc</code></td></tr><tr><td>+0x05</td><td>call-depth / skip counter</td><td><code>call_parent_handler</code> reads it at <code>0x3E7C00</code> and <code>0x3E7E68</code>, both <code>movzx .., byte ptr [esi+5]</code>, gated by <code>0x3E7BD8 test bl, 1</code> on the +0x04 byte’s bit 0</td></tr><tr><td>+0x08</td><td><code>usr</code> (Value)</td><td>clone inc-refs the pair at <code>0x372EEA</code>/<code>0x372EED</code>; <code>0x38208F movq qword ptr [ebx+8], xmm3</code></td></tr><tr><td>+0x10</td><td><code>src</code> (Value)</td><td>clone <code>0x372EF7</code>/<code>0x372EFA</code>; tag read as a byte at <code>0x379C69</code></td></tr><tr><td>+0x18</td><td><code>context</code> (<code>*mut EC</code>)</td><td><code>0x3799D3 mov eax, [edx+18h]</code>; init publishes it at <code>0x39BB59</code>; freed at <code>0x37A055</code></td></tr><tr><td>+0x2C</td><td><code>argc</code></td><td>clone uses it as the element count at <code>0x372F16</code>; compared against the procdef’s declared count at <code>0x39BBAD</code></td></tr><tr><td>+0x30</td><td><code>args</code> (<code>*mut Value</code>)</td><td>clone <code>0x372F19</code> -> <code>0x372F22</code>; <code>0x39BB8E mov eax, [eax+30h]</code></td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="windows-field-offsets-re-read-on-5161687" data-heading="Windows field offsets re-read on 516.1687"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Windows field offsets re-read on 516.1687<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#windows-field-offsets-re-read-on-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>All <strong>nine</strong> fields a JIT deopt path writes were re-read on Windows 516.1687.<br/>
+<strong>None moved.</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>offset</th><th>field</th><th>Win 1687 evidence</th></tr></thead><tbody><tr><td>+0x00</td><td><code>proc_id</code></td><td><code>sub_133BE0</code> (the <code>..()</code> handler) opens <code>get_proc_array_entry(*(_DWORD *)pi)</code>; the constructor does the same</td></tr><tr><td>+0x04</td><td>flags byte (<code>proc_type</code>)</td><td>constructor <code>0x1649C6 test byte ptr [edi+4], 8</code> then <code>0x1649F0 and byte ptr [edi+4], 0F7h</code>; <code>sub_133BE0</code> masks the incoming value <code>&amp; 0xEB</code></td></tr><tr><td>+0x05</td><td>call-depth / skip counter</td><td><code>sub_133BE0</code> passes <code>*(_BYTE *)(pi + 5) + 1</code> as <code>call_proc_by_id</code>’s depth argument, at both call sites</td></tr><tr><td>+0x08</td><td><code>usr</code> (Value)</td><td>clone inc-refs <code>pi[2]</code>/<code>pi[3]</code> = +0x08/+0x0C; <code>sub_133BE0</code> passes <code>(pi+8, pi+12)</code> as the first two arguments</td></tr><tr><td>+0x10</td><td><code>src</code> (Value)</td><td>clone inc-refs <code>pi[4]</code>/<code>pi[5]</code> = +0x10/+0x14; <code>sub_133BE0</code> passes <code>(pi+16, pi+20)</code></td></tr><tr><td>+0x18</td><td><code>context</code> (<code>*mut EC</code>)</td><td>constructor <code>0x16499D mov [edi+18h], esi</code> publishes the fresh EC; also the pool freelist link in <code>sub_1553C0</code></td></tr><tr><td>+0x2C</td><td><code>argc</code></td><td>constructor writes it at <code>0x164A86</code> after padding the array out to the declared parameter count</td></tr><tr><td>+0x30</td><td><code>args</code> (<code>*mut Value</code>)</td><td>constructor <code>0x164A17 mov [edi+30h], esi</code>; clone re-allocates from <code>(pi+0x30, pi+0x2C)</code></td></tr><tr><td>+0x88</td><td><code>external_arg_count</code></td><td><code>Value_array_alloc</code> (<code>sub_22B0E0</code>) sets it to 0 on the inline path and to the padded capacity on the heap path - see <code>arg_local_store</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Both size measurements agree on 1687: <code>malloc(0x90)</code> at <code>0x1553E7</code> and<br/>
+<code>qmemcpy(pi, src, 0x90)</code> in the same clone.</p></div>
+<div class="el-p"><p><strong>A lookalike to avoid.</strong> <code>sub_1E5500</code> reads <code>[edi+88h]</code> and <code>[edi+84h]</code> in the<br/>
+same shape as the heap-mode pair, and would look like a witness. It also reads<br/>
+<code>[edi+94h]</code>, past a <code>ProcInstance</code>’s 0x90 end, so it is a different struct.</p></div>
+<div class="el-p"><p><strong>+0x04’s bit meanings are only partly evidenced.</strong> Bit 0 gating the +0x05 read<br/>
+and bit 1 being tested (<code>0x3E7E10 test bl, 2</code>) are both real on 1687. What<br/>
+<code>exec_proc</code> itself manipulates is bits <code>0x04</code> and <code>0x10</code> - set together by<br/>
+<code>0x3D56F9 or byte ptr [edi+4], 14h</code> and masked off by the <code>&amp; 0xEB</code> at three<br/>
+sites. The offset and byte width are solid; treat any fuller bit table as<br/>
+unverified.</p></div>
+<div class="el-p"><p>On Linux 516.1687 the free-list head is <code>proc_return_queue</code><br/>
+(<code>0x7FAF20</code>, formerly <code>proc_instance_free_list</code>), popped by <code>proc_instance_alloc</code> (<code>0x3736C0</code>), and <strong><code>PI+0x18</code> does<br/>
+double duty</strong>: it is the <code>ExecutionContext *</code> while the instance is live, and the<br/>
+free-list <code>next</code> pointer while it is pooled. The push side is visible right after<br/>
+each <code>exec_proc</code> call returns, e.g. <code>0x3D5708</code>..<code>0x3D5713</code>: read the old head,<br/>
+store the instance as the new head, link the old head through <code>[edi+18h]</code>.<br/>
+Exactly symmetric with the pop at <code>0x3736C9</code>.</p></div>
+<div class="el-p"><p><strong><code>PI+0x18</code> at <code>exec_proc</code> entry tells a resumed proc from a fresh call.</strong> The<br/>
+constructor zeroes it, and a frame that <code>clone_proc_context_snapshot</code> parked<br/>
+(sleep or spawn) carries its cloned <code>ExecutionContext</code> there. <code>exec_proc</code> reads it<br/>
+as the first thing after its prologue, <code>0x3799D3 mov eax, [edx+18h]</code> on 516.1687<br/>
+Linux. byond-tracy uses the same test for its resumed-zone color<br/>
+(<code>resources/prof.c:1011</code>). Read 2026-09-17 on Linux 1687 only; the Windows entry<br/>
+read was not checked. Not proven: that nothing else enters <code>exec_proc</code> with a<br/>
+live context, so treat “non-null = resumed” as a strong hint.</p></div>
+<div class="el-p"><p><code>mov [esp], 90h</code> appears <strong>nowhere</strong> in the 1687 image, and the three remaining<br/>
+<code>push 90h</code> sites are in unrelated functions - so the four rows above are the<br/>
+complete set.</p></div>
+<div class="el-p"><p>No site on either binary allocates <code>0x94</code> for a <code>ProcInstance</code>; a whole-image<br/>
+scan for <code>malloc(0x94)</code> finds only an unrelated <code>MapIconList</code> and the<br/>
+<code>ExecutionContext</code> clone. The highest field anything writes is <code>+0x8C</code>, exactly<br/>
+size-4, and <code>proc_mark_ready_and_requeue</code> - the only other consumer - touches<br/>
+<code>+0x8C</code> and nothing else.</p></div>
+<div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">148 is wrong, and three things point at it anyway:</div></div><div class="callout-content">
+<ol>
+<li><strong><code>sub_252870</code> is not a proc function.</strong> It has <code>movss</code> float loads at<br/>
+<code>+0x8C</code> and <code>+0x90</code>, which reads like a second tail float. It is a<br/>
+render-state differ: a <code>__thiscall</code> on a vtable’d object that swaps fields<br/>
+with its argument and dispatches through vtable slots 16..104. Its<br/>
+<code>+140</code>/<code>+144</code> floats belong to that argument, which it also reads at<br/>
+<code>+148</code>, <code>+156</code>, <code>+160</code>, <code>+164</code> and <code>+172</code> - far past any <code>ProcInstance</code>.<br/>
+The offsets match by coincidence.</li>
+<li><strong>The IDA type <code>BYOND1669_ProcInstance</code> stores 148.</strong> It inserts a phantom<br/>
+<code>pad0</code> byte at +8 that shifts <code>usr</code> to +12 and <code>src</code> to +20. That phantom<br/>
+is where the extra 4 bytes come from: the type is a 144-byte struct plus a<br/>
+bogus pad.</li>
+<li><strong><code>dmeow</code>’s round-trip cannot distinguish 144 from 148.</strong> <code>dmeow</code> builds<br/>
+its own deopt frame with <code>malloc(148)</code> and hands it to <code>exec_proc</code>.<br/>
+Over-allocating by 4 bytes works whatever BYOND’s real size is - the same<br/>
+reasoning <a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a> applies to <code>dmeow</code>’s<br/>
+164-byte EC allocation, which over-allocates by 12 against a real 152.</li>
+</ol>
+</div></div></div>
+<div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Do not shrink <code>dmeow</code>’s <code>pi_size</code>.</div></div><div class="callout-content">
+<p>Over-allocation is the safe side, and<br/>
+changing a live JIT’s frame size on the strength of a static read buys 4<br/>
+bytes and risks a heap bug.</p>
+</div></div></div>
+<div class="el-h2"><h2 id="ground-truth-sources" data-heading="Ground-truth sources"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Ground-truth sources<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#ground-truth-sources" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Same priority order as <a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a>: <code>dmeow</code><br/>
+byond-proc-frame-layout.md (tier 0, tested against live deopt/resume) above<br/>
+IDA 516.1669 static reads (tier 1) above auxtools/ss220 forks (historical<br/>
+cross-check only).</p></div>
+<div class="el-p"><p>The frontmatter’s <code>verified:</code> is a single rank for the whole file, so read it<br/>
+as the <em>highest</em> tier present rather than a uniform one. Which is which here:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>tier 0, <code>dmeow</code>-tested</strong> - the <code>arg_local_store</code> allocation protocol,<br/>
+<code>external_arg_count</code>’s inline-vs-heap mode flag, and the<br/>
+<code>Value_array_alloc</code> cross-heap-underflow hazard. Those ran against a live<br/>
+deopt/resume.</li>
+<li><span class="list-bullet"></span><strong>tier 1, IDA-static</strong> - the <strong>size</strong> and the base field offsets, on Windows<br/>
+516.1669 and Linux 516.1681. <code>dmeow</code> cannot witness the size: it allocates<br/>
+its own frame, so its constant is an over-allocation rather than a<br/>
+measurement (see the note on 148 above).</li>
+</ul></div>
+<div class="el-h2"><h2 id="base-layout" data-heading="Base layout"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Base layout<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#base-layout" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>Size</th><th>Field</th><th>Owned Value?</th><th>Notes</th></tr></thead><tbody><tr><td>+0x00</td><td>4</td><td><code>proc</code></td><td>-</td><td><code>ProcId</code> (<code>u32</code>)</td></tr><tr><td>+0x04</td><td>2</td><td><code>flags</code></td><td>-</td><td><code>u16</code>; execution flags - byte +0x04 = <code>a3</code>, byte +0x05 = <code>a5</code> in <code>call_proc_by_id</code>’s argument list</td></tr><tr><td>+0x06</td><td>1</td><td><code>mega_hack</code></td><td>-</td><td>Internal mode byte (BYOND’s own name)</td></tr><tr><td>+0x07</td><td>1</td><td><code>unknown_07</code></td><td>-</td><td>Explicitly written by BYOND; may not be pure padding</td></tr><tr><td>+0x08</td><td>8</td><td><code>usr</code></td><td><strong>Value</strong></td><td>Inc-ref’d by clone, dec-ref’d by <code>ExecutionContext_free</code></td></tr><tr><td>+0x10</td><td>8</td><td><code>src</code></td><td><strong>Value</strong></td><td>Same ownership pattern as <code>usr</code></td></tr><tr><td>+0x18</td><td>4</td><td><code>context</code></td><td>-</td><td><code>*mut ExecutionContext</code>; zeroed on construction, set by <code>exec_proc</code>. Also reused as the <code>proc_return_queue</code> freelist link when the PI is queued.</td></tr><tr><td>+0x1C</td><td>4</td><td><code>argslist_idx</code></td><td>-</td><td><code>u32</code> from the counter <a href="../../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a> calls <code>frame_argslist_id_counter</code> (<code>0x42E45C</code> @1687 W), set on construction. <strong>A general frame id, not only the <code>args</code> one</strong> (516.1687 W, static read 2026-10-07): an <code>args</code> Value is <code>{0x10, this id}</code>, a <code>/callee</code> Value (tag <code>0x58</code>) carries the same id, and <code>to_string</code> prints it as <code>proc&lt;name,id></code>. How an <code>args</code> Value finds its frame from it: <a href="../../reference/vm/arglist_expansion" class="internal internal-link" data-slug="reference/vm/arglist_expansion">arglist_expansion.md</a> value is resolved”. Both <code>call_proc_by_id</code> and the <code>Spawn</code> fork mint one, and neither ever hands out <code>0xFFFF</code>. On 1669 W the counter is <code>0x42B3A4</code>: the <code>byond_scan</code> recipe resolves there, and the raw bytes hold six references to it, all in those two functions.</td></tr><tr><td>+0x20</td><td>4</td><td><code>caller_frame_id</code> (formerly <code>unk_1</code>)</td><td>-</td><td><code>u32</code>, the <code>+0x1C</code> id of the frame that called this one, or 0 for “none recorded” (516.1687 W and L, static read). Zeroed in <code>call_proc_by_id</code>. Two writers: <code>.caller</code> read off a <code>/callee</code> Value stores it the first time it follows a live frame’s parent link, and the parking walk writes it into each copy it makes. A parked copy answers <code>.caller</code> from this field alone. <a href="../../reference/vm/arglist_expansion" class="internal internal-link" data-slug="reference/vm/arglist_expansion">arglist_expansion.md</a> § “How a <code>caller</code> value is resolved”</td></tr><tr><td>+0x24</td><td>4</td><td><code>callback</code></td><td>-</td><td><code>*const c_void</code> function pointer, <code>__cdecl</code>, called at proc end with <code>(dot.tag, dot.data, callback_value)</code>; null = no callback. Confirmed: <code>after_spawn_or_call_resume</code> reads <code>esi = [PI+0x24]</code> and does <code>call esi</code> at <code>0x153961</code>, <code>add esp, 0Ch</code> after (caller cleanup). Independently corroborated by <code>call_proc_by_id</code> (<code>0x156990</code>), whose stack-built PI stores this slot as <code>void (__cdecl *)(_DWORD, _DWORD, int)</code>.</td></tr><tr><td>+0x28</td><td>4</td><td><code>callback_value</code></td><td>-</td><td><code>u32</code>, 3rd argument pushed to the callback</td></tr><tr><td>+0x2C</td><td>4</td><td><code>args_count</code> (<code>argc</code>)</td><td>-</td><td><code>u32</code></td></tr><tr><td>+0x30</td><td>4</td><td><code>args</code></td><td>-</td><td><code>*mut Value</code>, arg array (result of <code>sub_22A780</code>)</td></tr><tr><td>+0x34</td><td>88</td><td><code>arg_local_store</code></td><td>(array owns, on grow)</td><td>Inline storage optimization - see below</td></tr><tr><td>+0x8C</td><td>4</td><td><code>time_to_resume</code></td><td>-</td><td>Tick time to resume a sleeping proc. The <strong>last</strong> field: the constructor writes it (<code>[esi+8Ch]</code>), the clone zeroes it (<code>v1[35] = 0</code>), <code>proc_mark_ready_and_requeue</code> reads it, and <code>+0x8C + 4</code> is the allocation size.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Total: <strong>144 bytes</strong>.</p></div>
+<div class="el-p"><p>There is no <code>+0x90</code>. <code>sub_252870</code> looks like it reads a second tail float<br/>
+there, but that function has nothing to do with a <code>ProcInstance</code> - see the<br/>
+note on 148 above.</p></div>
+<div class="el-h2"><h2 id="platform-variance" data-heading="Platform variance"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Platform variance<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#platform-variance" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>None.</strong> Unlike the paired <code>ExecutionContext</code>, which is 4 bytes shorter on<br/>
+Linux because GCC packs <code>exec_call_flags</code> into a <code>u8</code>, the <code>ProcInstance</code> is<br/>
+144 bytes on both. Every offset in the table above is confirmed on Linux<br/>
+516.1681 as well: <code>context</code> at <code>+0x18</code> (it is literally the pool’s freelist<br/>
+link there too), <code>argc</code>/<code>args</code> at <code>+0x2C</code>/<code>+0x30</code>, <code>arg_local_store</code> at <code>+0x34</code><br/>
+with <code>internal_arg_count</code> at <code>+0x84</code>, and <code>time_to_resume</code> at <code>+0x8C</code>.</p></div>
+<div class="el-p"><p>Both platforms were also re-read on 516.1687, in the two sections above.</p></div>
+<div class="el-h2"><h2 id="arg_local_store-argandlocalstore-88-bytes-pi0x34" data-heading="arg_local_store (ArgAndLocalStore, 88 bytes, PI+0x34)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>arg_local_store</code> (ArgAndLocalStore, 88 bytes, PI+0x34)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#arg_local_store-argandlocalstore-88-bytes-pi0x34" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Inline storage optimization avoiding a heap allocation when combined<br/>
+args+locals count is ≤ 10.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>Size</th><th>Field</th><th>Notes</th></tr></thead><tbody><tr><td>+0x00</td><td>80</td><td><code>data_store</code> (10 Values)</td><td>Inline <code>[Value; 10]</code> array for small counts. <code>dmeow</code> calls this the “inline value buffer”.</td></tr><tr><td>+0x50</td><td>4</td><td><code>internal_arg_count</code></td><td>Slots currently used in <code>data_store</code>. <code>dmeow</code> calls this the “inline push counter”.</td></tr><tr><td>+0x54</td><td>4</td><td><code>external_arg_count</code></td><td>Nonzero -> an external heap buffer is used instead. <code>dmeow</code> calls this the “heap stack capacity” flag; see below.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Allocation protocol</strong> (<code>put_to_data_store</code>): if<br/>
+<code>internal_arg_count + count &lt; 11</code>, write into <code>data_store[internal_arg_count..]</code><br/>
+and increment <code>internal_arg_count</code>, returning a pointer into <code>data_store</code>.<br/>
+Otherwise <code>malloc(sizeof(Value) * round_up_to_8(count + 8))</code>, set<br/>
+<code>external_arg_count</code> to the padded capacity, copy data there, return the<br/>
+malloc’d pointer. Both <code>args</code> (PI+0x30) and <code>locals</code> (in the paired EC) are<br/>
+allocated through this shared store, so the inline path exhausts at 10<br/>
+combined slots.</p></div>
+<div class="el-p"><p>Read directly on <strong>Windows 516.1687</strong> (<code>sub_22B0E0</code>, and its copying twin<br/>
+<code>sub_22B170</code> used for <code>locals</code>/<code>stack</code>), which is what pins the three offsets in<br/>
+the table above to that build:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light github-dark"><code data-language="c" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">v2 </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator"> *</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span data-token-type="property">_DWORD</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)(block </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 80</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">);</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">              // PI+0x84, internal_arg_count</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> ( (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">unsigned</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword"> int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)(v2 </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> count) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">&lt;=</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword"> 0x</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">A</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> ) {</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment"> // the 10-slot inline limit</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">    *</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span data-token-type="property">_DWORD</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)(block </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 80</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> v2 </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> count;</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">    *</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span data-token-type="property">_DWORD</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)(block </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 84</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">;</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">           // PI+0x88 = 0 -> inline mode</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">    return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">void</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator"> *</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)(block </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 8</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator"> *</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> v2);</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">       // into data_store</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">}</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">v3 </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> (count </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">&amp;</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword"> 0x</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">FFFFFFF8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 8</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">;</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span data-token-type="property">_DWORD</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)(block </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">+</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> 84</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> v3;</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">              // PI+0x88 = padded capacity</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">return</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function"> malloc</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value">8</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator"> *</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important"> v3</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">);</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>block</code> is PI+0x34, so <code>block+80</code> is PI+0x84 and <code>block+84</code> is PI+0x88. The<br/>
+<code>8 *</code> stride confirms both are counts in <code>Value</code>s, not bytes.</p></div>
+<div class="el-p"><p><strong><code>external_arg_count</code> / heap-stack-capacity semantics (from <code>dmeow</code>, cross-checked<br/>
+against <code>nested_exec_post_process</code>):</strong> <code>nested_exec_post_process</code> (the BYOND<br/>
+function that pushes to the interpreter operand stack) checks PI+0x88 as a<br/>
+mode flag:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>PI+0x88 == 0</strong>: inline mode. Tracks pushes via PI+0x84; after 10 pushes,<br/>
+calls <code>Value_array_alloc(PI+0x34, EC.stack, new_size)</code>.</li>
+<li><span class="list-bullet"></span><strong>PI+0x88 != 0</strong>: heap mode. If capacity exceeds <code>stack_size</code>, pushes<br/>
+directly; otherwise <code>realloc(EC.stack, ...)</code>.</li>
+</ul></div>
+<div class="el-p"><p>The inline path is only safe when <code>EC.stack</code> points into the PI’s own inline<br/>
+buffer (PI+0x34). If <code>EC.stack</code> is an independently <code>malloc</code>’d buffer (as in<br/>
+a hand-built deopt frame), <code>Value_array_alloc</code> computes<br/>
+<code>(EC.stack - PI+0x34) >> 3</code> - a cross-heap pointer difference that<br/>
+underflows the copy count and corrupts the following <code>memcpy</code>. Anyone<br/>
+hand-building a PI+EC pair with a non-inline <code>EC.stack</code> must force heap mode<br/>
+by setting <code>PI+0x88 = stack_len + headroom</code> before calling <code>exec_proc</code>; when<br/>
+the stack is empty, <code>EC.stack</code> must be null and <code>PI+0x88</code> must stay 0 so<br/>
+BYOND’s inline path sets <code>EC.stack = PI+0x34</code> on the first push.</p></div>
+<div class="el-p"><p><strong>Scope of the 1687 Windows re-read:</strong> the <em>allocator</em> side above is confirmed<br/>
+there - the 10-slot limit, <code>PI+0x88 = 0</code> meaning inline, and the padded capacity<br/>
+on the heap path. <code>nested_exec_post_process</code> itself was <strong>not</strong> located on 1687,<br/>
+so the <code>(EC.stack - PI+0x34) >> 3</code> underflow that motivates the workaround is<br/>
+still carried from the earlier reading rather than re-observed. The field<br/>
+semantics the workaround depends on are what got checked.</p></div>
+<div class="el-h2"><h2 id="version-notes" data-heading="Version notes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Version notes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#version-notes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Pre-516 (major):</strong> inner layout omits the <code>callback</code>/<code>callback_value</code> pair<br/>
+at +0x24/+0x28, placing <code>args_count</code> at +0x28 instead of +0x2C - see<br/>
+<a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>.</p></div>
+<div class="el-h2"><h2 id="provenance-notes--corrections-to-older-forks" data-heading="Provenance notes / corrections to older forks"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Provenance notes / corrections to older forks<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#provenance-notes--corrections-to-older-forks" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>ss220</code> claimed the function-pointer callback was at +0x20; IDA confirms<br/>
++0x24 (matches upstream <code>auxtools</code>).</li>
+<li><span class="list-bullet"></span><code>ss220</code> claimed <code>ArgAndLocalStore</code> starts at +0x30 (giving a 140-byte<br/>
+total); IDA’s <code>call_proc_by_id</code> disassembly confirms +0x34 - the 4-byte gap<br/>
+is because ss220 missed the <code>callback_value</code> field.</li>
+<li><span class="list-bullet"></span><code>dmeow</code>’s table has an undocumented 4-byte gap between <code>context</code> (+0x18,<br/>
+ends +0x1C) and its next row (+0x20). <code>argslist_idx</code> (IDA-static, from<br/>
+the pre-reorg raw-types doc, <a href="../../history/raw_types_verified" class="internal internal-link broken" data-slug="history/raw_types_verified">raw_types_verified.md</a>) fills exactly that gap - the two sources<br/>
+are complementary, not conflicting.</li>
+<li><span class="list-bullet"></span>The IDA-stored type <code>BYOND1669_ProcInstance</code> is wrong in both its size (148)<br/>
+and its layout: it inserts a phantom <code>pad0</code> byte at +8 that shifts <code>usr</code> to<br/>
++12 and <code>src</code> to +20. The teardown/clone disassembly (this doc’s base layout<br/>
+above) is authoritative: <code>usr</code> is at +8 with no padding before it. Don’t<br/>
+trust the IDA type’s size or its field offsets past +7.</li>
+</ul></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-1"><a href="#linux-field-offsets-re-read-on-5161687" data-for="linux-field-offsets-re-read-on-5161687">Linux field offsets re-read on 516.1687</a></li><li class="depth-1"><a href="#windows-field-offsets-re-read-on-5161687" data-for="windows-field-offsets-re-read-on-5161687">Windows field offsets re-read on 516.1687</a></li><li class="depth-0"><a href="#ground-truth-sources" data-for="ground-truth-sources">Ground-truth sources</a></li><li class="depth-0"><a href="#base-layout" data-for="base-layout">Base layout</a></li><li class="depth-0"><a href="#platform-variance" data-for="platform-variance">Platform variance</a></li><li class="depth-0"><a href="#arg_local_store-argandlocalstore-88-bytes-pi0x34" data-for="arg_local_store-argandlocalstore-88-bytes-pi0x34">arg_local_store (ArgAndLocalStore, 88 bytes, PI+0x34)</a></li><li class="depth-0"><a href="#version-notes" data-for="version-notes">Version notes</a></li><li class="depth-0"><a href="#provenance-notes--corrections-to-older-forks" data-for="provenance-notes--corrections-to-older-forks">Provenance notes / corrections to older forks</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../anchoring/legacy_symbol_names_500_1205" class="internal">Legacy symbol names - BYOND 500.1205 (2013 Linux build)</a></li><li><a href="../../jit/dmeow_current_findings" class="internal">dmeow: Current Implementation Guide</a></li><li><a href="../../memory/get_server_mem_usage_analysis" class="internal">DungServer::GetServerMemUsage - Analysis (516.1669 / 516.1685 Windows)</a></li><li><a href="../../reference/structs/execution_context" class="internal">ExecutionContext (EC)</a></li><li><a href="../../reference/structs/linux_instance_bytes" class="internal">Linux Instance Byte Formulas (libbyond.so)</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/version_splits" class="internal">Version Split Points</a></li><li><a href="../../reference/vm/arglist_expansion" class="internal">Argument frame construction (arglist expansion and padding)</a></li><li><a href="../../reference/vm/cache_registers" class="internal">The cache registers and how they are saved</a></li><li><a href="../../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../../reference/vm/execution_model" class="internal">DreamMaker VM Mental Model</a></li><li><a href="../../reference/vm/runtime_semantics" class="internal">Runtime Ownership / Refcount Semantics</a></li><li><a href="../../structs/byond_proc_frame_layout" class="internal">BYOND ProcInstance / ExecutionContext Frame Layout (516.1669)</a></li><li><a href="../../vm/readme" class="internal">VM - DreamMaker Virtual Machine Architecture</a></li><li><a href="../../vm/sleep_and_suspend" class="internal">How BYOND Parks and Restarts a Proc</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

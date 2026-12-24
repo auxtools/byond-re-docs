@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>DMIR, Lowering, And Ownership</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="DMIR, Lowering, And Ownership"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-05T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="DMIR, Lowering, And Ownership"/><meta name="twitter:description" content="Read this before changing src/dmir/*, the ref-count pass, or codegen stack behavior."/><meta property="og:description" content="Read this before changing src/dmir/*, the ref-count pass, or codegen stack behavior."/><meta property="og:image:alt" content="Read this before changing src/dmir/*, the ref-count pass, or codegen stack behavior."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/jit/dmeow_dmir_lowering"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/jit/dmeow_dmir_lowering"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/jit/dmeow_dmir_lowering"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="Read this before changing src/dmir/*, the ref-count pass, or codegen stack behavior."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="jit/dmeow_dmir_lowering" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-15" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-15" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../jit/">jit</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>DMIR, Lowering, And Ownership</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">DMIR, Lowering, And Ownership</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">working</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-05</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../jit/dmeow_deopt_control_flow" class="internal internal-link note-properties-link">jit/dmeow_deopt_control_flow.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/vm/opcodes" class="internal internal-link note-properties-link">reference/vm/opcodes.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-05T00:00:00.000Z">Dec 05, 2026</time><span>65 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Read this before changing <code>src/dmir/*</code>, the ref-count pass, or codegen stack behavior.</p></div>
+<div class="el-h2"><h2 id="a-per-op-property-belongs-on-the-variant-not-in-a-new-match" data-heading="A per-op property belongs on the variant, not in a new match"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>A per-op property belongs on the variant, not in a new match<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#a-per-op-property-belongs-on-the-variant-not-in-a-new-match" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>Dmir</code> derives <code>DmirProps</code> (<code>crates/dmeow-macros</code>). Before writing another<br/>
+<code>fn is_something(op: &amp;Dmir) -> bool</code> in <code>codegen/mod.rs</code>, extend the derive<br/>
+instead. Two kinds of question, two mechanisms:</p></div>
+<div class="el-p"><p><strong>Five required groups exist today</strong>, and a variant has to answer all five:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Group</th><th>Keywords</th><th>Answers</th></tr></thead><tbody><tr><td><code>commits()</code></td><td><code>replayable</code> / <code>commits</code> / <code>commits_if(&lt;expr>)</code></td><td>would a full-proc restart double-apply this?</td></tr><tr><td><code>ownership()</code></td><td><code>borrows</code> / <code>borrows_if(&lt;expr>)</code> / <code>balanced</code> / <code>unreleased</code> / <code>displaces(&lt;expr>)</code></td><td>what does the ref-count pass owe around this op?</td></tr><tr><td><code>stack_effect()</code></td><td><code>stack(pops = &lt;expr>, pushes = &lt;expr>)</code></td><td>how many values does BYOND’s opcode take off the operand stack, and how many does it put back?</td></tr><tr><td><code>refs()</code></td><td><code>refs(operands = released\|consumed\|held\|dropped, result = owned\|borrowed\|scalar, incs = N, decs = N, alt(operands = .., incs = N, decs = N))</code></td><td>which references does the op <em>really</em> take and drop, read off its emitter arm and wrapper?</td></tr><tr><td><code>slots()</code></td><td><code>slots(local(&lt;expr>) = .., dot = .., cache = .., cache_key = ..)</code> with <code>read</code> / <code>write</code> / <code>write_unowned</code>, <code>slots()</code> for none, or <code>slots(from = &lt;expr>)</code></td><td>which of the frame’s own slots does the op touch, and does it leave a value the slot owns?</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>stack(..)</code> is written from the opcode, not from what the emitter happens to do,<br/>
+and the emitter checks itself against it after every op: a mismatch refuses the<br/>
+proc with <code>stack contract: ...</code>, which <code>scripts/dmeow_debug.py</code> fails the run<br/>
+on. Only the net change is checked. The three peek-jumps (<code>JmpAnd</code>, <code>JmpOr</code>,<br/>
+<code>SetCacheJmpIfNull</code>) declare their fall-through edge, where the value is popped.</p></div>
+<div class="el-p"><p><code>refs(..)</code> is the other side of <code>ownership()</code>: that one says what the pass<br/>
+inserts, this one says what the op does, and they are written separately so<br/>
+each checks the other. <code>operands</code> is required exactly when <code>pops</code> is not a<br/>
+literal <code>0</code>, and <code>result</code> exactly when <code>pushes</code> is not; <code>incs</code> / <code>decs</code> count<br/>
+inline requests on anything that is not a popped operand, such as a slot the op<br/>
+loads or overwrites, and default to 0. Any answer can be an expression instead<br/>
+of a keyword (<code>IncDec</code> does both).</p></div>
+<div class="el-p"><p>An op that does its work two ways with different ownership declares the second<br/>
+way as <code>alt(..)</code>, which takes <code>operands</code>, <code>incs</code> and <code>decs</code> and no <code>result</code>.<br/>
+<code>SetField</code> is the case: the helper call hands the operand to BYOND and releases<br/>
+it (<code>operands = released</code>), while the inline write moves it into the entry and<br/>
+releases the old value instead (<code>alt(operands = consumed, decs = 1)</code>). The refs<br/>
+contract takes a path that matches either shape; the lowering check reads only<br/>
+the primary one, which is right as long as both shapes end the stack’s<br/>
+responsibility for the operand the same way. Two checks read it:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><strong>The refs contract, in the emitter</strong> (<code>codegen/refs_contract.rs</code>). Every<br/>
+inc and dec the emitter asks for is recorded against its LLVM block, before<br/>
+the constant-tag early return, and after each op every path from the op’s<br/>
+start to where it finishes has to match the declaration. A mismatch refuses<br/>
+the proc with <code>refs contract: ...</code>, which the script fails the run on. Where a<br/>
+guard proves an operand is a Number or null, the emitter calls <code>refs_scalar</code><br/>
+on it right there, and that value’s requests stop counting on that path,<br/>
+because they are runtime no-ops. Forgetting the mark refuses the proc rather<br/>
+than hiding anything; a mark the guard does not cover would hide a missing<br/>
+release, so put it where the proof is. Only <code>Ret</code> is skipped: its top value<br/>
+goes to <code>*out</code>, and the rest is the <code>Unset</code> ops in front of it.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A consumed or held operand needs a <code>refs_consumed</code> note</strong> where the<br/>
+wrapper or store takes it over. Where the note sits is the answer to “on<br/>
+which edge does it take the reference”: after <code>branch_on_wrapper_success</code><br/>
+means the success edge only (<code>NewList</code>, <code>ValuesOp</code>, <code>IterLoad</code>,<br/>
+<code>CallSrcDynamic</code>, <code>CallCacheDynamic</code>), before it means both (the held<br/>
+calls, whose wrappers drop the call’s reference either way, and<br/>
+<code>CallGlob</code> / <code>CallSrc</code>, where BYOND takes the args the moment the call<br/>
+runs).</li>
+<li><span class="list-bullet"></span><strong>Every path out of compiled code from inside the op is checked too</strong>: an<br/>
+exact deopt, a whole-proc restart, and the park and error exits after a DM<br/>
+call. Such a path has to end every reference that was on the operand stack<br/>
+when the op started exactly once: a release, a consume note, or a hand note<br/>
+<code>emit_deopt_site</code> makes for each value it gives the interpreter. Ended twice<br/>
+is a double free, ended zero times a leak, and the message starts<br/>
+<code>exit:</code>. A value a <code>GetLocalBorrowed</code> lent has to come out even (the deopt’s<br/>
+lent inc plus its hand). Every other stack value counts as owned; a push<br/>
+that holds no reference passes either way, and the DMIR walk is what checks<br/>
+that a pushed value is owned. Constants with a tag in <code>REFCOUNT_NOOP_TAGS</code><br/>
+are left out, because LLVM gives two equal constants one value.</li>
+<li><span class="list-bullet"></span><strong>An exit is a <code>ret</code> in a block the op built, or an edge to a shared tail<br/>
+that existed when the op started</strong> (<code>RefsMark::tails</code>). Any other edge out<br/>
+of the op’s blocks, other than to a label, refuses the proc, so a new<br/>
+cached exit block has to be added to <code>RefsMark::tails</code> or the check cannot<br/>
+see it. Values the op created itself and hands to an exit are not checked.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><strong>The lowering check, over DMIR</strong> (<code>ownership_dmir::check_lowered</code>). The<br/>
+ownership walk run after the pass, reading each op by <code>refs()</code> instead of<br/>
+<code>ownership()</code>. See <a href="../jit/dmeow_dmir_lowering#the-ownership-checks" class="internal internal-link alias" data-slug="jit/dmeow_dmir_lowering">jit/dmeow_dmir_lowering.md > The Ownership Checks</a>.</li>
+</ul></div>
+<div class="el-p"><p>The ownership keywords are named after what the pass <em>does</em>, not after the<br/>
+value’s state: <code>borrows</code> means “take a reference after it”, <code>displaces</code> means<br/>
+”read the slot and release the old value before the write”, <code>unreleased</code> means<br/>
+”the op pops an owned value and does not release it, so swap the op out for the<br/>
+release”, and <code>balanced</code> means “insert nothing”. <code>Test</code> and <code>FloatNot</code> consume<br/>
+an owned value and are <code>balanced</code>, because the emitter already releases it - a<br/>
+keyword named after consumption would read as a request for the exact insertion<br/>
+that would double-release.</p></div>
+<div class="el-p"><p>An attribute expression names a struct-shaped variant’s fields by their real<br/>
+names (<code>kind.mutates()</code>) and a tuple variant’s by <code>_0</code>, <code>_1</code>, … Both bind by<br/>
+reference, so reading a scalar needs the deref: <code>borrows_if(*_0 != 0x2A)</code>.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p><strong>The declaration already answers it.</strong> Then generate it from the field types<br/>
+and use no attribute at all. <code>deopt_target()</code> works this way: a variant holding<br/>
+a <code>DeoptTarget</code> can deopt, one that does not cannot, and there is nothing to<br/>
+keep in sync. So does <code>call_resume()</code>: a variant holding a <code>CallResume</code> is a<br/>
+DM call a sleep frame covers. Key on the <strong>type</strong>, never the field name - <code>FindText</code> and<br/>
+<code>ReplaceText</code> call theirs <code>target</code> while every other one says <code>deopt</code>.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>A human has to decide per op.</strong> Then add a required attribute group and make<br/>
+the derive <strong>error on a variant that did not answer</strong>. <code>commits()</code> works this<br/>
+way (<code>replayable</code> / <code>commits</code> / <code>commits_if(&lt;expr>)</code>), and so do<br/>
+<code>ownership()</code>, <code>stack_effect()</code>, <code>refs()</code> and <code>slots()</code>. The requirement is the whole point: the match <code>commits()</code><br/>
+replaced ended in <code>_ => false</code>, so a new heap-touching op silently was not a<br/>
+side effect and the restart barrier stopped noticing it. The match<br/>
+<code>ownership()</code> replaced ended in <code>_ => out.push(op)</code>, so a new op that pushed a<br/>
+borrowed value silently never had its reference taken - a use-after-free that<br/>
+surfaces somewhere else entirely. An <em>optional</em> attribute drifts exactly like<br/>
+either catch-all did.</p>
+<p>A generated answer that only one of two call sites reads is still a drift<br/>
+waiting to happen. <code>has_post_call_deopt</code> once kept a <em>second</em> hand-written<br/>
+list of the same ops, and it omitted <code>AugAssign</code>/<code>IncDec</code> on a field or<br/>
+global, so <code>x.f += 1</code> before a stepped range-for compiled and the write landed<br/>
+twice. It reads <code>op.commits()</code> for that reason.</p>
+</li>
+</ul></div>
+<div class="el-p"><p>Adding a group is a keyword in <code>parse_decl</code>, an arm builder beside<br/>
+<code>commit_arm</code>, and one more <code>quote!</code> block in <code>expand</code>. A<br/>
+<code>commits_if</code>-style attribute takes real tokens, not a string, and the derive<br/>
+binds only the fields the expression names.</p></div>
+<div class="el-p"><p><strong>Two optional flags exist on purpose.</strong> Each is optional because a handful of<br/>
+yeses among a few hundred ops is not worth a required word on each, and every<br/>
+variant without the keyword answers false. The drift risk the paragraph above<br/>
+describes applies to both.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>opens_list_loop</code> marks the five ops that start a list loop (<code>IterLoad</code>,<br/>
+<code>IterLoadKV</code>, <code>IterLoadView</code>, <code>IterLoadBlock</code>, <code>NewListIter</code>).<br/>
+<code>Dmir::opens_list_loop()</code> is what <code>layout_iterators</code> and <code>has_nested_loops</code><br/>
+read. The loader arm in <code>ownership_dmir.rs</code>’s <code>Translator::op</code> has no<br/>
+catch-all and asserts the flag, so a new loader that skips the keyword fails<br/>
+in a debug build.</li>
+<li><span class="list-bullet"></span><code>scrubs_stack</code> marks an op with no <code>CallResume</code> whose emitter still runs the<br/>
+delete check, which swaps every stack value for a scrubbed copy: <code>Step</code>,<br/>
+<code>CallLib</code>, <code>LoadExt</code>, <code>CallExtLoaded</code>, <code>CallParentBuiltin</code>.<br/>
+<code>operand_borrow</code> ends a borrow window at one, the same as at a DM call. A new<br/>
+op that runs <code>emit_delete_count_load</code> without a frame and skips the keyword<br/>
+makes the emitter refuse any proc where a borrowed local spans it.</li>
+</ul></div>
+<div class="el-p"><p><strong>Three matches that must stay hand-written</strong>, so do not “finish the job” on them:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>emit/mod.rs</code>’s <code>Dmir</code> -> LLVM match and <code>lower.rs</code>’s <code>Instruction</code> -> <code>Dmir</code><br/>
+match. Every arm is different code, not a property.</li>
+<li><span class="list-bullet"></span><code>is_field_query</code> in <code>runtime/profiling/eligibility.rs</code>. It is exhaustive with no catch-all,<br/>
+which is already the forcing its doc comment asks for. Moving it to attributes<br/>
+would buy locality and no safety. Worth doing only if someone wants the<br/>
+locality; the derive is built so it can move.</li>
+</ul></div>
+<div class="el-h2"><h2 id="core-stack-model" data-heading="Core Stack Model"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Core Stack Model<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#core-stack-model" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>DM values are represented as <code>{i32 tag, i32 data}</code>.</li>
+<li><span class="list-bullet"></span>Numbers use tag <code>0x2A</code> and store f32 bits in <code>data</code>.</li>
+<li><span class="list-bullet"></span>The JIT stack is a compile-time <code>Vec</code> of LLVM values, not a runtime BYOND operand stack.</li>
+<li><span class="list-bullet"></span>Some loop state lives in allocas because loop headers need stable mutable state without stack PHIs.</li>
+</ul></div>
+<div class="el-h2"><h2 id="major-dmir-families" data-heading="Major DMIR Families"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Major DMIR Families<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#major-dmir-families" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Stack/value: <code>GetArg</code>, <code>GetLocal</code>, <code>SetLocal</code>, <code>GetSrc</code>, <code>GetUsr</code>, <code>GetWorld</code>, <code>PushInt</code>, <code>PushVal</code>, <code>Pop</code>, <code>Dup</code>, <code>Swap</code>, <code>Ret</code>, <code>Deopt</code>.</li>
+<li><span class="list-bullet"></span>Numeric: arithmetic, comparison, bitwise, unary negation, math builtins, <code>Turn</code> (plain dirs only, replayable), <code>FloatProb</code>, <code>FloatRandRange</code>, <code>Rand</code>, <code>Pick</code>, <code>ListMin</code>, <code>ListMax</code> and <code>PickDraw</code> (all replayable on purpose: a restart after a draw draws again, which shifts the sequence but never gives a wrong answer; <code>Pick</code> and <code>Rand</code> hand back before drawing for every input they refuse).</li>
+<li><span class="list-bullet"></span>Control flow: <code>Test</code>, <code>FloatNot</code>, <code>Jmp</code>, <code>Jz</code>, <code>Jnz</code>, <code>JmpAnd</code>, <code>JmpOr</code>, <code>JmpIfCacheNull</code>, <code>JmpIfCacheDatum</code>, <code>EnterBlock</code>.</li>
+<li><span class="list-bullet"></span>Calls: <code>CallGlob</code>, <code>CallSrc</code>, <code>CallSrcDynamic</code>, <code>CallCacheDynamic</code>, <code>CallName</code>, <code>CallPath</code>, <code>CallParent</code>, <code>CallParentBuiltin</code>.</li>
+<li><span class="list-bullet"></span><code>spawn()</code> with a literal negative delay: <code>Spawn { deopt, resume }</code> followed by<br/>
+a <code>Jmp</code> to the spawn’s label (<code>0x25</code>). Lowering skips the whole body, so none<br/>
+of its labels start a live block. It is a framed call with a <code>CallResume</code> but<br/>
+registers no wake-up entry, and it commits. When the proc would then have a<br/>
+call with no frame or a whole-proc restart after it, lowering runs again<br/>
+with native spawn off and the spawn hands back as before. Every other delay<br/>
+is a <code>DeoptAt</code>. <a href="../jit/dmeow_spawn_compilation" class="internal internal-link" data-slug="jit/dmeow_spawn_compilation">dmeow_spawn_compilation.md</a>.</li>
+<li><span class="list-bullet"></span>List builtins: <code>ListBuiltin { kind: ListBuiltinKind, arg_count, deopt }</code> - fast paths for <code>Copy</code>, <code>Find</code>, <code>Add</code>, <code>Remove</code>, <code>Cut</code>, <code>Insert</code>, <code>Swap</code>, <code>RemoveAll</code>, <code>Join</code> on list receivers. Non-list receiver deopts-exact, except a datum when the game defines a proc by that name (see “Method Calls”).</li>
+<li><span class="list-bullet"></span>Whole-list builtins: <code>ValuesOp { kind: ValuesOpKind, deopt }</code> - opcodes <code>0x188..=0x18C</code> (<code>values_sum</code>/<code>product</code>/<code>dot</code>/<code>cut_under</code>/<code>cut_over</code>). Operands come off the stack, deepest first; the single number result replaces them.</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>locate</code>: <code>LocateOp { kind: LocateOpKind, deopt }</code> - all three forms.<br/>
+<code>Pos</code> is <code>locate(x, y, z)</code> (<code>0x5A</code>, three operands), <code>Ref</code> is one-argument<br/>
+<code>locate(X)</code> (<code>0x5B</code>, one), <code>Type</code> is <code>locate(T) in C</code> (<code>0x97</code>, two). Operands<br/>
+are borrowed and the result is one owned Value.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>All three go through a plain function pointer rather than a catching shim,<br/>
+and for <code>Pos</code> that needs no argument: its helper cannot raise. <strong>For the<br/>
+other two the refusals in <code>src/runtime/locate.rs</code> are what make the plain<br/>
+call legal</strong> - <code>locate(/area/Foo)</code> creates the area, which runs DM code and<br/>
+can raise, so <code>Ref</code> refuses an area typepath outright and <code>Type</code> refuses the<br/>
+pair of one with a World container. Deleting a refusal does not produce a<br/>
+wrong answer, it produces a crash.</li>
+<li><span class="list-bullet"></span><code>Type</code> refuses the <em>pair</em> rather than every World container on purpose:<br/>
+<code>locate(/obj/x) in world</code> reaches the same World arm and lands in a<br/>
+harmless instance scan, so refusing <code>0x0E</code> outright would give up compiled<br/>
+procs for nothing.</li>
+<li><span class="list-bullet"></span><code>Pos</code>’s coordinate conversion lives in <code>src/runtime/locate.rs</code>, not in the<br/>
+emitter, because it needs Rust’s well-defined float casts - see the note<br/>
+there on <code>float_to_s16_clamped</code>.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><code>step()</code>, <code>step_towards()</code> and <code>step_to()</code>, each with and without a speed:<br/>
+<code>Step { kind: StepKind, with_speed, deopt }</code> (<code>0x86</code>, <code>0x89</code>, <code>0x87</code>, <code>0x11E</code>,<br/>
+<code>0x121</code>, <code>0x11F</code>). Pops two to four, pushes nothing, writes the test flag.<br/>
+BYOND’s <code>step_in_dir</code> (and <code>step_to</code>’s own function, called whole) runs the<br/>
+ref’s <code>Move()</code>, so the op runs DM code. It is still not<br/>
+a call with a <code>CallResume</code>, because a sleep in that <code>Move()</code> never parks the<br/>
+caller (<a href="../reference/vm/map_query_builtins" class="internal internal-link" data-slug="reference/vm/map_query_builtins">map_query_builtins.md</a>).<br/>
+The emitter gives it <code>..()</code>-into-a-builtin’s checks instead: delete scrub,<br/>
+abandon counter, dead <code>src</code>, error flag. Its catching shim answers 0 only for<br/>
+a raise before <code>Move()</code> could run (hand back); anything thrown later answers 2,<br/>
+and the proc stops there rather than moving twice. A non-number dir or speed,<br/>
+or a <code>step_to</code> min that is neither a number nor null, hands back before<br/>
+anything runs. It is a <code>scrubs_stack</code> op (above).</li>
+<li><span class="list-bullet"></span><code>view</code>, <code>range</code>, <code>viewers</code>, <code>hearers</code> (and <code>o</code> forms) and both <code>block</code> forms<br/>
+as values: <code>ScratchList { kind: ScratchListKind, deopt }</code> (<code>0x1B</code>, <code>0x1C</code>,<br/>
+<code>0x1F</code>, <code>0x59</code>, <code>0xAD</code>, <code>0xE5</code>..<code>0xE8</code>, <code>0x170</code>) and <code>CopyList(deopt)</code> (<code>0xAE</code>). They<br/>
+do what BYOND’s handler does: empty the shared scratch list (list id 0), fill<br/>
+it with the builder the <code>for</code> loops use, then push a private copy of it - or,<br/>
+for <code>Range</code> and <code>ORange</code>, push list 0 itself and leave the copy to the<br/>
+<code>CopyList</code> the compiler puts next. Operands are borrowed and the result is<br/>
+owned. A text distance, a pair with no distance, and a missing recipe hand<br/>
+back before anything is consumed, and so does a two-turf <code>block(A, B)</code> whose<br/>
+turf id is stale. <code>block(A, B)</code> with an argument that is not a turf empties<br/>
+list 0 and pushes a copy of the empty list, as BYOND does. The <code>&lt;&lt;</code> left-side<br/>
+forms (<code>ViewTarget</code>, <code>OViewTarget</code>, <code>BlockTarget</code>, <code>BlockXYZTarget</code>) still<br/>
+hand back.</li>
+<li><span class="list-bullet"></span>Tag tests: <code>IsNull</code>, <code>IsNum</code>, <code>IsText</code>, <code>IsFile</code>, <code>IsPath</code>. All five pop one,<br/>
+push a Number and leave <code>test_res</code> alone. <code>IsPath</code> is one-argument <code>ispath(x)</code><br/>
+and is a pure membership test on <code>dmir::PATH_TAGS</code> - no BYOND call, so no<br/>
+deopt target. <code>IsList</code>, <code>IsType</code> and <code>IsIcon</code> look like this family and are<br/>
+not: their accepted sets cannot be folded to a tag compare, so all three call<br/>
+BYOND. <code>IsIcon</code> calls <code>value_is_icon</code>, which reads the <code>.rsc</code> stream for a<br/>
+resource but raises nothing, so it needs no catching shim.</li>
+<li><span class="list-bullet"></span><code>IsSubPath(deopt)</code> is two-argument <code>ispath(Val, Type)</code> (<code>0xF6</code>), which is the<br/>
+<code>IsType</code> shape rather than the tag-test one: pops two, pushes a Number, and<br/>
+reuses <code>emit_stack_wrapper</code> (two operands) unchanged. The <code>PATH_TAGS</code> gate on the candidate<br/>
+lives in the wrapper next to <code>IsPath</code>’s, so the two <code>ispath</code> forms read one<br/>
+constant. That gate is required, not an optimization: <code>obj_type_is_subpath</code><br/>
+maps whatever it is handed through its type lookup without checking first.<br/>
+Operand order is candidate-deeper, wanted-on-top; handing BYOND the two the<br/>
+wrong way round is a silently wrong answer rather than a crash.</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>FExists(deopt)</code> is <code>fexists(path)</code> (<code>0xF7</code>): pops one, pushes a Number, and<br/>
+reuses <code>emit_stack_wrapper</code> (one operand) unchanged. It reads like the tag-test family and is<br/>
+not one - it calls BYOND’s <code>fexists_impl</code> through a catching shim, because the<br/>
+file-safety check can raise.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>No tag gate, on purpose.</strong> BYOND answers null for every tag outside String<br/>
+(<code>0x06</code>) and File (<code>0x27</code>) and never raises for one, so the operand goes<br/>
+through as it is. Both accepted tags resolve through the string table, which<br/>
+means the <code>.rsc</code> resource cache is never consulted.</li>
+<li><span class="list-bullet"></span>On Linux GCC inlined the helper into <code>exec_proc</code>, so there is no symbol to<br/>
+call; the shim rebuilds it out of ten resolved pieces instead<br/>
+(<code>runtime/file_fns.rs</code>, <a href="../vm/dmeow_runtime_semantics" class="internal internal-link" data-slug="vm/dmeow_runtime_semantics">dmeow_runtime_semantics.md</a>).</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>json: <code>JsonOp { kind: JsonKind, arg_count, deopt }</code> - all four opcodes.<br/>
+<code>Encode</code> is <code>json_encode</code> (<code>0x138</code> flagless, <code>0x167</code> flagged), <code>Decode</code> is<br/>
+<code>json_decode</code> (<code>0x139</code>, <code>0x168</code>). Pops <code>arg_count</code>, pushes the result;<br/>
+operands are borrowed and released by the emitter, the result is owned.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Only the first two operands reach the wrapper. Anything past the flags is<br/>
+popped and released without being looked at, which is what BYOND’s handler<br/>
+does - though <code>dm.exe</code> refuses to compile a third argument, so nothing in a<br/>
+DM world reaches that path (<a href="../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a> § “<code>json_encode</code> and<br/>
+<code>json_decode</code>”).</li>
+<li><span class="list-bullet"></span>A missing flags operand is spelled as a separate byte rather than as a null<br/>
+operand, because the two builtins default to different flags: encode to 0,<br/>
+decode to <code>JSON_ALLOW_COMMENTS</code>.</li>
+<li><span class="list-bullet"></span><code>commits_if</code> on the kind. Encoding a datum runs its <code>operator&quot;&quot;()</code>, which<br/>
+is real DM code with side effects, so <code>Encode</code> carries <code>Dmir::Format</code>’s<br/>
+declaration and its reasoning. <code>Decode</code> parses text and reaches no DM code.<br/>
+<strong>Nothing in the suite red-phases that declaration</strong> - flipping the variant<br/>
+to <code>replayable</code> leaves it green, because <code>commits</code> only changes what a<br/>
+whole-proc restart may do and no json round hands back. It rests on the<br/>
+same argument <code>Format</code>’s does, not on a test.</li>
+<li><span class="list-bullet"></span>Both helpers raise, so both go through an auxtools shim and a 0 answer<br/>
+deopts. That also covers BYOND’s <code>arg_count == 0</code> arm, which lowering<br/>
+refuses with a match guard rather than growing a branch for a shape no<br/>
+compiled world emits.</li>
+<li><span class="list-bullet"></span><strong>Linux rebuilds both wrappers.</strong> GCC inlined <code>json_encode_value</code> and<br/>
+<code>json_decode_text</code> into <code>exec_proc</code>, so only each one’s recursive half<br/>
+survives; <code>crates/dmeow/src/runtime/byond_calls.cpp</code> assembles the<br/>
+wrappers around them, which is also why the encode side takes four target<br/>
+pointers there and one on Windows. The C++ side is where the rebuild has to<br/>
+live, not <code>abi_linux.cpp</code>: it needs objects with destructors and it calls<br/>
+something that raises, and one try block gets both.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>TypesOf { arg_count, deopt }</code> is <code>typesof(a, b, ...)</code> (<code>0xA7</code>). Pops<br/>
+<code>arg_count</code> and pushes one owned list. It shares <code>emit_argv_builtin</code> with<br/>
+<code>Time2Text</code>, and its wrapper <code>dmeow_typesof</code> (<code>runtime/lists.rs</code>) makes the<br/>
+list and then hands BYOND’s own body the arguments.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>No tag guards: BYOND maps instances to their type, looks text up as a path<br/>
+or a proc folder, and skips every other tag<br/>
+(<a href="../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>)”).</li>
+<li><span class="list-bullet"></span><code>replayable</code>: it allocates but reaches no DM code, so a restart builds the<br/>
+list again.</li>
+<li><span class="list-bullet"></span>The body can raise on out-of-memory, so it goes through the catching shim<br/>
+<code>call_typesof_append_args</code> and a raise drops the half-built list and hands<br/>
+the call back. That shim is also what declares Linux’s register arguments.</li>
+<li><span class="list-bullet"></span>Checked by <code>dmeow_run_typesof_tests</code> in <code>test/tests/type_paths.dm</code>.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>MatrixNew { arg_count, deopt }</code> is <code>matrix(...)</code> (<code>0x12A</code>). Pops<br/>
+<code>arg_count</code> and pushes one owned matrix through <code>emit_argv_builtin</code>; its<br/>
+wrapper <code>dmeow_matrix_new</code> (<code>runtime/matrix.rs</code>) calls BYOND’s own body through<br/>
+the catching shim <code>call_matrix_builtin</code>.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>No tag guards: BYOND decides every argument shape and operation code<br/>
+(<a href="../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>, § <code>matrix</code>), and a raise hands the call back.</li>
+<li><span class="list-bullet"></span><code>commits</code>: the operation code is a runtime value, and <code>MATRIX_MODIFY</code><br/>
+changes <code>argv[0]</code> in place, which a whole-proc restart would do twice. A new<br/>
+matrix can also run <code>/matrix</code>’s var-init proc.</li>
+<li><span class="list-bullet"></span>A bare <code>matrix()</code> goes in as <code>matrix(null)</code>: Linux’s body reads the last<br/>
+argument before it looks at the count.</li>
+<li><span class="list-bullet"></span>Checked by <code>dmeow_run_matrix_tests</code> in <code>test/tests/matrix.dm</code>.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>Output { deopt }</code>, <code>OutputFormat { fmt_id, arg_count, deopt }</code> and<br/>
+<code>WinOutput { deopt }</code> are <code>target &lt;&lt; value</code> (<code>0x03</code>), <code>target &lt;&lt; &quot;text [x]&quot;</code><br/>
+(<code>0x04</code>) and <code>target &lt;&lt; output(text, control)</code> (<code>0x10B</code>). They pop their<br/>
+operands and push nothing. The emitter reuses <code>emit_argv_builtin</code> (<code>Output</code>,<br/>
+<code>WinOutput</code>) and <code>emit_format</code> (<code>OutputFormat</code>, with the target as one more<br/>
+operand under the embeds), then drops the null those helpers push, because the<br/>
+wrappers in <code>runtime/output.rs</code> never write their out slot. All three end in<br/>
+BYOND’s <code>output_to_target</code> through the catching shim <code>call_output_to_target</code>.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The wrapper is the guard, not lowering. It lets through a client, mob or<br/>
+null target with a string, null or <code>/sound</code> datum value (<code>WinOutput</code>: string<br/>
+or null for both text and control, or a turf, obj, mob or area as text when<br/>
+control is a string) and answers 0 before calling anything<br/>
+for the rest. Those shapes cannot run DM code or raise once a message is on<br/>
+its way, which is why a 0 and the interpreter’s re-run never send twice.</li>
+<li><span class="list-bullet"></span><code>commits</code>: a restart would send the message again.</li>
+<li><span class="list-bullet"></span>One check is lowering’s: if the world has any <code>operator&lt;&lt;</code> proc, all three<br/>
+ops stay on the catch-all (<code>push_deopt_at</code>). BYOND runs that proc first; it<br/>
+could change state and then raise, and the hand-back would run it twice. The<br/>
+answer is taken once at init, from <code>initialize_skipped_procs</code>’s walk of the<br/>
+proc table (<code>runtime::output::note_proc_path</code>). A tgstation fork has none,<br/>
+so it costs nothing there.</li>
+<li><span class="list-bullet"></span><code>OutputFormat</code> formats before it sends. A 0 after the format makes the<br/>
+interpreter format again, so an embed’s <code>operator&quot;&quot;()</code> runs twice, as with a<br/>
+<code>Format</code> hand-back.</li>
+<li><span class="list-bullet"></span>Checked by <code>dmeow_run_output_tests</code> in <code>test/tests/output.dm</code> (native<br/>
+completion, reference counts, the refused shapes)<br/>
+. The<br/>
+refusal in lowering is not covered by a test: lowering reads BYOND’s string<br/>
+table, so it cannot run headless.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>TextCodec { kind, deopt }</code> is <code>list2params</code> (<code>0xB7</code>), <code>params2list</code><br/>
+(<code>0xB8</code>), <code>html_encode</code> (<code>0xBE</code>) and <code>html_decode</code> (<code>0xBF</code>). Each pops one<br/>
+and pushes one owned value through <code>emit_stack_wrapper</code>, and each wrapper in<br/>
+<code>runtime/text_codec.rs</code> calls BYOND’s own body through a catching shim.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>No tag guards in lowering. The wrapper decides what it takes and answers 0<br/>
+for the rest: <code>list2params</code> takes a plain <code>/list</code> whose keys, values and<br/>
+nested items pass its walk, the two html ones take what<br/>
+<code>runtime/text_embed.rs</code>’s <code>embeds_cleanly</code> takes, and <code>params2list</code> takes<br/>
+everything (a non-text operand parses as the empty text, the way the<br/>
+handler does it).</li>
+<li><span class="list-bullet"></span>All four are <code>replayable</code>. The three that turn values into text can run an<br/>
+<code>operator&quot;&quot;()</code>, which dmeow assumes pure<br/>
+(<a href="../vm/dmeow_runtime_semantics#byond-errors-raised-under-a-compiled-frame" class="internal internal-link alias" data-slug="vm/dmeow_runtime_semantics">vm/dmeow_runtime_semantics.md > BYOND errors raised under a compiled frame</a>).</li>
+<li><span class="list-bullet"></span>The three text results arrive holding no reference, so the wrapper takes<br/>
+it. <code>params2list</code>’s list arrives owned.</li>
+<li><span class="list-bullet"></span>Linux has no <code>html_encode</code> or <code>html_decode</code> body to call, so<br/>
+<code>call_html_encode_linux</code> and <code>call_html_decode_linux</code> rebuild them<br/>
+(<a href="../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a> § “<code>list2params</code>, <code>params2list</code>, <code>html_encode</code>,<br/>
+<code>html_decode</code>”).</li>
+<li><span class="list-bullet"></span>Checked by <code>dmeow_run_text_codec_tests</code> in <code>test/tests/text_codec.dm</code>.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>AnimateOp { kind, deopt }</code> is <code>animate(...)</code> with changes (<code>0x128</code>) and<br/>
+<code>animate(object)</code> (<code>0x129</code>). Each pops one and pushes <code>null</code> through<br/>
+<code>emit_stack_wrapper</code>; the wrappers are in <code>runtime/animate.rs</code>.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>BYOND’s argument parser is a function on Windows and inlined into<br/>
+<code>exec_proc</code> on Linux, so dmeow reads the list itself and calls<br/>
+<code>animate_add_step</code>. It reads a strict subset and answers 0 for the rest<br/>
+before it changes anything: filters and clients as the target, an <code>/alist</code><br/>
+operand, <code>appearance</code> arguments, mutable appearances, and text, null or<br/>
+list positionals. Every raise in BYOND’s parser comes before its first side<br/>
+effect, so a hand-back lets the interpreter raise with nothing half done<br/>
+(<a href="../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>, § “<code>animate</code> and <code>NullAnimate</code>”).</li>
+<li><span class="list-bullet"></span><code>commits</code>: a successful call starts or cancels an animation, and a<br/>
+whole-proc restart would do that twice.</li>
+<li><span class="list-bullet"></span>The list arrives as <code>NewAssocList</code> built it, which drops a numeric key equal<br/>
+to the length plus one. Positionals fill <code>time</code>, <code>loop</code>, <code>easing</code>, <code>flags</code>,<br/>
+<code>delay</code> in the order met, so <code>animate(a, alpha = 5, x)</code> sets <code>time</code>.</li>
+<li><span class="list-bullet"></span>The 29 built-in name ids the parser compares are checked against their text<br/>
+once; a difference turns the wrappers off.</li>
+<li><span class="list-bullet"></span>The global write and the call both go through the catching shim<br/>
+<code>call_animate_add_step</code>. Its own <code>bool</code> is 0 for legal calls, so the shim<br/>
+answers only “nothing threw”.</li>
+<li><span class="list-bullet"></span>Checked by <code>dmeow_run_animate_tests</code> in <code>test/tests/animate.dm</code>, which<br/>
+detours <code>animate_add_step</code> (<code>runtime/animate_capture.rs</code>) and compares the<br/>
+twelve words BYOND is called with, interpreted against compiled.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>JoinText { deopt }</code> is <code>jointext(List, Glue, Start, End)</code> (<code>0x137</code>). Always<br/>
+pops four and pushes the text: <code>dm.exe</code> pushes <code>1</code> and <code>null</code> for a start and<br/>
+end the call left out. It shares <code>emit_argv_builtin</code> with <code>Time2Text</code>, and<br/>
+its wrapper <code>dmeow_jointext</code> shares <code>join</code> with <code>L.Join()</code>’s<br/>
+(<code>runtime/list_methods.rs</code>).
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>No tag guards in lowering. The wrapper refuses before anything changes and<br/>
+the four operands go back to the interpreter: a receiver that is not a<br/>
+plain <code>/list</code>, a non-text glue, a start or end outside <code>i32</code>, or a list<br/>
+holding a turf, obj, mob, area, datum or <code>filters</code> item. Text, numbers,<br/>
+nulls, files, type and proc paths and every other kind of list go through.</li>
+<li><span class="list-bullet"></span>That last refusal is what makes it <code>replayable</code>. BYOND converts each item<br/>
+the way <code>&quot;[x]&quot;</code> does, so those items would run an <code>operator&quot;&quot;()</code><br/>
+(<a href="../reference/symbols/functions#list-method-bodies-5161687" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > List method bodies (516.1687)</a>).</li>
+<li><span class="list-bullet"></span><strong>It is not <code>L.Join()</code> with the receiver moved.</strong> The opcode reads a start<br/>
+or end that is not a number as 0; the method keeps its default. The<br/>
+two-argument call’s end arrives as <code>null</code>, so that 0 is the common path<br/>
+(<a href="../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>”).</li>
+<li><span class="list-bullet"></span>The wrapper reads its operands as <code>Value</code>s, tag byte first. Reading them<br/>
+as <code>[tag, data]</code> words compares three bytes of padding along with the tag<br/>
+and refuses every call - which the suite catches only because<br/>
+<code>test/tests/jointext.dm</code> counts calls that finished in native code.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span>List operators: no DMIR family of their own. <code>+</code> reuses <code>GenericAdd</code>, <code>&amp;</code>/<code>|</code>/<code>^</code><br/>
+reuse <code>BitAnd</code>/<code>BitOr</code>/<code>BitXor</code>, and every <code>op=</code> form reuses <code>AugAssign</code>. Each<br/>
+emitter branches on the <strong>lhs tag at runtime</strong> and calls one of BYOND’s own<br/>
+helpers through <code>byond_scan</code>’s <code>LIST_OPS_CATALOG</code>; a non-list lhs falls into the<br/>
+existing numeric guard unchanged. See <code>src/runtime/list_ops.rs</code> and<br/>
+<a href="../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “List operator helpers”.</li>
+<li><span class="list-bullet"></span><code>initial(x.field)</code>: <code>GetInitialField(name_id, deopt)</code>, a copy of <code>GetField</code><br/>
+down to the call shape - reads the cache register, borrowed result, so<br/>
+<code>generate_ref_count_operations</code> inc-refs it the same way. The only difference<br/>
+is which BYOND helper it calls: <code>get_initial_variable</code> rather than<br/>
+<code>get_variable</code>. Copying the shape is correct rather than merely convenient,<br/>
+because BYOND’s own access-modifier reader stores the two results through the<br/>
+same code. <strong>Two bytecode shapes reach it, and the spelling decides which.</strong><br/>
+Every <code>initial(...)</code> spelling - explicit receiver, implicit <code>src</code>, nested<br/>
+chain - is <code>GetVar(SetCache(recv, Initial(Field(name))))</code>. The <code>::</code> operator<br/>
+on a <em>variable</em> is the bare <code>GetVar(Initial(Field(name)))</code> instead: <code>dm.exe</code><br/>
+516.1687 parks the receiver with its own <code>SetVar(Cache)</code> and then reads off<br/>
+the register. On a <em>constant</em> type path <code>::</code> never reaches us at all, because<br/>
+<code>dm.exe</code> folds it to a <code>PushInt</code>. Any other operand inside <code>initial()</code><br/>
+(<code>Initial(CacheIndex)</code>, a pointer form) hands back.</li>
+<li><span class="list-bullet"></span>The receiver does not have to be an instance. A type path answers from itself<br/>
+(<code>/datum/foo/sub</code> gives the subtype’s defaults, <code>/datum/foo</code> the parent’s),<br/>
+which is why <code>var/datum/foo/p = /datum/foo/sub; initial(p.field)</code> works. The<br/>
+tag differs - <code>DatumTypepath</code> rather than <code>Datum</code> - so the runtime wrapper<br/>
+has to accept it or every such read quietly hands back.</li>
+<li><span class="list-bullet"></span>Ownership: <code>IncRefCount</code>, <code>DecRefCount</code>, <code>UnsetLocal</code>, <code>UnsetDot</code>, <code>UnsetCache</code>, and after the ref-count pass <code>SetCacheBorrowed</code> / <code>ForgetCache</code> / <code>GetLocalBorrowed</code> (§ “Ref-Count Rules”).</li>
+<li><span class="list-bullet"></span>Sized declarations such as <code>var/list/values[2]</code> push the size followed by<br/>
+<code>EmptyList</code>. Despite its name, <code>EmptyList</code> consumes that size and returns a<br/>
+newly owned list filled with nulls. Its exact-deopt snapshot retains the size;<br/>
+it is an allocation barrier like <code>NewList</code>.</li>
+<li><span class="list-bullet"></span>Runtime surface: list/string/text helpers, type checks, dot/cache/global/field access.</li>
+<li><span class="list-bullet"></span>Visibility lists as values: <code>ScratchList</code>, <code>CopyList</code> (see the <code>view</code> entry above).</li>
+<li><span class="list-bullet"></span>Iteration/range: <code>IterLoad</code>, <code>IterNext</code>, <code>IterPop</code>, <code>IterFree</code> (a labeled exit out of a list loop: frees the snapshot, leaves the loop open), <code>IterLoadKV</code>, <code>IterNextKV</code>, <code>KvIterGet</code>, <code>IterLoadView</code> (view/range family, kinds 7, 8, 13-18), <code>IterLoadBlock</code> (<code>block(A, B)</code> and six-argument <code>block()</code>, kinds 6 and 19, with the operand count as its last field), <code>ForRangeSetup</code>, <code>ForRangeNext</code>, <code>ForRangePop</code>.</li>
+<li><span class="list-bullet"></span>Positional read: there is no fused <code>ListGetPos</code> op. <code>emit_list_get</code> checks the tag itself and takes a <code>/list</code>, a proc’s <code>args</code> (tag 0x10), an alist, a string (<code>canSmoothWith[1]</code> in <code>/atom/Initialize</code>; BYOND’s own handler hands a string to <code>get_assoc_element</code> like the rest) or a <code>vars</code> list read by name (<code>VARS_LIST_TAGS</code> in <code>codegen/types.rs</code>, for <code>animator.vars[item]</code> in Monkestation’s <code>animate_object</code>; any other key hands back, see <a href="../vm/dmeow_runtime_semantics#lists" class="internal internal-link alias" data-slug="vm/dmeow_runtime_semantics">vm/dmeow_runtime_semantics.md > Lists</a>), because SSatoms’ <code>InitAtom</code> reads <code>arguments[1]</code> for nearly every atom and a <code>/list</code>-only guard handed 80,792 reads back in live round 1357 (<a href="../history/dmeow_live_round_1357" class="internal internal-link broken" data-slug="history/dmeow_live_round_1357">dmeow_live_round_1357.md</a>). Numeric list reads - constant and runtime alike - go through <code>dmeow_list_get</code>’s own fast path, which calls <code>try_positional_read</code> for a plain integer index into a <code>/list</code>; <code>args</code>, alists, strings and <code>vars</code> lists go through BYOND’s <code>get_assoc_element</code>. A fused form is not cheap to add: lowering emits <code>PushInt(k)</code> for integer literals rather than <code>PushVal(0x2A, bits)</code>, and dropping the pushed index leaves the read’s hand-back snapshot one value short, so it needs deopt state materialization work for the ~5 instructions it would save.</li>
+</ul></div>
+<div class="el-h2"><h2 id="method-calls-dynamic-dispatch" data-heading="Method Calls (Dynamic Dispatch)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Method Calls (Dynamic Dispatch)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#method-calls-dynamic-dispatch" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>obj.method()</code> compiles to <code>Call(SetCache(receiver, DynamicProc(name)), argc)</code>: name-string dynamic dispatch, no static proc_id, no VTable. The receiver Variable is encoded inline in the SetCache operand.</li>
+<li><span class="list-bullet"></span><strong>Safe-dot in statement position is <code>Call</code> (0x29) plus a trailing <code>Pop</code>, not <code>CallStatement</code> (0x2A).</strong> The 0x29/0x2A split is not value-versus-statement position. Bare <code>CallStatement(DynamicProc)</code> is real but comes from routes B and C below, and it is the bigger half of the blocker count - so a fixture set built only out of <code>a?.f()</code> shapes leaves that half of the arm untested.</li>
+<li><span class="list-bullet"></span><strong><code>DynamicProc</code> also appears bare, with no <code>SetCache</code> wrapped round it.</strong> That means the receiver is already parked in the cache register, so the call names only the proc. <code>dm.exe</code> 516.1687 emits it three ways, all dumped in <a href="../reference/vm/cache_registers#what-follows-a-safe-dot-jump" class="internal internal-link alias" data-slug="reference/vm/cache_registers">reference/vm/cache_registers.md > What follows a safe-dot jump</a>: after a safe-dot jump (<code>a?.f(x)</code>), and twice where it noticed an earlier statement had already left the right receiver parked - once across a plain statement boundary, once across a conditional jump. The lowering arm therefore matches on the call and never on what preceded it. Both forms share <code>push_cache_dispatch</code> in <code>lower.rs</code>, so the <code>ListBuiltin</code> name table cannot drift between them.</li>
+<li><span class="list-bullet"></span>A cached receiver can also be paired with a compile-time proc path (<code>StaticProc</code>). Lowering resolves that path only to recover the proc’s runtime name ID, then sends it through the same cached dispatch helper. The full path is retained for the existing list-method name check; unresolved paths still deopt at the original call.</li>
+<li><span class="list-bullet"></span>The bare arm rests on dmeow’s modeled cache agreeing with BYOND’s across instruction boundaries and control-flow edges. That already held for bare <code>GetVar(Field(name))</code>, which reads the register the same way: the cache is a real alloca, every lowered write goes through <code>SetCache</code> / <code>SetCacheJmpIfNull</code> / <code>CacheRestore</code>, an unmodelable receiver deopts first, and BYOND’s cache is per-ExecutionContext so a nested call cannot clobber the caller’s.</li>
+<li><span class="list-bullet"></span><code>src.method()</code> lowers to <code>CallSrcDynamic</code> (receiver is <code>src</code>); <code>typed_local.method()</code> / <code>arg.method()</code> lower to <code>CallCacheDynamic</code> (receiver loaded into the cache via <code>emit_set_cache_to</code>). Calls through fields, such as <code>src.air.archive()</code> and <code>arg.child.heat(x)</code>, also lower to <code>CallCacheDynamic</code>: lowering emits the complete nested <code>SetCache</code> chain (cut back to nothing if any step is unsupported), loads the base receiver, walks each intermediate field through <code>GetField</code> and <code>SetCache</code>, then dispatches the final method through <code>push_cache_dispatch</code>. Both routes reuse the <code>dmeow_call_src_dynamic</code> runtime wrapper, which takes the dispatch datum as an explicit param. It looks the name up first with BYOND’s own <code>resolve_proc_by_name</code>: a DM proc on a datum-family receiver goes straight to <code>call_proc_by_id</code>, which cannot fail, so the args need no extra reference. Any other answer goes through the whole <code>call_datum_proc_by_name</code>, which releases the args before raising “undefined proc”, so there the wrapper holds one more reference per arg itself. Either way it answers 0 only with every arg still the stack’s. <strong>The wrapper’s lookup demands an exact name, like the interpreter’s <code>Call</code> twin (<code>0x10133020</code> @1687 W), and <code>call_datum_proc_by_name</code> does not</strong>: a non-exact lookup also accepts a proc’s identifier (<code>my_proc</code> for a proc named <code>&quot;my proc&quot;</code>). So when the exact lookup misses and a non-exact one finds a proc, the wrapper answers 0 and the interpreter re-runs the call. That happens when a <code>set name</code> equals another proc’s identifier on the same type and the other proc registered the name first: the interpreter raises <code>undefined proc or verb</code>, where BYOND’s whole path would run the other proc (<a href="../reference/structs/proc_entry#proc-name-maps---what-actually-builds-the-chain-and-what-opts-out" class="internal internal-link alias" data-slug="reference/structs/proc_entry">reference/structs/proc_entry.md > Proc name maps - what actually builds the chain, and what opts out</a>). Covered by the clash rows in <code>test/tests/by_name_hold.dm</code>.</li>
+<li><span class="list-bullet"></span>A receiver chain that cannot be fully lowered (an unresolved field or final method name) leaves nothing in the output: <code>rolled_back</code> in <code>dmir/lower.rs</code> cuts it back, because the hand-back re-runs the whole compound var including its cache release. Lowering then hands the original call back with its arguments untouched. A null intermediate or final receiver reaches the existing exact guard at the original call offset, so the interpreter consumes the arguments once.</li>
+<li><span class="list-bullet"></span><code>CallCacheDynamic</code> guards the cache receiver for a datum-family tag ({Turf,Obj,Mob,Area,Client,Datum}), an <code>/image</code> or <code>/mutable_appearance</code> (one tag, 0x0D), or a plain <code>/list</code> (0x0F) BEFORE popping args. The wrapper’s exact name lookup (<code>resolve_dm_proc</code>) takes the same set minus the list, so an image receiver keeps the interpreter’s refusal of a name clash. Any other receiver - null, a number, a special list, an <code>/alist</code> - deopts-exact to the Call offset with the args still on the stack, so the interpreter re-runs the call and reproduces BYOND’s exact error. Guarding after the call would double-consume the args. A list receiver reaches BYOND’s builtin method dispatcher through <code>call_datum_proc_by_name</code>, which is how every list method without a <code>ListBuiltin</code> arm (<code>Splice</code>, <code>Copy</code> with three args, …) runs compiled. That is only safe because every error a list method raises on a plain list fires before the list changes (<a href="../reference/symbols/functions#list-method-bodies-5161687" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > List method bodies (516.1687)</a>), so the interpreter’s re-run after a raise changes nothing twice.</li>
+<li><span class="list-bullet"></span><strong>A <code>world</code> receiver passes that guard only for a name the game defines on <code>/world</code></strong> (<code>world_proc</code> on <code>CallCacheDynamic</code>); any other name reaches BYOND’s built-in world procs, some of which sleep, and hands back. A dynamic call carries the proc’s <code>ProcEntry.name</code>, so <code>world.push_usr()</code> is <code>&quot;push usr&quot;</code>, or the <code>set name</code> value (<a href="../reference/structs/proc_entry" class="internal internal-link" data-slug="reference/structs/proc_entry">proc_entry.md</a>). <code>names_user_world_proc</code> therefore matches that name’s string id against the <code>name</code> ids of the <code>/world</code> procs (<code>proc_state::is_world_proc_name</code>, filled by <code>initialize_skipped_procs</code>), and still accepts the identifier spelling by path. A call with no receiver of its own (the second <code>world.f()</code> in a row, <code>world?.f()</code>) cannot be told from a list or datum call, so it takes the same test on the name alone, and a <code>/world</code> proc named like a list method (<code>Find</code>) sends that call down the generic path instead of the list fast path. Covered by <code>test/tests/call_name.dm</code>.</li>
+<li><span class="list-bullet"></span>Receiver is borrowed (the cache slot owns it); args are consumed by the callee, so the emitter does not dec_ref them.</li>
+<li><span class="list-bullet"></span><code>ListBuiltin</code> intercepts <code>Copy</code>/<code>Find</code>/<code>Add</code>/<code>Remove</code>/<code>Cut</code>/<code>Insert</code>/<code>Swap</code>/<code>RemoveAll</code>/<code>Join</code> before <code>CallCacheDynamic</code> in the lowering arm, each only at the arg counts its wrapper takes (<code>push_cache_dispatch</code> in <code>lower.rs</code>). Guards for list tag (0x0F) at emit time; deopts-exact if receiver is not a list. <strong>When the game also defines a proc by that name on some type</strong> (<code>/datum/action/Remove</code>, <code>/obj/item/organ/Insert</code>, and every tg fork has both), lowering emits both paths behind a <code>JmpIfCacheDatum</code>: a datum-family receiver (the <code>CallCacheDynamic</code> set minus the list) jumps to a <code>CallCacheDynamic</code>, anything else falls through to the <code>ListBuiltin</code> and its guard. The names come from <code>proc_state::is_datum_proc_name</code>, filled by <code>initialize_skipped_procs</code> with every proc not under <code>/proc/</code> or <code>/world/</code>. What the branch costs a list receiver: the local an argument was read from loses its borrow (one increment and one release per call), and a proc whose only call was the list method becomes one that calls, with the sleep-frame checks that brings. Measured in <a href="../history/dmeow_list_method_names_2026_11_23" class="internal internal-link broken" data-slug="history/dmeow_list_method_names_2026_11_23">dmeow_list_method_names_2026_11_23.md</a>. Covered by <code>dmeow_run_list_method_name_tests</code> in <code>test/tests/list_builtins.dm</code>. <code>Find</code> is pure (no side effect), and so is <code>Join</code> for the lists its wrapper takes - it hands back a list holding a turf, obj, mob, area, datum or <code>filters</code> item, because BYOND’s text conversion of those runs <code>operator&quot;&quot;()</code>; the rest commit one, which the variant’s <code>#[dmir(commits_if(kind.commits()))]</code> reads off <code>kind</code>. The five newer wrappers live in <code>runtime/list_methods.rs</code> and deopt on exactly the arguments BYOND would raise on; <code>test/tests/list_methods.dm</code> checks them against the interpreter. JIT dec_refs args on the success path; the receiver stays in the cache, owned or borrowed, until <code>UnsetCache</code> or <code>ForgetCache</code>.</li>
+<li><span class="list-bullet"></span><code>call(recv, &quot;name&quot;)(args)</code> (opcode <code>0xB5</code>) and its arglist form (<code>0xCC</code>, normalized to <code>arg_count: 1</code> like <code>CallGlobalArgList</code>) lower to <code>CallName</code>. Receiver and name both come off the operand stack, so nothing about them is known at compile time. The emitter copies BYOND’s own two diversions as a guard before popping: a string receiver (the legacy library call) or a non-string name (a proc path goes to <code>call_proc_by_id</code> instead) deopts exact to the call. Every other receiver, lists and <code>world</code> included, goes to <code>call_datum_proc_by_name</code> exactly as the interpreter’s does, with <code>proc_type 3</code> (<code>0x0B</code> for the arglist form) - bit 0 is what makes the callee’s <code>..()</code> resolve by name. A null receiver or unknown name makes the wrapper answer 0 and deopts the same way. All <code>arg_count + 2</code> operands are held; BYOND only borrows the receiver and name, so <code>dmeow_call_name</code> drops one ref on each itself. BYOND keeps those two alive in <code>exec_proc</code> locals until the next pop, and dmeow releases them right after the call, so a <code>refcount()</code> read straight after the call inside the caller can differ by one. Covered by <code>test/tests/call_name.dm</code>; the sleeping-callee case is in <code>test/tests/sleeping.dm</code>. <strong>Two parts no test can catch</strong>, found by breaking each on purpose: dropping the string-receiver half of the guard (BYOND refuses that call itself and the interpreter redoes it) and passing <code>proc_type 2</code> (in an ordinary override chain both ways of resolving <code>..()</code> find the same proc). Both rest on the handler reads in <a href="../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>.</li>
+<li><span class="list-bullet"></span><code>call(p)(args)</code> / <code>call(&quot;/proc/foo&quot;)(args)</code> (opcode <code>0x2B</code>) and its arglist form (<code>0xCB</code>, normalized to <code>arg_count: 1</code>) lower to <code>CallPath</code>. BYOND’s handler calls a proc-path operand (tag <code>0x26</code>) exactly like <code>CallGlob</code>, and runs a string through <code>text_to_path</code> first - <code>text2path()</code>’s lookup, so only a full proc path string such as <code>&quot;/proc/foo&quot;</code> or <code>&quot;/datum/x/proc/y&quot;</code> resolves; a bare <code>&quot;foo&quot;</code> raises <code>&quot;bad proc&quot;</code>. The emitter guards the operand for those two tags before popping and deopts exact to the call on any other. <code>dmeow_call_path</code> resolves a string, drops one ref on the operand the way BYOND releases it after resolving, and then calls <code>dmeow_call_glob</code> with the id, so <code>proc_type 2</code> (<code>0x0A</code> for the arglist form) and the null <code>src</code> come from the same place as a plain global call. A string that names no proc makes it answer 0, having dropped the hold on every operand, and the interpreter raises the error. Once the call is made it answers 1 regardless, since the callee may have run. All <code>arg_count + 1</code> operands are held, as on <code>CallName</code>. Covered by <code>test/tests/call_path.dm</code>; the sleeping-callee case is in <code>test/tests/sleeping.dm</code>.</li>
+<li><span class="list-bullet"></span><code>ValuesOp</code> pushes its List (0x0F) guards as <code>CheckTypeDeopt</code> in <em>lowering</em>, not at emit time, so the exact-deopt snapshot is the untouched pre-op stack. <code>alist</code> is tag 0x55 and therefore guards out to the interpreter by construction. <code>Sum</code>/<code>Product</code>/<code>Dot</code> are pure like <code>Find</code>; <code>CutUnder</code>/<code>CutOver</code> mutate and commit, which the variant’s <code>#[dmir(commits_if(kind.mutates()))]</code> reads off <code>kind</code>. Unlike <code>ListBuiltin</code> the emitter does <strong>not</strong> dec_ref operands afterwards - the wrappers consume them the way the interpreter does. The cut pair shares one extern with a trailing <code>under</code> flag so the two directions cannot be transposed independently of the DMIR kind.</li>
+</ul></div>
+<div class="el-h2"><h2 id="list-operators" data-heading="List Operators"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>List Operators<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#list-operators" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Binary builds, augmented mutates.</strong> <code>A + B</code> copies the lhs first<br/>
+(<code>copy_list(v, 1, 0, 1)</code>, assoc included) and folds <code>B</code> into the copy; <code>A += B</code><br/>
+runs the same helper straight on <code>A</code>. Identity is observable and matches the<br/>
+interpreter: after <code>b = a; a |= list(2)</code>, <code>a == b</code> holds.</li>
+<li><span class="list-bullet"></span><strong>The rhs container test is BYOND’s <code>value_is_list</code>, not <code>tag == 0x0F</code>.</strong> It<br/>
+is the <code>islist()</code> predicate - the contents/vars/overlays families plus<br/>
+<code>/alist</code> - so an <code>/alist</code> rhs flattens. Flattening is exactly one level, so<br/>
+<code>L + list(list(a, b))</code> appends the inner list as a single element.</li>
+<li><span class="list-bullet"></span><strong><code>/alist</code> on the <em>left</em> goes to the same BYOND helpers</strong>, whose alist arms<br/>
+carry their own collision rules, so nothing here reimplements them. The right<br/>
+side has to be a <code>/list</code>, an alist or not a container; any other container<br/>
+deopts before anything is copied. The binary form copies with <code>copy_list</code><br/>
+flag 2, or the copy would come back as a <code>/list</code>. Details:<br/>
+<a href="../vm/dmeow_runtime_semantics#alists" class="internal internal-link alias" data-slug="vm/dmeow_runtime_semantics">vm/dmeow_runtime_semantics.md > Alists</a>. <code>-</code> is narrower: only in-place<br/>
+<code>A -= key</code> with a right side that is not a list runs natively.</li>
+<li><span class="list-bullet"></span><strong>Wrappers are atomic</strong>: a failure returns 0 having allocated nothing and<br/>
+touched neither operand, so the deopt re-runs the whole op. That is what lets<br/>
+them sit on <code>GenericAdd</code>/<code>BitAnd</code>/…, which are all <code>#[dmir(replayable)]</code>.</li>
+<li><span class="list-bullet"></span><strong>They switch off entirely when the proc can whole-restart.</strong> A restart replays<br/>
+the proc, which would double-apply an in-place mutation. (The<br/>
+restart edge releases what the JIT was holding, so a freshly allocated list is<br/>
+freed rather than orphaned - the replay is the whole of the problem.)<br/>
+<code>codegen::proc_can_whole_restart</code><br/>
+decides it once per proc - true when any op carries <code>DeoptTarget::Fallthrough</code><br/>
+or is a <code>Dmir::Deopt</code>, which no compiled proc has, so the native paths are on<br/>
+everywhere. The numeric guard handles a list lhs by deopting <em>before</em> anything<br/>
+is touched.</li>
+</ul></div>
+<div class="el-h2"><h2 id="ref-count-rules" data-heading="Ref-Count Rules"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Ref-Count Rules<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#ref-count-rules" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Each op’s answer lives on its <code>Dmir</code> variant</strong>, in the <code>ownership()</code> half of<br/>
+the <code>#[dmir(..)]</code> attribute - see the table at the top of this file. The rules<br/>
+below are the reasoning behind those keywords, not a second list to keep in<br/>
+sync; <code>generate_ref_count_operations</code> reads only the attribute. In a debug<br/>
+build, <code>dmir/ownership_dmir.rs</code> checks every lowered proc against those<br/>
+declarations - joins, loops, cache saves, iterators and exits - and<br/>
+<code>scripts/dmeow_debug.py</code> fails on what it finds (§ “The Ownership Checks”<br/>
+below). It trusts each declaration, so a wrong keyword<br/>
+still gets past it.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>GetArg</code>, <code>GetLocal</code>, <code>GetSrc</code>, and <code>GetUsr</code> return borrowed values; the pass inserts <code>IncRefCount</code>.</li>
+<li><span class="list-bullet"></span><code>GetWorld</code> is an unowned singleton and must not be inc-ref’d.</li>
+<li><span class="list-bullet"></span>Refcountable <code>PushVal</code> constants get an <code>IncRefCount</code> at runtime.</li>
+<li><span class="list-bullet"></span>A type-path <code>PushVal</code> (<code>istype(x, /obj)</code>, including the implicit filter of a<br/>
+typed <code>for(var/obj/x in L)</code>) resolves through the same recorded tag and data<br/>
+the <code>switch</code> lowering below uses. It hands back only if the path’s display<br/>
+string is unrecorded or maps to two values. Test: <code>test/tests/type_paths.dm</code>.</li>
+<li><span class="list-bullet"></span>A resource <code>PushVal</code> (<code>'sound/foo.ogg'</code>, tag <code>0x0C</code>) resolves the same way,<br/>
+and hands back on the same two conditions. No reference counting is involved:<br/>
+BYOND’s <code>inc_ref_count</code> and <code>dec_ref_count</code> return at once for that tag<br/>
+(<code>REFCOUNT_NOOP_TAGS</code>). Test: <code>dmeow_run_resource_const_tests</code> in the same<br/>
+file. A <code>File</code> constant (tag <code>0x27</code>, what <code>file(&quot;x&quot;)</code> pushes) still hands back.</li>
+<li><span class="list-bullet"></span><code>Pop</code>, <code>Test</code>, and <code>FloatNot</code> consume owned values and dec-ref them.</li>
+<li><span class="list-bullet"></span><code>SetLocal</code> releases the old local value before storing the new one.</li>
+<li><span class="list-bullet"></span><code>Ret</code> transfers top-of-stack ownership to BYOND through <code>*out</code>.</li>
+<li><span class="list-bullet"></span>Call results are owned by the caller.</li>
+<li><span class="list-bullet"></span><code>EmptyList</code> and many runtime wrappers return owned refs; avoid adding extra inc-refs without verifying the wrapper contract.</li>
+<li><span class="list-bullet"></span><code>get_assoc_element</code> returns an <strong>owned</strong> (already inc-ref’d) ref for both key and numeric-index access (RE-verified: <code>get_assoc_element @0x15D2E0</code> LABEL_37). Do not add an explicit inc on its result; <code>dmeow_iter_load</code> once did and leaked +1 per element per loop entry.</li>
+<li><span class="list-bullet"></span><strong>The cache borrows <code>src</code>, <code>usr</code> and raw arguments.</strong> Right<br/>
+after <code>generate_ref_count_operations</code>, <code>dmir/cache_borrow.rs</code> rewrites<br/>
+<code>P; IncRefCount; GetCache; DecRefCount; SetCache</code> with <code>P</code> one of those three<br/>
+into <code>P; SetCacheBorrowed</code>. It also drops the old value’s release when that<br/>
+value was a borrow too, and turns the proc’s <code>UnsetCache</code> into <code>ForgetCache</code><br/>
+wherever the cache borrows. A borrow that meets an owned cache at a join goes<br/>
+back to owning, so every block has one way to release the cache. Only an<br/>
+exact match counts: a <code>DebugLine</code> in the middle is skipped, anything else<br/>
+stops it, and <code>SetCacheJmpIfNull</code> never borrows. It is safe because<br/>
+<code>GetSrc</code>/<code>GetUsr</code>/<code>GetArg</code> push what the caller passed in, and nothing<br/>
+compiled replaces those: <code>usr = x</code> and <code>src = x</code> hand back at the write, and<br/>
+a mutated argument reads through a shadow local. The release it drops was<br/>
+paired with the increment it drops, so it is never the final release and<br/>
+never runs a <code>/Del()</code>. <code>check_lowered</code> runs after<br/>
+it. What it saved on a game round:<br/>
+<a href="../history/dmeow_cache_borrow_2026_09_11" class="internal internal-link broken" data-slug="history/dmeow_cache_borrow_2026_09_11">dmeow_cache_borrow_2026_09_11.md</a>. Exits read a runtime flag instead:<br/>
+<a href="../jit/dmeow_deopt_control_flow#deopt-arg-ownership-root-cause-fix" class="internal internal-link alias" data-slug="jit/dmeow_deopt_control_flow">jit/dmeow_deopt_control_flow.md > Deopt Arg Ownership (root-cause fix)</a>.</li>
+<li><span class="list-bullet"></span><strong>An operand read from a local borrows it.</strong> Straight after<br/>
+the cache pass, <code>dmir/operand_borrow.rs</code> rewrites <code>GetLocal(n); IncRefCount</code><br/>
+into <code>GetLocalBorrowed(n)</code> when the op that pops the value is declared<br/>
+<code>refs(operands = released)</code>. The emitter then skips that op’s release of it.<br/>
+Three conditions, all inside one block: nothing up to and including the<br/>
+popping op writes local <code>n</code>, none of them is a DM call, and none of them is a<br/>
+branch or a label. The last two are about how the emitter knows a borrowed<br/>
+value, which is by its LLVM value: a label and the join after a framed call<br/>
+both swap stack values for phis. So <code>JmpAnd</code> and <code>JmpOr</code> never take a<br/>
+borrowed operand, though they are declared <code>released</code>. <code>GetArg</code> and <code>GetSrc</code><br/>
+are left out because every read of one pushes the same LLVM value.<br/>
+The emitter does not trust the pass, because the lowering check only runs in<br/>
+a debug build. It refuses the proc with a<br/>
+<code>borrowed operand: ...</code> reason if a borrowed value reaches a label edge or a<br/>
+framed call, if its local is written while it is on the stack, if the op<br/>
+that actually popped it is not a releasing one, or if an op pushes the same<br/>
+LLVM value back. <code>check_lowered</code> reads a<br/>
+<code>GetLocalBorrowed</code> as a borrow the popping op only uses. Exits:<br/>
+<a href="../jit/dmeow_deopt_control_flow#deopt-arg-ownership-root-cause-fix" class="internal internal-link alias" data-slug="jit/dmeow_deopt_control_flow">jit/dmeow_deopt_control_flow.md > Deopt Arg Ownership (root-cause fix)</a>. What it saved:<br/>
+<a href="../history/dmeow_operand_borrow_2026_10_01" class="internal internal-link broken" data-slug="history/dmeow_operand_borrow_2026_10_01">dmeow_operand_borrow_2026_10_01.md</a>.</li>
+<li><span class="list-bullet"></span><strong>Every reference these rules take has to go somewhere on the way out</strong>, and<br/>
+the function has three ways out, not one. <a href="../jit/dmeow_dangerous_assumptions" class="internal internal-link" data-slug="jit/dmeow_dangerous_assumptions">dmeow_dangerous_assumptions.md</a><br/>
+§ “Deopt Safety” lists them and what each owes. A new op that takes ownership<br/>
+is only half-written until you have checked it against all three.</li>
+</ul></div>
+<div class="el-h2"><h2 id="the-ownership-checks" data-heading="The Ownership Checks"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The Ownership Checks<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-ownership-checks" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Two checks share one analysis. <code>dmir/ownership.rs</code> is the analysis, written<br/>
+over a toy control-flow graph (numbered slots, effects, four block endings:<br/>
+jump or branch, return, deopt, restart) with no BYOND or LLVM in it.<br/>
+<code>dmir/ownership_dmir.rs</code> translates real DMIR into that graph. Both run in<br/>
+<code>report_dmir_checks</code> (<code>codegen/mod.rs</code>) at the start of a build in any<br/>
+<code>jit-debug</code> build, so a background build runs them on its worker. Each writes<br/>
+one event per proc: <code>dmir_ownership</code> (reading each op by <code>ownership()</code>, over<br/>
+the copy lowering keeps from before the ref-count pass) and <code>dmir_lowering</code><br/>
+(<code>check_lowered</code>, after it, reading each op by <code>refs()</code>).<br/>
+Event format: <a href="../jit/dmeow_jit_debugging" class="internal internal-link broken" data-slug="jit/dmeow_jit_debugging" data-filtered="ExplicitPublish">dmeow_jit_debugging.md</a>. <code>scripts/dmeow_debug.py</code> exits<br/>
+non-zero on a fault or adapter error in a proc the emitter did not refuse.<br/>
+Faults in procs the emitter refuses are listed apart, because those never<br/>
+reach native code.</p></div>
+<div class="el-p"><p>The faults: a leak (a path reaches an exit still owning something), a double<br/>
+release, a read of a dangling borrow, a use after a move, and paths that<br/>
+arrive at a join in different states.</p></div>
+<div class="el-p"><p>Both checks, and the refs contract, track responsibilities, not counts: each<br/>
+one is a release owed. An object’s count is unknowable statically and is the<br/>
+wrong question. Two values holding one object owe two releases, so nothing may<br/>
+deduplicate live values by object identity. Dropping one that way is a leak on<br/>
+a restart and a double free on a deopt.</p></div>
+<div class="el-p"><p>Rules the analysis follows, each pinned by a test:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A join compares shapes, not responsibilities.</strong> The first path into a<br/>
+block fixes its entry state. Every later path, back edges included, must<br/>
+arrive with the same shape per slot: nothing, an owned value, a borrow of<br/>
+which slot, or a dangling borrow. A mismatch is a fault, never a guess.</li>
+<li><span class="list-bullet"></span><strong>Null or a number against an owned value joins as owned.</strong> A local is null<br/>
+until its first assignment, so a loop header sees null in and a string on the<br/>
+back edge. The release on the null path does nothing (<code>REFCOUNT_NOOP_TAGS</code>).<br/>
+When the owned path arrives second, the whole walk reruns with that slot<br/>
+owned from the start; a slot only ever moves from “owes nothing” to owned, so<br/>
+the reruns stop.</li>
+<li><span class="list-bullet"></span><strong>Null or a number against a borrow of something outside the frame joins as<br/>
+that borrow</strong>, by the same rerun. Without it every <code>for(...) src.x</code> loop<br/>
+header faults. Any other mismatch is a fault.</li>
+<li><span class="list-bullet"></span><strong><code>Own</code> takes a reference on a borrow and leaves anything else alone.</strong> It<br/>
+models the reference an exact deopt takes on a borrowed cache. <strong><code>Forget</code><br/>
+empties a slot without ending anything</strong> and models a borrow handed on; over<br/>
+an owned value it is a leak.</li>
+<li><span class="list-bullet"></span><strong>A borrow follows the responsibility, not the slot.</strong> Moving the owner<br/>
+leaves the borrow good; releasing it from the new slot ends the borrow.</li>
+<li><span class="list-bullet"></span><strong>A dangling borrow is a fault when something reads it</strong>, not when its owner<br/>
+dies.</li>
+<li><span class="list-bullet"></span><strong>A deopt reads every slot</strong> (the resumed frame releases all it is given). A<br/>
+restart destroys only what the frame owns. Both report the same list of live<br/>
+responsibilities from one function.</li>
+<li><span class="list-bullet"></span><strong>A return needs everything but the returned value already released</strong>, and<br/>
+writing over an owned slot leaks at the write.</li>
+</ul></div>
+<div class="el-p"><p>The translation reads a push as owned unless it is a constant null or number,<br/>
+a pop as consuming what it takes, and a <code>Set*</code> as releasing the old value<br/>
+first. The operand stack and cache saves follow a label’s incoming edges. Each<br/>
+loading op gets its own iterator slot, null at entry, and every exit frees all<br/>
+of them. <strong>List iterators are keyed by loop site, not by depth</strong>: keyed by<br/>
+depth, a path that skipped a loop looked like a double release, and loops in<br/>
+both arms of an <code>if</code> shared one slot, which hid a real emitter leak<br/>
+(<a href="../jit/dmeow_deopt_control_flow#iterator-safety" class="internal internal-link alias" data-slug="jit/dmeow_deopt_control_flow">jit/dmeow_deopt_control_flow.md > Iterator Safety</a>).</p></div>
+<div class="el-p"><p>The lowering check differs from the first in what it reads. <code>IncRefCount</code> and<br/>
+<code>DecRefCount</code> are explicit. A frame load is a borrow until an <code>IncRefCount</code><br/>
+copies it. The pass’s <code>read; DecRefCount; write</code> idiom releases the slot. A<br/>
+<code>Set*</code> is a bare move. <code>SetCacheBorrowed</code> borrows into the cache and forgets<br/>
+the stack slot, <code>ForgetCache</code> puts null in the cache without a release, and a<br/>
+deopt runs <code>Own</code> on the cache before releasing it.</p></div>
+<div class="el-p"><p>The refs contract in the emitter (<code>codegen/refs_contract.rs</code>, always on)<br/>
+counts a path per block-and-state pair and refuses the proc past <code>PATH_LIMIT</code><br/>
+(4096) with <code>more than 4096 distinct paths through one op</code>. An op that emits<br/>
+thousands of blocks on its own, such as a <code>Switch</code> over a couple of thousand<br/>
+cases, would trip it on size alone.</p></div>
+<div class="el-p"><p>Two emitter details exist so the ops can be checked at all. <code>KvIterGet</code> takes<br/>
+the pushed key’s reference in the merge block on both edges (exhausted, the<br/>
+key is the slot’s null default, and an inc of null is a no-op). The<br/>
+<code>GlobalSlot</code> arm of <code>store_aug_target</code> marks its reloaded <code>current</code> as holding<br/>
+no reference. That mark is trusted, not proven: it holds because nothing<br/>
+between the numeric guard and the store runs DM code, and whatever makes that<br/>
+release live (native string concat, say) has to drop the mark.</p></div>
+<div class="el-p"><p>What the checks trust:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Every <code>ownership()</code> and <code>refs()</code> declaration.</strong> An op declared <code>balanced</code><br/>
+that should be <code>borrows</code> is invisible to the first check. The lowering check<br/>
+catches it.</li>
+<li><span class="list-bullet"></span><strong>The wrappers’ own counting.</strong> How each hands references back:<br/>
+<a href="../vm/dmeow_runtime_semantics" class="internal internal-link" data-slug="vm/dmeow_runtime_semantics">dmeow_runtime_semantics.md</a> § “BYOND errors raised under a compiled<br/>
+frame”.</li>
+<li><span class="list-bullet"></span><strong>The shared exit tails</strong> (<code>exit_tail</code>). They release every slot the<br/>
+<code>slots(..)</code> gave a local, plus the cache and the key, reading the runtime<br/>
+<code>cache_borrowed</code> flag. That is the same set a block-ending exit releases,<br/>
+which the walk models; <code>test/tests/cache_borrow.dm</code> covers the flag, one test<br/>
+per exit.</li>
+<li><span class="list-bullet"></span><strong>The hard-delete scrub.</strong> After every call, a value the proc holds that a<br/>
+hard <code>del</code> destroyed under the call goes null with no release<br/>
+(<code>emit_delete_check</code>, <code>emit_scrub_value</code>), because BYOND already freed it.<br/>
+The refs contract counts the null stand-in as the value it replaced, so a<br/>
+release of either ends the same reference. Whether the value really died is<br/>
+<code>emit_value_deleted</code>’s answer, and nothing checks it.</li>
+<li><span class="list-bullet"></span><strong>That a store takes its own reference.</strong> <code>ListSet</code> and <code>SetField</code> are<br/>
+declared <code>released</code> and may take a borrowed operand; that is safe only<br/>
+because BYOND takes a reference when it stores. <code>dmeow_ob_stores</code> in<br/>
+<code>test/tests/operand_borrow.dm</code> is the only check. A new <code>released</code> op that<br/>
+stores its operand needs a row there.</li>
+<li><span class="list-bullet"></span><strong><code>IterPop</code>’s free</strong>, done inside <code>dmeow_iter_free</code>.</li>
+<li><span class="list-bullet"></span><strong>A <code>/Del()</code> that errors under a <code>try</code>.</strong></li>
+</ul></div>
+<div class="el-p"><p>Proving a check can fail: break the code one way at a time (delete an<br/>
+increment, delete a decrement, add a second decrement, drop the ownership<br/>
+handed over on a bailout) and confirm it goes red with one exact fault. Keep<br/>
+two lists, because the model check runs before any increment exists and cannot<br/>
+catch a deleted one. A responsibility that reaches an exit unaccounted,<br/>
+consumed twice or used after a handoff belongs to the model check. An emitted<br/>
+increment or decrement that no longer matches its declaration belongs to the<br/>
+lowering check. A mutation neither catches is a third gap. The breaks are<br/>
+permanent tests in <code>ownership.rs</code> and <code>ownership_dmir.rs</code>, each built by<br/>
+running the real passes and then mutating the output. A clean run on real<br/>
+procs proves nothing by itself: feeding the check the DMIR from before<br/>
+<code>variable_termination</code> once reported leaks in 344 procs.</p></div>
+<div class="el-h2"><h2 id="switch" data-heading="Switch"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Switch<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#switch" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>Switch</code> (<code>0x78</code>) stores a case count, then <code>(Value, Label)</code> pairs, then the<br/>
+default label. <code>SwitchRange</code> (<code>0x7A</code>) prefixes that with a range count and<br/>
+<code>(low Value, high Value, Label)</code> triples. These layouts and the behavior below<br/>
+were read from Windows and Linux 516.1687.</p></div>
+<div class="el-p"><p>Both bytecodes lower to one <code>Dmir::Switch</code>. <code>SwitchRange</code> with no ranges calls<br/>
+the plain switch helper in BYOND, and the only extra behavior is that numeric<br/>
+ranges run before every exact case. A range accepts only a Number operand and<br/>
+uses ordered <code>operand >= low &amp;&amp; operand &lt;= high</code> comparisons in list order. A<br/>
+non-number or NaN misses every range.</p></div>
+<div class="el-p"><p>Exact cases compare the low tag byte and the full data word. This matches worlds<br/>
+built by DM 468 or newer. Older worlds first treat null as the number zero. dmeow<br/>
+deliberately assumes modern world bytecode and does not implement that legacy<br/>
+coercion.</p></div>
+<div class="el-p"><p>Disassembly normally turns some constant values into display strings. The<br/>
+disassembly environment records their original tag and data before that<br/>
+conversion so lowering can recover typepath cases. If one display string maps<br/>
+to two different values, or any case or range bound cannot be recovered, the<br/>
+whole switch hands back at its original bytecode offset with the operand still<br/>
+on the stack.</p></div>
+<div class="el-p"><p>Emission pops and releases the operand once. Each distinct destination label<br/>
+gets one small intermediate block before the real block. Multiple case values<br/>
+can share one destination, but LLVM counts each direct switch edge separately;<br/>
+the intermediate block keeps the stack merge at one incoming edge per DM label.<br/>
+The optimizer removes those blocks afterwards.</p></div>
+<div class="el-p"><p><code>PickSwitch</code> (<code>0x79</code>) lowers to a <code>PickDraw</code> followed by this same <code>Switch</code>:<br/>
+the draw is the low 16 bits of one generator word, and each option becomes a<br/>
+<code>0..=threshold</code> range, in bytecode order. The first matching range wins, which<br/>
+is BYOND’s “first threshold not below the draw”. See<br/>
+<a href="../handoffs/dmeow/speed/direct_runtime_paths" class="internal internal-link broken" data-slug="handoffs/dmeow/speed/direct_runtime_paths">direct_runtime_paths.md</a> § “Random numbers”.</p></div>
+<div class="el-h2"><h2 id="assignment-setvar-0x34-versus-setvarexpr-0x35" data-heading="Assignment: SetVar (0x34) Versus SetVarExpr (0x35)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Assignment: <code>SetVar</code> (0x34) Versus <code>SetVarExpr</code> (0x35)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#assignment-setvar-0x34-versus-setvarexpr-0x35" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>They differ only in what they leave behind. 0x34 consumes the assigned value;<br/>
+<strong>0x35 leaves a copy on the stack</strong>, which is how <code>a = b = c</code> and <code>x ||= f()</code><br/>
+get their result. Lowering both the same way threw that copy away and left<br/>
+every later op one value short - 2,982 of OculisStation’s remaining compile<br/>
+failures used to include this one.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Nothing states the semantics in words, so three sources were used: dmasm’s<br/>
+compiler emits <code>SetVarExpr</code> at six sites in <code>src/compiler/assignment.rs</code> and<br/>
+every path ends <code>Ok(EvalKind::Stack)</code> with no push in between; dmasm’s older<br/>
+spec calls 0x35 <code>SetVarNoPop</code>; extools calls it <code>SETVAR_COPY</code>.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>Lowering puts a <code>Dmir::Dup</code> in front of the store, through <code>push_store</code> in<br/>
+<code>lower.rs</code>. <code>generate_ref_count_operations</code> already inserts an <code>IncRefCount</code><br/>
+after every <code>Dup</code>, which is exactly the one extra owned reference the<br/>
+surviving copy needs - add nothing else.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>The copy goes immediately before the store op, never at the top of the<br/>
+arm.</strong> Every target that bails to <code>push_deopt_at</code> instead - an argument with<br/>
+no shadow, an unresolved global or field, an unsupported variable - has to<br/>
+hand the interpreter the stack it started with, and a copy already pushed<br/>
+makes that snapshot one value too deep.</p>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p><strong>A target whose store can itself hand back cannot take a <code>Dup</code> at all</strong>, for<br/>
+the same reason one op further along, and gets its own variant that pushes the<br/>
+copy after that edge. Two targets are in this group:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>CacheIndex</code> -> <code>Dmir::SetCacheIndexExpr</code>. <code>emit_set_cache_index</code> has two<br/>
+edges, the list-tag guard and the <code>dmeow_list_set</code> failure edge. The DM form<br/>
+is <code>L[k] ||= v</code>; all 54 sites in OculisStation’s <code>.dmb</code> are that shape.</li>
+<li><span class="list-bullet"></span><code>Field</code> and <code>SetCache(recv, inner)</code> -> <code>Dmir::SetFieldExpr</code>. One edge, the<br/>
+<code>dmeow_set_variable</code> failure edge. Without it a compiled <code>D.x = v</code> on a<br/>
+null <code>D</code> swallows its error instead of raising. The edge is why a plain<br/>
+<code>Dup</code> is not correct for this target.</li>
+</ul>
+<p>Both reuse the reference the plain form releases: BYOND incs the value the<br/>
+field or list now holds, so skipping that release hands the stack back exactly<br/>
+one owned reference.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>The snapshot rule, which is the thing to get right when touching either<br/>
+emitter:</strong> the stack handed over at a hand-back edge has to equal the<br/>
+interpreter’s stack <em>before</em> the store opcode runs, and that always includes<br/>
+the value being stored. So both emitters pass the popped value as an extra,<br/>
+and pushing the kept copy only after the branch is what keeps that true.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>The ordering is provable from DM, through reference counts rather than<br/>
+answers.</strong> Put the copy before the edge and no returned value changes - the<br/>
+interpreter resumes, raises, and the extra slot is released when the frame<br/>
+ends. What does change is that the value in that slot gets released one time<br/>
+too many per hand-back. Ten raising hand-backs in a row walk a datum’s count<br/>
+down to zero, which is what <code>sve null store: no reference lost per hand-back</code><br/>
+in <code>crates/dmeow/test/tests/vars_fields_dot.dm</code> measures. A test that only<br/>
+compares answers cannot tell the difference.</p>
+</li>
+</ul></div>
+<div class="el-h2"><h2 id="saving-the-cache-registers-pushcache--popcache" data-heading="Saving The Cache Registers (PushCache / PopCache)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Saving The Cache Registers (<code>PushCache</code> / <code>PopCache</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#saving-the-cache-registers-pushcache--popcache" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>These four opcodes - <code>PushCache</code>, <code>PopCache</code>, <code>PushCacheKey</code>, <code>PopCacheKey</code> -<br/>
+save and restore the cache / cache-key registers around something that would<br/>
+clobber them. <strong>Full semantics: <a href="../reference/vm/cache_registers" class="internal internal-link" data-slug="reference/vm/cache_registers">cache_registers.md</a>.</strong> Read that<br/>
+before touching this lowering.</li>
+<li><span class="list-bullet"></span><strong>They save into the operand stack, at index 0</strong> - the bottom, farthest from<br/>
+the top - shifting every live operand up one slot, and <code>stack_size</code> counts<br/>
+them. There is no separate cache stack.</li>
+<li><span class="list-bullet"></span><strong>Do not model a save as an operand push</strong> (<code>GetCache</code> / <code>SetCache</code>). That<br/>
+gives a wrong answer rather than an error: <code>A?.inner?.x</code> returns <code>A</code>. A push<br/>
+goes on the <em>top</em>, where the next <code>PopCache</code> hands back the last argument<br/>
+instead of the receiver. A mid-chain deopt from such code crashes <code>dd.exe</code>:<br/>
+the interpreter’s <code>PopCache</code> takes index 0 of a stack that never held a save<br/>
+and shifts the rest down over it.</li>
+<li><span class="list-bullet"></span><strong>All four compile.</strong> They lower to <code>Dmir::CacheSave(reg)</code> /<br/>
+<code>Dmir::CacheRestore(reg)</code>, parameterized by which register, so the value pair<br/>
+and the key pair share every line. Before that they threw the whole proc away,<br/>
+and they were the bulk of what dmeow refused: 7,963 of 8,233 procs on<br/>
+OculisStation.</li>
+<li><span class="list-bullet"></span><strong>The save area is not on the modeled operand stack.</strong> <code>codegen/emit/</code> keeps it as<br/>
+entry-block allocas pooled by save depth, plus a compile-time<br/>
+<code>cache_saves: Vec&lt;CacheReg></code>. Three reasons, all of them things that break if<br/>
+the saves go on <code>self.stack</code> instead: <code>emit_deopt_site_with_stack</code> replaces<br/>
+<code>self.stack</code> wholesale and would drop them; every existing <code>depth_from_top</code><br/>
+index would shift; and <code>record_edge</code> refuses a backward jump carrying a<br/>
+non-empty stack, so a save crossing a back edge would become a refusal.</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><strong>The deopt half needs no new snapshot field</strong>, and that is what made this<br/>
+tractable. Saved values are ordinary stack entries, so the snapshot dmeow<br/>
+already builds carries them - the emitter just splices them in below<br/>
+everything else. Two ordering rules, both easy to get backwards and both<br/>
+red-phased in <code>test/tests/cache_save.dm</code>:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Below the range-for state, not above it.</strong> BYOND’s save inserts at<br/>
+absolute index 0 and shifts the <em>whole</em> stack up, loop counters included.</li>
+<li><span class="list-bullet"></span><strong>Newest save first.</strong> Each save shifts the previous one up, so the area<br/>
+reads most-recent-first. That is the opposite direction from<br/>
+<code>forrange_prefix</code>, which reads outermost-first - copying that loop verbatim<br/>
+gives the bug.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span>The save takes a <strong>reference of its own</strong>; the restore stores into the<br/>
+register and releases the old value after. The added reference is what keeps<br/>
+the saved value alive, not the order of those two steps - see the emitter arm,<br/>
+which records the measurement.</li>
+<li><span class="list-bullet"></span><strong>A merge guard rides on every control-flow edge.</strong> <code>Edge</code> carries the save<br/>
+sequence, and <code>merge_edge_saves</code> refuses when two edges into one label<br/>
+disagree - comparing the register sequence, not just its depth, so two edges<br/>
+both two deep but in opposite orders are caught too. Expected count zero, and<br/>
+measured zero across 110,164 procs. Red-phased directly, because a check that<br/>
+never fires is otherwise a comment.</li>
+<li><span class="list-bullet"></span><strong>Back edges are checked in <code>record_edge</code>, not in the merge.</strong> A block reached<br/>
+by a back edge was already built, so the edge lands in a map entry<br/>
+<code>emit_enter_block</code> already removed and is never compared. A save left open<br/>
+across a <code>JmpLoop</code> would be invisible - the forward edge says zero, the loop<br/>
+head starts at zero, and from iteration two the model is one save short. So<br/>
+<code>record_edge</code> refuses it, next to the existing refusal for a back edge<br/>
+carrying stack values.</li>
+<li><span class="list-bullet"></span><strong><code>SetCachePopJmpIfNull</code> (0x13E), the form <code>dm.exe</code> emits for every safe-dot<br/>
+<em>write</em>, lowers to <code>SetCache</code> then <code>JmpIfCacheNull(label)</code>.</strong> It pops on both<br/>
+edges, so there is no value to carry over the jump and a plain store plus a<br/>
+branch on the cache’s tag says the same thing; <code>SetCache</code> already has all the<br/>
+reference-count rules. On the null edge dmeow stores null into the cache where<br/>
+BYOND leaves the old value alone (Windows 516.1687 handler read with<br/>
+<code>scripts/opcode_asm.py</code>). Nothing reads the register before the next write:<br/>
+the jump target is a <code>PopCache</code> or the next statement, and both set it first.<br/>
+That is observed over eight real procs, not proven. The receiver goes through<br/>
+plain <code>SetCache</code>, so unlike 0x13D it can borrow.</li>
+<li><span class="list-bullet"></span>Separately, and unrelated to the four opcodes: the snapshot carries the<br/>
+<code>cache</code> register <strong>and</strong> <code>cache_key</code> since § 10k (2026-08-25).</li>
+</ul></div>
+<div class="el-h2"><h2 id="pusheval-0x13f-depends-on-the-instruction-before-it" data-heading="PushEval (0x13F) Depends On The Instruction Before It"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>PushEval</code> (0x13F) Depends On The Instruction Before It<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#pusheval-0x13f-depends-on-the-instruction-before-it" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>It carries no operand.</strong> The interpreter rewinds <code>EC.bytecode_offset</code> to the<br/>
+previous instruction and re-runs <em>that</em> instruction’s variable operand through<br/>
+the shared reader. So its meaning is “re-read whatever the assignment just<br/>
+before me wrote, and push it”, not “read <code>cache[cache_key]</code>”. Handler at<br/>
+<code>0x145C2D</code>, Windows 516.1669 - full walk in<br/>
+<a href="../reference/vm/cache_registers" class="internal internal-link" data-slug="reference/vm/cache_registers">cache_registers.md</a>.</li>
+<li><span class="list-bullet"></span><strong>Lowering reads the target off the preceding <code>Dmir::AugAssign</code>.</strong> All five<br/>
+targets occur - a local, <code>.</code>, a global, a field, a list element - checked in<br/>
+<code>dm.exe</code>’s own bytecode output, one fixture each in<br/>
+<code>test/tests/cache_key.dm</code>. Reading <code>out.last()</code> is safe because <code>dm.exe</code> never<br/>
+puts a line marker between the two; they are one expression.</li>
+<li><span class="list-bullet"></span><strong>Do not hand back onto this opcode.</strong> The slot the interpreter rewinds<br/>
+through lives in <code>exec_proc</code>’s stack frame, and the deopt bridge builds a fresh<br/>
+one, so a resume that lands here reads uninitialized stack and evaluates an<br/>
+arbitrary bytecode word as a variable name. Assuming the list form got exactly<br/>
+that: <code>(obj.f += v)</code> - what SS13’s <code>UNTYPED_LIST_ADD</code> expands to - indexed a<br/>
+datum by a key nothing had written, threw <code>undefined variable</code>, and killed the<br/>
+call every time. Cost and details in<br/>
+<a href="../history/dmeow_auto_tier_widening" class="internal internal-link broken" data-slug="history/dmeow_auto_tier_widening">dmeow_auto_tier_widening.md</a>.</li>
+<li><span class="list-bullet"></span><strong>So only three of the five targets compile.</strong> A local, <code>.</code> and a global slot<br/>
+re-read without any chance of failing, and each becomes <code>GetLocal</code> / <code>GetDot</code> /<br/>
+<code>GetGlobalSlot</code>. A field and a list element re-read through a runtime wrapper<br/>
+that <em>can</em> fail, and its hand-back offset is the <code>PushEval</code>’s own - there is no<br/>
+safe offset to resume onto, so <strong>the whole proc is refused</strong> instead<br/>
+(<code>bail_reason</code> <code>PushEval[field re-read can deopt]</code> /<br/>
+<code>PushEval[list re-read can deopt]</code>, and <code>PushEval[no preceding AugAssign]</code> for<br/>
+the shape nothing has ever emitted). Asserted in <code>test/tests/cache_key.dm</code> and<br/>
+in <code>mod push_eval_tests</code> in <code>dmir/lower.rs</code>.</li>
+<li><span class="list-bullet"></span><strong>What that costs, on OculisStation, by grep on 2026-09-04:</strong> 11 source sites.<br/>
+4 of the 57 <code>UNTYPED_LIST_ADD(...)</code> uses pass a field as the container (the<br/>
+other 53 pass a local, which still compiles), plus 7 other parenthesized<br/>
+compound assignments to a field, plus zero to a list element. Source sites are<br/>
+not procs and not call volume, so treat this as an upper bound on how many<br/>
+procs stopped compiling, and re-measure from a census rather than a grep if it<br/>
+ever matters.</li>
+</ul></div>
+<div class="el-h2"><h2 id="calls-whose-arguments-come-from-a-list" data-heading="Calls Whose Arguments Come From A List"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Calls Whose Arguments Come From A List<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#calls-whose-arguments-come-from-a-list" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong><code>f(arglist(L))</code> and the named form <code>f(a = 1, b = 2)</code> compile to byte-identical<br/>
+call instructions.</strong> They differ only in how the list reaches the stack:<br/>
+<code>NewAssocList(n)</code> builds it for the named form, an ordinary push loads it for<br/>
+<code>arglist(L)</code>. So no lowering ever has to tell the two apart.</p></div>
+<div class="el-p"><p><strong>dm.exe uses two different encodings for this, picked by call shape.</strong> Measured<br/>
+off raw bytecode on 516.1687 (<code>dmeow_dump_bytecode</code> prints each instruction’s<br/>
+bytecode words):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Call shape</th><th>Instruction</th><th>How it says “arguments are on a list”</th></tr></thead><tbody><tr><td>global, <code>f(a = 1)</code> / <code>f(arglist(L))</code></td><td><code>CallGlobalArgList &lt;Proc></code> (<code>0xCD</code>)</td><td>a <strong>dedicated opcode</strong>; there is no argument-count operand at all</td></tr><tr><td>method, <code>d.f(a = 1)</code> / <code>src.f(...)</code> / implicit-src <code>f(...)</code></td><td><code>Call &lt;SetCache> &lt;ArgCount></code> (<code>0x29</code>)</td><td>the ordinary call opcode with <strong><code>ArgCount</code> = 65535</strong></td></tr><tr><td>same, used as a statement (incl. <code>L.Add(a = 1)</code>)</td><td><code>CallStatement &lt;SetCache> &lt;ArgCount></code> (<code>0x2A</code>)</td><td>same 65535 marker</td></tr><tr><td>receiver already in cache, <code>d?.f(a = 1)</code></td><td><code>Call &lt;DynamicProc> &lt;ArgCount></code> (<code>0x29</code>)</td><td>same 65535 marker; the call has no receiver operand</td></tr><tr><td>same, used as a statement (<code>if(d.x) d.f(a = 1)</code>)</td><td><code>CallStatement &lt;DynamicProc> &lt;ArgCount></code> (<code>0x2A</code>)</td><td>same 65535 marker</td></tr><tr><td>receiver already in cache, callee has a <code>datum/</code>-typed parameter</td><td><code>Call</code> / <code>CallStatement</code> <code>&lt;StaticProc> &lt;ArgCount></code></td><td>same 65535 marker; the operand is a proc id instead of a name</td></tr><tr><td><code>new /thing(a = 1)</code></td><td><code>NewArgList</code> (<code>0xCF</code>)</td><td>dedicated opcode</td></tr><tr><td><code>..(a = 1)</code> / <code>..(arglist(L))</code></td><td><code>CallParentArgList</code> (<code>0xC9</code>)</td><td>dedicated opcode</td></tr></tbody></table></div></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>An argument count of <strong>65535</strong> is therefore not a count, but it only appears on<br/>
+the <code>Call</code>/<code>CallStatement</code>/<code>CallParentArgs</code> family. A global call never carries<br/>
+it - expecting <code>CallGlob(65535, proc)</code> is a shape dm.exe does not emit. dmasm’s<br/>
+compiler writes the same constant at four sites in <code>src/compiler/follow.rs</code>,<br/>
+each marked <code>// TODO: remove hardcoded value</code>.</li>
+</ul></div>
+<div class="el-h3"><h3 id="what-dmeow-compiles" data-heading="What dmeow compiles"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What dmeow compiles<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-dmeow-compiles" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every row above lowers natively. <code>split_arg_count</code> in <code>lower.rs</code> turns<br/>
+the marker into <code>(arg_count: 1, arglist: true)</code> at the boundary, and <strong>no <code>Dmir</code><br/>
+field ever holds 65535</strong> - an emitter looping <code>0..65535</code> would walk straight off<br/>
+the operand stack, which is what the first attempt at this did.</p></div>
+<div class="el-p"><p>The flag rides to <code>dmeow_call_glob</code> / <code>dmeow_call_src_dynamic</code>, which OR bit 3<br/>
+(<code>ARGLIST_FLAG</code>) into <code>proc_type</code>. The emitter does not expand the list. For an interpreted callee, BYOND’s<br/>
+frame setup expands it. For a native callee, <code>native_call_hook</code><br/>
+expands it in <code>crates/dmeow/src/runtime/arglist.rs</code> before dispatch. Both must<br/>
+match <a href="../reference/vm/arglist_expansion" class="internal internal-link" data-slug="reference/vm/arglist_expansion">arglist_expansion.md</a>; the emitter only forwards the flag. <code>0x02 | 0x08</code> is also the<br/>
+literal value BYOND’s own opcode handlers pass - read off both handlers on<br/>
+516.1687, see <a href="../reference/vm/arglist_expansion" class="internal internal-link" data-slug="reference/vm/arglist_expansion">arglist_expansion.md</a>.</p></div>
+<div class="el-p"><p>Three things that are easy to get wrong, and how each is handled:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p><strong>The list built-in fast path must refuse arglist calls.</strong> <code>push_cache_dispatch</code><br/>
+routes <code>Add</code>/<code>Remove</code> to <code>Dmir::ListBuiltin</code> on <code>arg_count >= 1</code>, which 65535<br/>
+also satisfied - and those wrappers take arguments positionally, so<br/>
+<code>L.Add(arglist(A))</code> would have appended the list rather than its contents. It<br/>
+now returns <code>None</code> whenever <code>arglist</code> is set. BYOND’s own answer for that call<br/>
+is the runtime error <code>illegal use of list2args() or named parameters</code>, and the<br/>
+generic by-name route reproduces it for free by calling the same BYOND function<br/>
+with the same flag.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Only the measured shapes lower.</strong> <code>is_supported_arglist_call</code> is a<br/>
+whitelist: <code>Call</code> and <code>CallStatement</code> whose operand is a <code>SetCache</code> receiver<br/>
+form, a bare <code>DynamicProc</code>, or a bare <code>StaticProc</code>. <code>CallGlob(.., 65535)</code> and<br/>
+<code>CallParentArgs(65535)</code> are the shapes dm.exe has never been seen emitting<br/>
+(zero in the Monkestation census), so they still deopt.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong><code>StaticProc</code> is the same call as <code>DynamicProc</code>.</strong> BYOND’s reader<br/>
+(<code>variable_kind_get</code>, <code>0x131030</code> on 516.1687 Windows) looks the proc id up<br/>
+only to fetch its name, then joins the by-name arm’s call (<code>0x1313CE</code>) with the<br/>
+same marker check, the same <code>proc_type</code>, and the cache register as the<br/>
+receiver. <code>0x29</code> and <code>0x2A</code> differ only in whether the result is pushed. So<br/>
+the lowering needs no arm of its own. Details and addresses:<br/>
+<a href="../reference/vm/arglist_expansion#method-calls-by-name-and-by-id-5161687-read-from-disassembly" class="internal internal-link alias" data-slug="reference/vm/arglist_expansion">reference/vm/arglist_expansion.md > Method calls by name and by id (516.1687, read from disassembly)</a>.</p>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p><strong>dm.exe’s choice between the static and the by-name spelling is not a<br/>
+function of the callee’s signature, and no rule for it is known.</strong> Seen on<br/>
+516.1687:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A callee with a <code>datum/</code>-typed parameter came out static, and untyped,<br/>
+<code>list/</code>-typed and default-valued parameters came out by name (scratch<br/>
+world, 2026-10-06).</li>
+<li><span class="list-bullet"></span>Monkestation’s <code>/world/proc/push_usr(mob/user_mob, datum/callback/..., ...)</code><br/>
+comes out by name anyway.</li>
+<li><span class="list-bullet"></span>In the test world, a <code>/world/proc</code> whose body adds to a global var came<br/>
+out static, and the same body without that line came out by name. In a<br/>
+scratch world the same global-var line changed nothing, and adding a call<br/>
+that appears before its callee flipped later typed callees to static.</li>
+</ul>
+<p>Fixtures that need one spelling therefore dump the caller and check it<br/>
+(<code>tests/arglist_calls.dm</code>, <code>dmeow_cn_assert_by_name</code> in <code>tests/call_name.dm</code>)<br/>
+instead of trusting the signature.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Most sibling <code>*ArgList</code> opcodes are supported, but each needed its own reading.</strong><br/>
+<code>CallNameArgList</code> (<code>0xCC</code>) lowers to <code>CallName</code> and <code>CallPathArgList</code><br/>
+(<code>0xCB</code>) to <code>CallPath</code>; both handlers were read<br/>
+on both platforms (§ “Method Calls (Dynamic Dispatch)”). <code>NewArgList</code><br/>
+(<code>0xCF</code>) lowers to <code>Dmir::New</code> with <code>arglist: true</code>, and <code>CallParentArgList</code><br/>
+(<code>0xC9</code>) to <code>Dmir::CallSrc</code> with <code>arglist: true</code>, both read on 516.1687<br/>
+Windows (<a href="../reference/vm/arglist_expansion" class="internal internal-link" data-slug="reference/vm/arglist_expansion">arglist_expansion.md</a>”). The<br/>
+unmeasured <code>0xCA</code> still deopts. A shared name prefix is not a shared<br/>
+contract; adding an arm for another one needs its own probe run first - see<br/>
+<code>crates/dmeow/test/arglist-probe.dme</code>.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong><code>new T(arglist(L))</code> hands back for <code>/list</code>, and for <code>/image</code> unless it is<br/>
+plain <code>/image</code> with a non-empty list.</strong> With the list flag set, the <code>/list</code><br/>
+size shortcut in <code>dmeow_new_object</code> would read the list as a size. The <code>/image</code><br/>
+arm calls <code>image_builtin_from_list</code> (<a href="../reference/vm/arglist_expansion" class="internal internal-link" data-slug="reference/vm/arglist_expansion">arglist_expansion.md</a><br/>
+§ “<code>new</code> and <code>..()</code>”). <code>new_object::image_arglist_ok</code> lets only that shape<br/>
+through, in both <code>dmeow_new_object</code> and <code>dmeow_new_object_framed</code>: a<br/>
+<code>/mutable_appearance</code> has a different type id and takes an arm that runs<br/>
+<code>New()</code> before it can still raise, and an empty list is never released. A<br/>
+subtype of <code>/image</code> is not tagged <code>ImageTypepath</code>, so it never reaches the<br/>
+check and goes to <code>new_dispatcher</code> as it always did (measured 2026-10-06:<br/>
+answers match the interpreter and <code>New()</code> runs once per call).</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong><code>image(arglist(L))</code> / <code>image(a = 1)</code> is <code>NewImageArgList</code> (<code>0xD3</code>).</strong> It has no<br/>
+type operand, so <code>Dmir::NewImageArgList</code> carries <code>/image</code>’s type id<br/>
+(<code>new_object::image_type_id</code>, from <code>text2path(&quot;/image&quot;)</code>) and goes through the<br/>
+same emitter and wrappers as <code>new</code>. Checked by <code>dmeow_run_image_arglist_tests</code><br/>
+in <code>test/tests/arglist_calls.dm</code>.</p>
+</li>
+</ul></div>
+<div class="el-h2"><h2 id="args-and-shadows" data-heading="Args And Shadows"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Args And Shadows<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#args-and-shadows" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Mutable DM args are copied into shadow locals by <code>build_arg_shadow_locals</code>.</li>
+<li><span class="list-bullet"></span><strong><code>AugAssign</code>/<code>IncDec</code> on an argument resolve through that shadow local</strong>,<br/>
+and the mutated-args scan counts them, so a proc whose argument is only ever<br/>
+read-modify-written still gets a shadow. A test trap that goes with this: the<br/>
+list <code>+=</code>/<code>-=</code> tests all take the list as an argument, so if that path ever<br/>
+deopts they still pass on the interpreter’s answer while the native path<br/>
+they are meant to cover never runs.</li>
+<li><span class="list-bullet"></span><code>LoweredProc.arg_shadows</code> records the mapping.</li>
+<li><span class="list-bullet"></span>A shadow local holds an <strong>owned</strong> ref: the prefix is <code>GetArg</code> + <code>SetLocal</code>, which the ref-count pass expands to <code>GetArg</code>/<code>IncRefCount</code>/<code>SetLocal</code>.</li>
+<li><span class="list-bullet"></span>Exact deopt snapshots overlay shadow values onto resumed interpreter args and omit synthetic shadow locals from interpreter locals. The overlaid slot <strong>transfers</strong> the shadow’s owned ref into <code>PI.args</code> - do not inc-ref it as well. An exact-deopt site returns straight out with no <code>UnsetLocal</code>, so a second ref would never be released.</li>
+</ul></div>
+<div class="el-h3"><h3 id="a-proc-that-uses-args-as-one-value" data-heading="A proc that uses args as one value"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>A proc that uses <code>args</code> as one value<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#a-proc-that-uses-args-as-one-value" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>InitAtom(src, FALSE, args)</code>, <code>SEND_SIGNAL(src, X, args)</code>, <code>args[1] = x</code>,<br/>
+<code>args.len</code>, <code>args.Copy()</code>. An <code>args</code> value is only a frame id, and BYOND finds<br/>
+the arguments by walking its chain of live frames for that id<br/>
+(<a href="../reference/vm/arglist_expansion" class="internal internal-link" data-slug="reference/vm/arglist_expansion">arglist_expansion.md</a> value is resolved”). A<br/>
+compiled proc has no frame on that chain, so the read used to hand back.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Such a proc is <em>exposed</em></strong> (<code>LoweredProc::exposes_args</code>). It gets a sleep<br/>
+frame (<code>runtime/sleep_frame.rs</code>) to back the value. <code>GetArgsList</code> takes the<br/>
+frame, gives it a real id from BYOND’s own counter and leaves it on the chain<br/>
+as the current frame until the proc exits.</li>
+<li><span class="list-bullet"></span><strong>It has no shadow locals.</strong> Once the frame exists, the frame’s array is the<br/>
+only home of the arguments, because whoever holds the value can write one.<br/>
+Every <code>Variable::Arg</code> read lowers to <code>GetFrameArg</code>, every write to<br/>
+<code>SetFrameArg</code>, and <code>a += 1</code> style ops to <code>AugTarget::FrameArg</code>. <code>ArgHomes</code> in<br/>
+<code>lower.rs</code> decides between those and the shadow forms, at both read sites<br/>
+(plain <code>GetVar</code>, and <code>emit_set_cache_to</code> for <code>a.field</code>).</li>
+<li><span class="list-bullet"></span><strong>Nothing is built until it is needed.</strong> A run that never reaches an <code>args</code><br/>
+read or a parameter write builds no frame. <code>GetFrameArg</code> then reads the value<br/>
+bound at entry, and DM calls run unframed, the same as in any other proc.</li>
+<li><span class="list-bullet"></span><strong>Three shapes make a proc exposed</strong> (<code>wants_args_frame</code>): the bare read,<br/>
+<code>args.len</code>, and <code>args.Copy(..)</code> with up to two arguments. <code>args.len</code> takes<br/>
+the frame too, although its answer needs none: the read leaves <code>args</code> parked<br/>
+in the cache register, and <code>dm.exe</code> reuses it. <code>if(args.len > 2) x = args.Copy(3)</code> compiles to a bare <code>Call dynamic_proc(&quot;Copy&quot;)</code> with no second<br/>
+load of <code>args</code> (seen in Monkestation’s <code>gain_trauma</code>), so the register has to<br/>
+hold the real value.</li>
+<li><span class="list-bullet"></span><strong>Every other method on <code>args</code> still hands back</strong> (<code>args.Find()</code>,<br/>
+<code>args.Join()</code>, …). <code>Copy</code> is the only list wrapper that takes an <code>args</code><br/>
+receiver, and adding <code>Args</code> to <code>emit_set_cache_to</code> would lower the rest into<br/>
+code that fails its <code>/list</code> check on every call.</li>
+<li><span class="list-bullet"></span><strong><code>for(x in args)</code>, <code>pick(args)</code> and <code>x in args</code> run compiled.</strong> Each goes<br/>
+through BYOND’s own length and indexed read (<code>dmeow_iter_load</code> copies the<br/>
+arguments the way BYOND’s loop does, <code>dmeow_pick</code>, <code>membership::args_hold</code>),<br/>
+so they also work on a caller’s <code>args</code> handed over as a parameter. Two cases<br/>
+hand back: <code>pick(args)</code> with no arguments (the interpreter raises), and<br/>
+<code>x in args</code> where <code>x</code> is a verbs, contents, overlays or vis-contents list<br/>
+(BYOND’s <code>in</code> answers false for it, see <a href="../reference/vm/is_in" class="internal internal-link" data-slug="reference/vm/is_in">is_in.md</a>).<br/>
+<code>length(args)</code>, <code>L + args</code>, <code>L += args</code> and <code>json_encode(args)</code> run compiled<br/>
+too.</li>
+<li><span class="list-bullet"></span><strong>Two procs stay unexposed</strong> and hand back at the read as before: one that<br/>
+counts a range-for in a named parameter (the loop wants a local slot), and<br/>
+one with a DM call that has no resume position (inside a nested range-for),<br/>
+since every call made while the frame is on the chain has to run under it.</li>
+<li><span class="list-bullet"></span><strong><code>DMEOW_SLEEP_FRAMES=0</code></strong>, or a build where BYOND’s frame id counter does<br/>
+not resolve, turns all of it off (<code>runtime::args_frames_on</code>).</li>
+<li><span class="list-bullet"></span><strong>A hand-back takes the arguments from the frame.</strong> The snapshot carries the<br/>
+frame pointer; the bridge copies the arguments and the frame’s id into the<br/>
+frame it builds, then releases the sleep frame before the interpreter runs.</li>
+<li><span class="list-bullet"></span>Tests: <code>test/tests/args_value.dm</code>. A woken copy of an exposed proc finishes<br/>
+interpreted (no resume entries).</li>
+</ul></div>
+<div class="el-h2"><h2 id="supercalls-" data-heading="Supercalls (..())"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Supercalls (<code>..()</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#supercalls-" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>CallParent</code> forwards the proc’s own incoming args, which are <strong>borrowed</strong>: the caller built the array and the native-hook completion (<code>intercept_proc_call</code>) releases it once. Shadow-local values are borrowed here too - <code>UnsetLocal</code> at <code>Ret</code> releases them.</li>
+<li><span class="list-bullet"></span><code>call_proc_by_id</code> consumes one ref per argument, so forwarding either directly over-releases. <code>dmeow_call_parent</code> builds an owned copy and inc-refs each slot exactly once; the emitter neither inc-refs nor dec-refs.</li>
+<li><span class="list-bullet"></span>Forwarded count is the <strong>live</strong> <code>argc</code>, grown to cover any shadow index past it - never the declared parameter count. Verified against the interpreter: <code>args.len</code> is <code>max(passed, declared)</code>, and mutating an omitted arg grows it, which is why the deopt resume path grows the same way.</li>
+<li><span class="list-bullet"></span>An exposed proc (above) forwards its sleep frame’s array and count once it has a frame (<code>live_args</code> in <code>emit/sleep_frame.rs</code>), since that is where its writes went.</li>
+<li><span class="list-bullet"></span><code>CallParentArgs</code> (<code>..(a, b)</code>) is a different opcode and lowers to <code>CallSrc</code>, popping owned args off the stack. It is not affected by any of the above.</li>
+</ul></div>
+<div class="el-h3"><h3 id="no-dm-parent-procentry0x28--0xffff" data-heading="No DM parent (ProcEntry+0x28 == 0xFFFF)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>No DM parent (<code>ProcEntry+0x28 == 0xFFFF</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#no-dm-parent-procentry0x28--0xffff" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>0xFFFF</code> does not mean <code>..()</code> is a no-op. For a built-in name, BYOND routes it<br/>
+to its own native-builtin dispatcher instead of <code>call_proc_by_id</code>. That is what<br/>
+makes <code>..()</code> work inside <code>/client/Login</code>, <code>/mob/New</code>, <code>/atom/Move</code>.</p></div>
+<div class="el-p"><p><strong><code>0xFFFF</code> does not mean “no DM parent” either.</strong> A verb override reads<br/>
+<code>0xFFFF</code> too (<code>/mob/living/pointed</code> over <code>/mob/verb/pointed</code>), and the<br/>
+interpreter still reaches the parent verb. The dispatcher does not know the<br/>
+name, so calling it there returns null and the parent verb never runs. dmeow<br/>
+therefore calls the dispatcher only for the names in <code>BUILTIN_PARENTS</code><br/>
+(<code>runtime/call_parent.rs</code>), which is the DM reference’s list of built-in procs,<br/>
+and deopts for every other name. Test: <code>dmeow_test_verb_parent</code> in<br/>
+<code>test/tests/calls_refcount.dm</code>.</p></div>
+<div class="el-p"><p><code>lower_bytecode</code> is handed a <code>ParentTarget</code> (resolved<br/>
+once, in <code>codegen::parent_target</code>, and shared by the compile path, the<br/>
+auto-tier classifier and the census - they used to disagree, silently, because<br/>
+two of the three hardcoded “no parent” and only the compile path resolved it<br/>
+properly):</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>ParentTarget::Proc(id)</code> - the ordinary case above.</li>
+<li><span class="list-bullet"></span><code>ParentTarget::Builtin(name_id)</code> - lowers <code>CallParent</code> to <code>Dmir::CallParentBuiltin { name_id, deopt }</code>, which calls <code>hardcoded_proc_dispatch</code> directly. Same borrowed-argument story as <code>CallParent</code>; the wrapper is additionally allowed to decline (unresolved recipe, or a savefile <code>src</code> selecting the one suspending sub-case of <code>New</code>), and every refusal happens <em>before</em> the dispatcher runs so a resume never replays a completed call.</li>
+<li><span class="list-bullet"></span><code>ParentTarget::UnsupportedBuiltin</code> - deopts. Three cases: a name that is not on <code>BUILTIN_PARENTS</code> (a verb override, or a proc with nothing above it at all), a name beginning <code>operator</code> (the interpreter special-cases this ahead of the dispatcher), or one of the builtins whose arm registers the calling proc for suspension against an ExecutionContext a JIT frame does not have.</li>
+</ul></div>
+<div class="el-p"><p><code>CallParentArgs</code> with no parent still deopts whatever <code>ParentTarget</code> says - its<br/>
+args arrive owned off the stack rather than borrowed from the frame, so reaching<br/>
+the same dispatcher needs its own emitter, not written yet. <code>CallParentArgList</code><br/>
+(<code>..(arglist(L))</code>) with a DM parent lowers to <code>CallSrc</code> with the list flag, like<br/>
+the other list calls (§ “Calls Whose Arguments Come From A List”); with no parent<br/>
+it deopts for the same reason, and because <code>dmeow_call_parent_builtin</code><br/>
+deliberately refuses bit 3 so BYOND’s “illegal use of list2args() or named<br/>
+parameters” error still fires.</p></div>
+<div class="el-p"><p>See <code>crates/dmeow/src/runtime/call_parent.rs</code> for the dispatcher wrapper and<br/>
+<a href="../structs/byond_proc_frame_layout" class="internal internal-link" data-slug="structs/byond_proc_frame_layout">byond_proc_frame_layout.md</a> in byond-re for the RE mechanism.</p></div>
+<div class="el-h2"><h2 id="reject-versus-deopt" data-heading="Reject Versus Deopt"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Reject Versus Deopt<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#reject-versus-deopt" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Use compile-time rejection for bytecode shapes that would always fall back or have unsafe ownership behavior.</li>
+<li><span class="list-bullet"></span>Use exact deopt when the interpreter can resume at a concrete bytecode offset with reconstructed state.</li>
+<li><span class="list-bullet"></span>Fallthrough/full-proc fallback after side effects is a correctness hazard and is guarded by eligibility checks.</li>
+<li><span class="list-bullet"></span><strong><code>DeoptAt { raises: true }</code> is a hand-back that is the op’s whole implementation, and only <code>Crash</code> sets it.</strong> BYOND raises a runtime error with a C++ exception that cannot cross a Rust frame, so the interpreter runs the op. <code>classify_dmir</code> (<code>runtime/profiling/eligibility.rs</code>), the census in <code>dmeow_analyze_procs</code> and <code>dmeow_debug.py --stops</code> all skip it, so a proc whose only unsupported op is <code>CRASH</code> is <code>full_jit</code> and does not show up as something left to build. Any other <code>DeoptAt</code> is <code>raises: false</code> and still makes a proc partial. Checked in <code>test/tests/raise_under_jit.dm</code> (<code>dmeow_run_rj_crash_tests</code>).</li>
+</ul></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#a-per-op-property-belongs-on-the-variant-not-in-a-new-match" data-for="a-per-op-property-belongs-on-the-variant-not-in-a-new-match">A per-op property belongs on the variant, not in a new match</a></li><li class="depth-0"><a href="#core-stack-model" data-for="core-stack-model">Core Stack Model</a></li><li class="depth-0"><a href="#major-dmir-families" data-for="major-dmir-families">Major DMIR Families</a></li><li class="depth-0"><a href="#method-calls-dynamic-dispatch" data-for="method-calls-dynamic-dispatch">Method Calls (Dynamic Dispatch)</a></li><li class="depth-0"><a href="#list-operators" data-for="list-operators">List Operators</a></li><li class="depth-0"><a href="#ref-count-rules" data-for="ref-count-rules">Ref-Count Rules</a></li><li class="depth-0"><a href="#the-ownership-checks" data-for="the-ownership-checks">The Ownership Checks</a></li><li class="depth-0"><a href="#switch" data-for="switch">Switch</a></li><li class="depth-0"><a href="#assignment-setvar-0x34-versus-setvarexpr-0x35" data-for="assignment-setvar-0x34-versus-setvarexpr-0x35">Assignment: SetVar (0x34) Versus SetVarExpr (0x35)</a></li><li class="depth-0"><a href="#saving-the-cache-registers-pushcache--popcache" data-for="saving-the-cache-registers-pushcache--popcache">Saving The Cache Registers (PushCache / PopCache)</a></li><li class="depth-0"><a href="#pusheval-0x13f-depends-on-the-instruction-before-it" data-for="pusheval-0x13f-depends-on-the-instruction-before-it">PushEval (0x13F) Depends On The Instruction Before It</a></li><li class="depth-0"><a href="#calls-whose-arguments-come-from-a-list" data-for="calls-whose-arguments-come-from-a-list">Calls Whose Arguments Come From A List</a></li><li class="depth-1"><a href="#what-dmeow-compiles" data-for="what-dmeow-compiles">What dmeow compiles</a></li><li class="depth-0"><a href="#args-and-shadows" data-for="args-and-shadows">Args And Shadows</a></li><li class="depth-1"><a href="#a-proc-that-uses-args-as-one-value" data-for="a-proc-that-uses-args-as-one-value">A proc that uses args as one value</a></li><li class="depth-0"><a href="#supercalls-" data-for="supercalls-">Supercalls (..())</a></li><li class="depth-1"><a href="#no-dm-parent-procentry0x28--0xffff" data-for="no-dm-parent-procentry0x28--0xffff">No DM parent (ProcEntry+0x28 == 0xFFFF)</a></li><li class="depth-0"><a href="#reject-versus-deopt" data-for="reject-versus-deopt">Reject Versus Deopt</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../jit/readme" class="internal">JIT - dmeow Compiler</a></li><li><a href="../jit/dmeow_current_findings" class="internal">dmeow: Current Implementation Guide</a></li><li><a href="../jit/dmeow_dangerous_assumptions" class="internal">Dangerous Assumptions</a></li><li><a href="../jit/dmeow_deopt_control_flow" class="internal">Deopt And Control Flow</a></li><li><a href="../jit/dmeow_dmir_lowering" class="internal">DMIR, Lowering, And Ownership</a></li><li><a href="../jit/dmeow_native_hooks" class="internal">Native Hooks</a></li><li><a href="../jit/dmeow_slower_than_interpreter" class="internal">Which procs the JIT actually loses on, and why</a></li><li><a href="../jit/dmeow_spawn_compilation" class="internal">Compiling spawn()</a></li><li><a href="../reference/structs/iterator_and_catch" class="internal">Iterator Stack, Iterator Kinds, and Catch Frames</a></li><li><a href="../reference/structs/proc_entry" class="internal">ProcEntry (= extools ProcArrayEntry / auxtools ProcEntry)</a></li><li><a href="../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../reference/vm/cache_registers" class="internal">The cache registers and how they are saved</a></li><li><a href="../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../vm/dmeow_runtime_semantics" class="internal">BYOND Runtime Semantics</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Byondapi reference counting</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Byondapi reference counting"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-23T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Byondapi reference counting"/><meta name="twitter:description" content="How references handed across the byondapi boundary are counted, from 516.1674 on."/><meta property="og:description" content="How references handed across the byondapi boundary are counted, from 516.1674 on."/><meta property="og:image:alt" content="How references handed across the byondapi boundary are counted, from 516.1674 on."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/byondapi_refcounting"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/byondapi_refcounting"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/vm/byondapi_refcounting"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="How references handed across the byondapi boundary are counted, from 516.1674 on."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/vm/byondapi_refcounting" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-71" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-71" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Byondapi reference counting</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Byondapi reference counting</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-23</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/byondapi" class="internal internal-link note-properties-link">reference/vm/byondapi.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/version_splits" class="internal internal-link note-properties-link">reference/version_splits.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/changelogs/byond_516" class="internal internal-link note-properties-link">reference/changelogs/byond_516.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/value" class="internal internal-link note-properties-link">reference/structs/value.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-23T00:00:00.000Z">Dec 23, 2026</time><span>14 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>How references handed across the byondapi boundary are counted, from 516.1674<br/>
+on. Read off 516.1688 Windows in IDA, with the main points cross-checked on<br/>
+516.1688 Linux (see “What was checked”).</p></div>
+<div class="el-p"><p><strong>There are no temporary references.</strong> On 516.1674.. every reference byondapi<br/>
+hands out is persistent: it lasts until somebody calls <code>ByondValue_DecRef</code>,<br/>
+whichever thread the call was made on. Nothing is cleaned up at the end of a<br/>
+tick. <code>ByondValue_DecTempRef</code> is not exported; the build that dropped it is in<br/>
+<a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>.</p></div>
+<div class="el-h2"><h2 id="cheat-sheet" data-heading="Cheat sheet"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Cheat sheet<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#cheat-sheet" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Never <code>DecRef</code>:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>your function’s <code>args</code>. BYOND releases them itself after you return.</li>
+<li><span class="list-bullet"></span>the value you <code>return</code>. BYOND takes it over.</li>
+<li><span class="list-bullet"></span>anything you got from <code>ByondValue_SetRef</code>, <code>ByondValue_SetStrId</code> or<br/>
+<code>Byond_GetStrId</code>, and any null, number or turf. Nobody gave you a ref.</li>
+</ul></div>
+<div class="el-p"><p><strong><code>DecRef</code> once, when you are done with it:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>anything a <code>Byond_*</code> call wrote into a result pointer (<code>ReadVar</code>,<br/>
+<code>CallProc</code>, <code>New</code>, <code>CreateList</code>, …), unless you return it.</li>
+<li><span class="list-bullet"></span>anything you <code>IncRef</code>’d yourself.</li>
+</ul></div>
+<div class="el-p"><p><strong>The one that depends:</strong> items from <code>Byond_ReadList</code>. Read from an ordinary<br/>
+<code>/list</code> they come with no ref, so do not <code>DecRef</code> them, and <code>IncRef</code> any you<br/>
+keep after the list can change. Read from any other kind of list (<code>contents</code>,<br/>
+<code>vars</code>, an <code>/alist</code>) each one has a ref.</p></div>
+<div class="el-p"><p><strong><code>IncRef</code> first:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>an arg you keep after returning (stored, or handed to another thread).<br/>
+<code>DecRef</code> it later, when you drop it.</li>
+<li><span class="list-bullet"></span>a value you both keep and return.</li>
+</ul></div>
+<div class="el-p"><p><strong>Getting it wrong:</strong> a missing <code>DecRef</code> leaks the object. An extra <code>DecRef</code><br/>
+cannot free something DM still holds, but it can use up a ref that other<br/>
+code (yours, or another library’s) is counting on.</p></div>
+<div class="el-p"><p>The C++ wrappers’ <code>ByondValue</code> class follows these rules by itself: its<br/>
+destructor calls <code>DecRef</code>, and returning through <code>ByondValueResult</code> hands the<br/>
+ref over instead of releasing it.</p></div>
+<div class="el-p"><p><strong>On the DM side, be careful calling a library with <code>arglist()</code>:</strong> through<br/>
+516.1690 any list of more than 10 items leaks every form; on 516.1694<br/>
+<code>call_ext(lib, func)(arglist(L))</code> is fixed, but<br/>
+<code>call_ext(load_ext(...))(arglist(L))</code> with more than 10 items still leaks. On<br/>
+516.1689 do not pass arguments to a <code>byond,await:</code> function either. Passing a<br/>
+list itself as one argument and reading it with <code>Byond_ReadList</code> avoids all of<br/>
+these.</p></div>
+<div class="el-h2"><h2 id="engine-bugs-in-call_ext" data-heading="Engine bugs in call_ext"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Engine bugs in <code>call_ext</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#engine-bugs-in-call_ext" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Two ways <code>call_ext</code> loses track of a reference it holds on an argument. Both<br/>
+are in the interpreter, before byondapi sees the arguments, so byondapi’s own<br/>
+counting on top is balanced and a library cannot undo either one:<br/>
+<code>ByondValue_DecRef</code> only releases references byondapi itself handed out.</p></div>
+<div class="el-p"><p>Every number below is growth of <code>refcount()</code> on the passed object, measured<br/>
+with <code>tools/call_ext_probe</code> (2026-11-16). Windows and Linux print the same<br/>
+numbers on each build. 516.1687 reads the same as 516.1688 on both platforms<br/>
+for the <code>arglist()</code> rows of 1 and 12 items (an earlier one-off probe,<br/>
+2026-10-13); the rest was not run there.</p></div>
+<div class="el-h3"><h3 id="arglist-leaks-every-argument" data-heading="arglist() leaks every argument"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>arglist()</code> leaks every argument<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#arglist-leaks-every-argument" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Each call through <code>arglist()</code> can leak one reference per list item, and nothing<br/>
+can release it afterwards. An object passed that way is never freed, even<br/>
+after every DM reference to it is gone: a datum passed once through <code>arglist()</code><br/>
+and then dropped never runs its <code>Del()</code>. This hits all three forms: <code>byond:</code><br/>
+functions, the old string ABI, and <code>load_ext</code> handles.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>call</th><th>516.1688, per call</th><th>516.1689, per call</th><th>516.1690, per call</th><th>516.1694, per call</th></tr></thead><tbody><tr><td><code>call_ext(lib, &quot;byond:f&quot;)(D)</code></td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><code>call_ext(lib, &quot;byond:f&quot;)(arglist(L))</code>, <code>L</code> holding <code>D</code> once</td><td>+1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>the same, <code>L</code> holding <code>D</code> 10 times</td><td>+10</td><td>0</td><td>0</td><td>0</td></tr><tr><td>the same, <code>L</code> holding <code>D</code> 11 times</td><td>+11</td><td><strong>+11</strong></td><td><strong>+11</strong></td><td>0</td></tr><tr><td>the same, <code>L</code> holding <code>D</code> 12 times</td><td>+12</td><td><strong>+12</strong></td><td><strong>+12</strong></td><td>0</td></tr><tr><td><code>call_ext(lib, &quot;f&quot;)(arglist(L))</code>, string ABI, 1 item</td><td>+1</td><td>0</td><td>0</td><td>0</td></tr><tr><td><code>call_ext(load_ext(lib, &quot;byond:f&quot;))(arglist(L))</code>, 1 item</td><td>+1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>the same, 12 items</td><td>+12</td><td><strong>+12</strong></td><td><strong>+12</strong></td><td><strong>+12</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p>So 516.1689 fixed it for a list of up to 10 items, and a longer list leaked<br/>
+through 516.1690 (<code>tools/call_ext_probe</code>, both platforms, 2026-12-15).<br/>
+516.1693/1694 fixes the by-name form (<code>call_ext(lib, func)(arglist(L))</code>) for<br/>
+long lists too, but leaves the <code>load_ext</code> handle form leaking (<code>tools/call_ext_probe</code><br/>
+on 516.1694 Windows, 2026-12-23; both platforms read in IDA).</p></div>
+<div class="el-p"><p>Why, read off Windows and Linux on 1688..=1690 and 1694: the two <code>arglist</code><br/>
+handlers (opcodes <code>0x117</code> <code>CallLibArgList</code> and <code>0x17B</code> <code>CallExtLoadedArgList</code>)<br/>
+copy each list item into a temporary argument array, and the copy takes a<br/>
+reference (<code>0x102247B0</code> @1688 W, assign-with-<code>inc_ref_count</code>). After the call,<br/>
+the array’s cleanup is an empty function (<code>0x10006D10</code> @1688 W, a lone <code>ret</code>).</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Through 516.1688</strong> nothing else touches the array, so the references are<br/>
+never released.</li>
+<li><span class="list-bullet"></span><strong>516.1689 and 516.1690</strong> run a release loop over the array first<br/>
+(<code>0x10149549</code> W for <code>0x117</code>, <code>0x101499FE</code> W for <code>0x17B</code>; <code>0x3825AE</code> and<br/>
+<code>0x3848BD</code> L). The loop releases as many items as the array’s own count says<br/>
+it holds. The array has 10 slots built in. With more than 10 items it<br/>
+<code>malloc</code>s a buffer instead, and that path leaves the array’s inline count at<br/>
+0 (allocator <code>0x1022B430</code> @1689 W, <code>0x412CB0</code> @1689 L). So the loop releases<br/>
+nothing, the cleanup is still empty, and both the references and the buffer<br/>
+leak.</li>
+<li><span class="list-bullet"></span><strong>516.1694</strong> (from the 516.1693 fix) adds a helper (<code>0x4132F0</code> L) that runs<br/>
+the release loop over the actual pointer and <code>free</code>s it when it sits outside<br/>
+the 80-byte inline buffer, and calls it from <code>CallLibArgList</code> (<code>0x117</code>,<br/>
+<code>0x396292</code> L). <code>CallExtLoadedArgList</code> (<code>0x17B</code>, <code>0x10149DC1</code> W / <code>0x38A785</code> L)<br/>
+was missed: it still runs the inline-count release loop and calls the empty<br/>
+cleanup (<code>ret</code>), so a <code>load_ext</code> handle with more than 10 <code>arglist()</code> items<br/>
+still leaks every reference and its heap buffer.</li>
+</ul></div>
+<div class="el-p"><p>The 514 changelog fixed the opposite case: back then plain arguments leaked<br/>
+and <code>arglist()</code> did not.</p></div>
+<div class="el-h3"><h3 id="5161689-an-await-call-leaks-its-last-argument-and-destroys-its-handle" data-heading="516.1689: an await call leaks its last argument and destroys its handle"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>516.1689: an await call leaks its last argument and destroys its handle<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#5161689-an-await-call-leaks-its-last-argument-and-destroys-its-handle" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Only on 516.1689: 516.1690 fixes it. On 516.1690 every await row below reads<br/>
+datum 0, and the handle keeps its one reference after five calls<br/>
+(<code>tools/call_ext_probe</code>, both platforms, 2026-12-15).</p></div>
+<div class="el-p"><p>New in 516.1689, on any call to a <code>byond,await:</code> function that passes at least<br/>
+one plain argument:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>call, five times in a row</th><th>516.1688</th><th>516.1689</th></tr></thead><tbody><tr><td><code>call_ext(lib, &quot;byond,await:f&quot;)()</code></td><td>datum 0</td><td>datum 0</td></tr><tr><td><code>call_ext(lib, &quot;byond,await:f&quot;)(D)</code></td><td>datum 0</td><td><strong>datum +5</strong></td></tr><tr><td><code>call_ext(lib, &quot;byond,await:f&quot;)(D, D)</code></td><td>datum 0</td><td><strong>datum +5</strong></td></tr><tr><td><code>call_ext(h)()</code>, <code>h</code> from <code>load_ext</code></td><td>fine</td><td>fine</td></tr><tr><td><code>call_ext(h)(D)</code> or <code>call_ext(h)(D, D)</code></td><td>fine</td><td><strong>the second call dies: “is not an external function”</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The 516.1688 column is one call per row, not five: through 1688 an await<br/>
+ends the probe’s <code>for</code> loop after its first pass (<a href="../../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a><br/>
+§ “The library name stays on the stack”). <code>tools/await_suite/</code> shows the same<br/>
+single calls leaking nothing on 1688.</p></div>
+<div class="el-p"><p>So each await leaks one reference to its <strong>last</strong> argument, however many it<br/>
+has (three arguments measured: only the third leaks). Through a <code>load_ext</code> handle it also releases the handle once too often,<br/>
+which frees it: the handle works once and is gone.</p></div>
+<div class="el-p"><p>Why, read off 516.1689 on both platforms (<code>ida-static</code>): 516.1689’s await path<br/>
+takes one value off the proc’s stack before it parks the proc (the library<br/>
+name, or the handle), which is what fixed the stray value described in<br/>
+<a href="../../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a> § “Part 7”. After the call the handler releases the<br/>
+arguments by counting back from the top of the stack, and that top is now one<br/>
+slot lower than the handler assumes. So the range it releases starts one slot<br/>
+too early and ends one slot too early.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>CallLib</code> (<code>0x116</code>, release at <code>0x10149209</code>..<code>0x1014922A</code> W, <code>0x383477</code> L):<br/>
+the range starts at the slot that held the function name. The last argument<br/>
+is never released.</li>
+<li><span class="list-bullet"></span><code>CallExtLoaded</code> (<code>0x17A</code>, <code>0x101498F4</code>..<code>0x1014990B</code> W, <code>0x384A27</code> L): the<br/>
+range starts at the handle’s slot, which the await path already released<br/>
+without clearing. The handle is released twice, and the last argument never.</li>
+<li><span class="list-bullet"></span>With no arguments the range is empty and nothing goes wrong. The <code>arglist()</code><br/>
+forms release their own array and are not affected (measured with a<br/>
+one-item list, by name and by handle, <code>tools/await_suite/</code>).</li>
+</ul></div>
+<div class="el-p"><p>Not measured: whether the function-name string on the <code>CallLib</code> side loses a<br/>
+reference it should keep. The static read says it does. A name built at run<br/>
+time and held in one var survived five such calls in the probe.</p></div>
+<div class="el-h2"><h2 id="which-sources-are-wrong" data-heading="Which sources are wrong"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Which sources are wrong<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#which-sources-are-wrong" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Source</th><th>What it says</th><th>Status</th></tr></thead><tbody><tr><td><a href="../../reference/changelogs/byond_516" class="internal internal-link" data-slug="reference/changelogs/byond_516">byond_516.md</a>, 516.1674 entry</td><td>temporary refs removed, all refs persistent, <code>DecTempRef</code> removed</td><td><strong>correct</strong></td></tr><tr><td><code>resources/byondapi.h</code> header comment, “BYOND 516.1674” block</td><td>same</td><td><strong>correct</strong></td></tr><tr><td><code>resources/byondapi.h</code> REFERENCE COUNTING section, and the doc comments on <code>ByondValue_IncRef</code> / <code>ByondValue_DecRef</code></td><td>main-thread calls make temporary refs that expire at tick end; <code>DecTempRef</code> exists</td><td><strong>stale</strong> - BYOND updated the changelog and the header’s top note, not the header body. Three comments still name <code>ByondValue_DecTempRef</code>, which the header does not declare and the binary does not export</td></tr><tr><td><a href="../../reference/changelogs/byond_516" class="internal internal-link" data-slug="reference/changelogs/byond_516">byond_516.md</a>, 516.1651 entry</td><td>main thread makes temporary refs, other threads make persistent ones</td><td>superseded by 1674</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>resources/byondapi.h</code> is the header shipped with 516.1687, 516.1688 and<br/>
+516.1689 (byte-identical across the three, “BYOND public API version<br/>
+516.1674”).</p></div>
+<div class="el-h2"><h2 id="the-mechanism" data-heading="The mechanism"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The mechanism<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-mechanism" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Byondapi keeps <strong>one</strong> hash table, keyed by the whole value (type byte + id),<br/>
+holding a count per value. Every reference byondapi hands out is two things at<br/>
+once:</p></div>
+<div class="el-ol"><ol>
+<li>one real engine refcount (<code>inc_ref_count</code>), and</li>
+<li>one count in that table.</li>
+</ol></div>
+<div class="el-p"><p><code>ByondValue_DecRef</code> looks the value up in the table. If it is there, it drops<br/>
+the table count (removing the entry at zero) and calls <code>dec_ref_count</code> once. If<br/>
+it is not there, it does nothing at all. An invalid value (deleted object)<br/>
+also does nothing.</p></div>
+<div class="el-p"><p>A second table of the same shape sits right next to the first. No code inserts<br/>
+into it: it is only constructed, cleared, and rewritten during the <code>del()</code> scan<br/>
+below. It is the old temporary-reference table, left behind empty.</p></div>
+<div class="el-p"><p>Consequences:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Too many <code>DecRef</code>s are harmless.</strong> Releasing a value byondapi never gave<br/>
+you, or one already fully released, is a silent no-op. It cannot free an<br/>
+object DM still holds.</li>
+<li><span class="list-bullet"></span><strong>Refs are counted per value, not per owner.</strong> Two libraries holding the<br/>
+same object share one table count, so one library’s extra <code>DecRef</code> spends a<br/>
+reference the other one took.</li>
+<li><span class="list-bullet"></span><strong>Too few <code>DecRef</code>s leak.</strong> The object stays alive until <code>del()</code> or world<br/>
+teardown. Nothing expires on its own.</li>
+</ul></div>
+<div class="el-h2"><h2 id="rules-for-a-library" data-heading="Rules for a library"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Rules for a library<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#rules-for-a-library" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="arguments-are-borrowed" data-heading="Arguments are borrowed"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Arguments are borrowed<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#arguments-are-borrowed" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Before calling a <code>byond:</code> function, BYOND copies each argument into a<br/>
+<code>CByondValue</code> array and takes one tabled reference per refcounted argument.<br/>
+After the function returns, it calls <code>ByondValue_DecRef</code> on every element of<br/>
+that array. To keep an argument past your return, <code>ByondValue_IncRef</code> it<br/>
+before returning.</p></div>
+<div class="el-p"><p>BYOND releases whatever is in the array when you return, not what it put<br/>
+there. The C++ wrappers rely on that: their exported signature is<br/>
+<code>ByondValueResult f(u4c n, ByondValue args[])</code>, and assigning to <code>args[i]</code><br/>
+releases the old value and references the new one, exactly as BYOND expects.</p></div>
+<div class="el-h3"><h3 id="the-return-value-is-handed-over" data-heading="The return value is handed over"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The return value is handed over<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-return-value-is-handed-over" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>After your function returns, BYOND takes its own engine reference on the<br/>
+result (and turns an invalid ref into null), then calls <code>ByondValue_DecRef</code> on<br/>
+the value you returned. So:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Return a value you own and do not release it yourself.</strong> Anything a<br/>
+<code>Byond_*</code> call gave you qualifies. The C++ wrappers do this through<br/>
+<code>ByondValueResult</code>, which calls <code>Detach()</code> so the <code>ByondValue</code> destructor<br/>
+does not release it too.</li>
+<li><span class="list-bullet"></span><strong>Returning an argument directly is fine.</strong> Because refs are counted per<br/>
+value, the argument’s reference pays for the return, and BYOND’s later<br/>
+release of the argument array misses the table.</li>
+<li><span class="list-bullet"></span><strong>Returning a value you hold no reference to does not crash.</strong> BYOND’s<br/>
+<code>DecRef</code> misses the table, and BYOND’s own reference keeps the object alive.</li>
+<li><span class="list-bullet"></span><strong>If you store a value and also return it, <code>IncRef</code> it first.</strong> Otherwise<br/>
+BYOND’s <code>DecRef</code> spends the reference you stored.</li>
+</ul></div>
+<div class="el-h3"><h3 id="values-you-receive-are-yours-to-release" data-heading="Values you receive are yours to release"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Values you receive are yours to release<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#values-you-receive-are-yours-to-release" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>These write a referenced result, and you must <code>ByondValue_DecRef</code> it when done,<br/>
+on the main thread too:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>Byond_ReadVar</code>, <code>Byond_ReadVarByStrId</code></li>
+<li><span class="list-bullet"></span><code>Byond_CallProc</code>, <code>Byond_CallProcByStrId</code>, <code>Byond_CallGlobalProc</code>, <code>Byond_CallGlobalProcByStrId</code></li>
+<li><span class="list-bullet"></span><code>Byond_New</code>, <code>Byond_NewArglist</code></li>
+<li><span class="list-bullet"></span><code>Byond_CreateList</code>, <code>Byond_CreateListLen</code>, <code>Byond_CreateDimensionalList</code></li>
+<li><span class="list-bullet"></span><code>Byond_ReadListAssoc</code> (every key and value), <code>Byond_ReadListIndex</code>, <code>Byond_ReadPointer</code></li>
+<li><span class="list-bullet"></span><code>Byond_ReadList</code> (every item), <strong>unless the list is an ordinary <code>/list</code></strong></li>
+<li><span class="list-bullet"></span><code>Byond_LocateIn</code></li>
+<li><span class="list-bullet"></span><code>ByondValue_SetStr</code>, <code>Byond_AddGetStrId</code></li>
+</ul></div>
+<div class="el-p"><p><strong><code>Byond_ReadList</code> on an ordinary <code>/list</code> takes no reference.</strong> That one case<br/>
+copies the items straight out of the list’s storage. Every other list kind goes<br/>
+through a walk that references each item. Measured on 516.1687, Windows and<br/>
+Linux: <code>refcount</code> of a datum stayed at 2 after reading <code>list(D)</code>, and went from<br/>
+2 to 3 after reading a <code>contents</code> list holding one obj. The code and the probe<br/>
+are in <a href="../../reference/vm/byondapi" class="internal internal-link" data-slug="reference/vm/byondapi">byondapi.md</a> § “Lists”.</p></div>
+<div class="el-p"><p>Only refcounted types get a reference. Nulls, numbers, and turfs never do; the<br/>
+full list of tags is in <a href="../../reference/vm/byondapi" class="internal internal-link" data-slug="reference/vm/byondapi">byondapi.md</a> § “Which tags are<br/>
+counted”. A few tags get a reference that nothing can release, a <code>load_ext()</code><br/>
+handle passed as an argument among them - same section.</p></div>
+<div class="el-p"><p>These give you no reference, so there is nothing to release:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>Byond_GetStrId</code> (existing string only), <code>ByondValue_SetStrId</code>, <code>ByondValue_SetRef</code></li>
+<li><span class="list-bullet"></span><code>Byond_LocateXYZ</code> and <code>Byond_Block</code> (turfs are not refcounted)</li>
+<li><span class="list-bullet"></span><code>Byond_TestRef</code>, <code>Byond_Refcount</code>, and the <code>ByondValue_Is*</code> / <code>Equals</code> / <code>Equiv</code> predicates</li>
+</ul></div>
+<div class="el-p"><p><code>Byond_Refcount</code> takes one reference of its own while it measures and<br/>
+subtracts it from the answer, so it reports the count as it was before the<br/>
+call. That count includes every reference byondapi holds.</p></div>
+<div class="el-h3"><h3 id="byondawait-functions" data-heading="byond,await: functions"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>byond,await:</code> functions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#byondawait-functions" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The arguments are released when your function returns, not when you call<br/>
+<code>Byond_Return</code>. If a worker thread needs one, <code>IncRef</code> it on the main thread<br/>
+before returning. An <code>IncRef</code> from the worker thread is only queued, so it<br/>
+can run after BYOND has released the argument. If that was the last<br/>
+reference, the object is already gone.</li>
+<li><span class="list-bullet"></span>The <code>waiting_proc</code> value is never put in the table. There is nothing to<br/>
+release.</li>
+<li><span class="list-bullet"></span><code>Byond_Return</code> takes its own engine reference on the value it pushes onto<br/>
+the woken proc’s stack. You still own your return value, so <code>DecRef</code> it<br/>
+after <code>Byond_Return</code> returns. Off the main thread, <code>Byond_Return</code> blocks<br/>
+until the main thread has handled it.</li>
+<li><span class="list-bullet"></span><code>Byond_Return</code> only ever delivers to a proc that is parked. Its lookup<br/>
+(<code>0x10133AC0</code> @1687 W) answers false when nothing is waiting under that id,<br/>
+so it cannot reach the “premature return” branch of the delivery function.</li>
+</ul></div>
+<div class="el-h3"><h3 id="byond_threadsync" data-heading="Byond_ThreadSync"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>Byond_ThreadSync</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#byond_threadsync" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Blocking: the callback’s return value is passed back to you untouched. You<br/>
+own it.</li>
+<li><span class="list-bullet"></span>Non-blocking: the callback’s return value is discarded without a <code>DecRef</code>,<br/>
+so a referenced return value leaks. Return null from a non-blocking callback.</li>
+</ul></div>
+<div class="el-h3"><h3 id="calls-from-other-threads" data-heading="Calls from other threads"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Calls from other threads<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#calls-from-other-threads" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every export checks whether it is on BYOND’s main thread. If not, it queues<br/>
+the work as a task for the main thread:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>ByondValue_IncRef</code> and <code>ByondValue_DecRef</code> queue and return at once, without<br/>
+waiting for the task to run.</li>
+<li><span class="list-bullet"></span>Every call that returns something (<code>Byond_ReadVar</code>, <code>Byond_Return</code>,<br/>
+<code>Byond_TestRef</code>, and so on) waits for the main thread to finish the task.</li>
+</ul></div>
+<div class="el-p"><p>When the main thread gets to that queue, and what can stop it getting there, is<br/>
+in <a href="../../reference/vm/byondapi" class="internal internal-link" data-slug="reference/vm/byondapi">byondapi.md</a> § “Threads”.</p></div>
+<div class="el-h2"><h2 id="del-and-world-teardown" data-heading="del() and world teardown"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>del()</code> and world teardown<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#del-and-world-teardown" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>erase_ref</code> walks the table during a deletion scan, rewriting and dropping<br/>
+entries through the scan’s own callbacks. That matches the header’s “Calling<br/>
+del() from within BYOND will scan Byondapi’s references”. Exactly what it<br/>
+does to each count was not traced.</li>
+<li><span class="list-bullet"></span>One world-teardown path drains the whole table and calls <code>dec_ref_count</code><br/>
+once per counted reference. Which teardown path that is was not traced.</li>
+</ul></div>
+<div class="el-h2"><h2 id="what-was-checked" data-heading="What was checked"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What was checked<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-was-checked" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>516.1688 Windows</strong>, static, in IDA:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Role</th><th>Address</th></tr></thead><tbody><tr><td>byondapi reference table (value -> count, 12-byte entries)</td><td><code>0x104320B0</code></td></tr><tr><td>dead former temporary-reference table</td><td><code>0x104320D0</code></td></tr><tr><td>find-or-insert in the table (<code>IncRef</code> / every other inserter)</td><td><code>0x10235000</code> / <code>0x10235170</code></td></tr><tr><td>remove from the table</td><td><code>0x10235740</code></td></tr><tr><td><code>CByondValue</code> -> engine value, with <code>inc_ref_count</code> / without</td><td><code>0x102352E0</code> / <code>0x10235350</code></td></tr><tr><td>argument copy (<code>inc_ref_count</code> + table insert per element)</td><td><code>0x10236130</code></td></tr><tr><td>result release (a thunk to <code>ByondValue_DecRef</code>)</td><td><code>0x10232580</code></td></tr><tr><td>argument-array resize, releases dropped elements</td><td><code>0x101749F0</code></td></tr><tr><td>byondapi branch of the call (both call sites)</td><td><code>call_ext_invoke</code>, <code>0x10132B10</code></td></tr><tr><td><code>Byond_Return</code> -> push onto the woken proc with <code>inc_ref_count</code></td><td><code>0x10133AF0</code> -> <code>0x10131A40</code></td></tr><tr><td>non-blocking <code>ThreadSync</code> task body (return value ignored)</td><td><code>0x10234D70</code></td></tr><tr><td>table rewrite during a deletion scan (from <code>erase_ref</code> via <code>0x10171640</code>)</td><td><code>0x102357F0</code></td></tr><tr><td>teardown drain (one caller, <code>world_free_tables</code> at <code>0x101FC0E0</code>)</td><td><code>0x10234E40</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The export lists above come from walking each export’s calls two levels deep<br/>
+for the table-insert functions. That is a call-graph result: it shows which<br/>
+exports can register a result, not every path inside them.</p></div>
+<div class="el-p"><p><strong>516.1688 Linux</strong>: 58 byondapi exports and no <code>ByondValue_DecTempRef</code>.<br/>
+<code>ByondValue_IncRef</code> (<code>0x53EE30</code>) and <code>ByondValue_DecRef</code> (<code>0x53EB20</code>) call the<br/>
+same hash and refcount helpers as on Windows. <code>ext_func_invoke</code> releases<br/>
+through a thunk to <code>ByondValue_DecRef</code> (<code>0x548160</code>). The argument copy was not<br/>
+re-traced on Linux.</p></div>
+<div class="el-p"><p><strong>Not checked:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>516.1687 was not opened. Its shipped header is byte-identical to 1688’s.</li>
+<li><span class="list-bullet"></span>The release of <code>byond,await:</code> arguments during unwinding is inferred from the<br/>
+exception-state setup, not read from the unwind funclet.</li>
+<li><span class="list-bullet"></span>Run live: the <code>arglist()</code> leak, and through <code>tools/byondapi_probe/</code> the<br/>
+references from <code>Byond_ReadList</code>, <code>Byond_ReadListAssoc</code>,<br/>
+<code>Byond_ReadListIndex</code> and <code>Byond_CreateListLen</code>. The rest is static.</li>
+</ul></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#cheat-sheet" data-for="cheat-sheet">Cheat sheet</a></li><li class="depth-0"><a href="#engine-bugs-in-call_ext" data-for="engine-bugs-in-call_ext">Engine bugs in call_ext</a></li><li class="depth-1"><a href="#arglist-leaks-every-argument" data-for="arglist-leaks-every-argument">arglist() leaks every argument</a></li><li class="depth-1"><a href="#5161689-an-await-call-leaks-its-last-argument-and-destroys-its-handle" data-for="5161689-an-await-call-leaks-its-last-argument-and-destroys-its-handle">516.1689: an await call leaks its last argument and destroys its handle</a></li><li class="depth-0"><a href="#which-sources-are-wrong" data-for="which-sources-are-wrong">Which sources are wrong</a></li><li class="depth-0"><a href="#the-mechanism" data-for="the-mechanism">The mechanism</a></li><li class="depth-0"><a href="#rules-for-a-library" data-for="rules-for-a-library">Rules for a library</a></li><li class="depth-1"><a href="#arguments-are-borrowed" data-for="arguments-are-borrowed">Arguments are borrowed</a></li><li class="depth-1"><a href="#the-return-value-is-handed-over" data-for="the-return-value-is-handed-over">The return value is handed over</a></li><li class="depth-1"><a href="#values-you-receive-are-yours-to-release" data-for="values-you-receive-are-yours-to-release">Values you receive are yours to release</a></li><li class="depth-1"><a href="#byondawait-functions" data-for="byondawait-functions">byond,await: functions</a></li><li class="depth-1"><a href="#byond_threadsync" data-for="byond_threadsync">Byond_ThreadSync</a></li><li class="depth-1"><a href="#calls-from-other-threads" data-for="calls-from-other-threads">Calls from other threads</a></li><li class="depth-0"><a href="#del-and-world-teardown" data-for="del-and-world-teardown">del() and world teardown</a></li><li class="depth-0"><a href="#what-was-checked" data-for="what-was-checked">What was checked</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/version_splits" class="internal">Version Split Points</a></li><li><a href="../../reference/vm/byondapi" class="internal">Byondapi</a></li><li><a href="../../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../../reference/vm/opcodes" class="internal">Opcodes</a></li><li><a href="../../vm/sleep_and_suspend" class="internal">How BYOND Parks and Restarts a Proc</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>ExecutionContext (EC)</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="ExecutionContext (EC)"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-23T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="ExecutionContext (EC)"/><meta name="twitter:description" content="Paired 1:1 with a ProcInstance at PI+0x18 - see proc_instance.md."/><meta property="og:description" content="Paired 1:1 with a ProcInstance at PI+0x18 - see proc_instance.md."/><meta property="og:image:alt" content="Paired 1:1 with a ProcInstance at PI+0x18 - see proc_instance.md."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/execution_context"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/execution_context"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/structs/execution_context"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Paired 1:1 with a ProcInstance at PI+0x18 - see proc_instance.md."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/structs/execution_context" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-53" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-53" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/structs/">structs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>ExecutionContext (EC)</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">ExecutionContext (EC)</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-23</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/proc_instance" class="internal internal-link note-properties-link">reference/structs/proc_instance.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/iterator_and_catch" class="internal internal-link note-properties-link">reference/structs/iterator_and_catch.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/version_splits" class="internal internal-link note-properties-link">reference/version_splits.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/execution_model" class="internal internal-link note-properties-link">reference/vm/execution_model.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/cache_registers" class="internal internal-link note-properties-link">reference/vm/cache_registers.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-23T00:00:00.000Z">Dec 23, 2026</time><span>29 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Paired 1:1 with a <code>ProcInstance</code> at PI+0x18 - see<br/>
+<a href="../../reference/structs/proc_instance" class="internal internal-link" data-slug="reference/structs/proc_instance">proc_instance.md</a>. <code>exec_proc</code> builds a fresh EC in its own<br/>
+C frame for a normal call and only heap-allocates one when a proc suspends; see<br/>
+<a href="../../reference/vm/execution_model" class="internal internal-link" data-slug="reference/vm/execution_model">execution_model.md</a>.</p></div>
+152 bytes (0x98), Windows 516.1669..=1694; 148 bytes (0x94), Linux 516.1659..=1694
+<div class="el-h2"><h2 id="size" data-heading="Size"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Size<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#size" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The struct’s measured extent, four ways, on each platform:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Measurement</th><th>Windows</th><th>Linux</th></tr></thead><tbody><tr><td>Constructor’s zero-fill, which starts at <code>filename</code> (+0x08)</td><td><code>memset(EC+8, 0, 0x90)</code> -> ends 0x98</td><td><code>rep stosd</code>, <code>ecx=0x23</code> = 0x8C bytes -> ends 0x94</td></tr><tr><td>Frame clone’s allocate-and-copy</td><td><code>malloc(0x98)</code> + <code>qmemcpy(0x98)</code></td><td><code>malloc(0x94)</code> + <code>qmemcpy(0x94)</code></td></tr><tr><td>Highest byte any code touches</td><td><code>loop_timeout</code> +0x90..+0x97</td><td><code>loop_timeout</code> +0x8C..+0x93</td></tr><tr><td>Sites allocating a larger size</td><td>none: no <code>malloc</code>/<code>operator new</code> of 0xA0 or 0xA4 anywhere in the image</td><td>same, none</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Windows is 152 bytes (0x98). Linux is 148 bytes (0x94).</strong></p></div>
+<div class="el-p"><p>Per-build sites:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Build</th><th>Zero-fill</th><th>Clone</th></tr></thead><tbody><tr><td>Win 516.1669</td><td><code>ExecutionContext_init</code> <code>0x164312</code></td><td><code>clone_proc_context_snapshot</code> <code>0x155180</code></td></tr><tr><td>Win 516.1684</td><td>RVA <code>0x1646A2</code></td><td>RVA <code>0x15516D</code></td></tr><tr><td>Win 516.1685</td><td>RVA <code>0x164702</code></td><td>RVA <code>0x1551CD</code></td></tr><tr><td>Win 516.1687</td><td>RVA <code>0x16498D</code> (in <code>sub_164840</code>)</td><td><code>sub_1553C0</code>, <code>malloc</code> at RVA <code>0x155445</code></td></tr><tr><td>Lin 516.1659</td><td><code>0x3911C5</code> (inlined in <code>exec_proc</code>)</td><td><code>clone_proc_context_snapshot</code> <code>0x366CA0</code>, <code>malloc</code> at <code>0x366D15</code></td></tr><tr><td>Lin 516.1681</td><td><code>0x39B097</code> (inlined in <code>exec_proc</code>)</td><td><code>clone_proc_context_snapshot</code> <code>0x3725D0</code></td></tr><tr><td>Lin 516.1685</td><td><code>0x39B5D7</code> (inlined in <code>exec_proc</code>)</td><td><code>clone_proc_context_snapshot</code> <code>0x372960</code>, <code>malloc</code> at <code>0x3729D5</code></td></tr><tr><td>Lin 516.1687</td><td><code>0x39BB27</code> (inlined in <code>exec_proc</code>)</td><td><code>clone_proc_context_snapshot</code> <code>0x372EB0</code>, <code>malloc</code> at <code>0x372F25</code></td></tr></tbody></table></div></div>
+<div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Linux has a lookalike that is not the EC clone.</div></div><div class="callout-content">
+<p>A <strong>317-byte</strong> function<br/>
+(<code>0x498B5B</code> @1659, <code>0x4B32CB</code> @1685) also does <code>malloc(0x94)</code> and also copies<br/>
+148 bytes, but field-by-field, and reads <strong>floats</strong> at <code>+0x48</code>/<code>+0x4C</code>/<code>+0x50</code><br/>
+where the EC has <code>current_iterator</code> and its two counts. It is a different<br/>
+148-byte struct. The real clone is 903 bytes on every Linux build<br/>
+(<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>): <code>malloc(0x94)</code>, then one bulk <code>rep movsd</code><br/>
+of <code>0x25</code> dwords, zeroes <code>+0x28</code> and <code>+0x2C</code>, writes<br/>
+<code>EC+0x00 = proc_instance</code>, and walks the catch-frame head at <code>+0x70</code>.</p>
+<p>Searching the image for <code>malloc(0x94)</code> finds both, and the wrong one agrees<br/>
+with the right size. Match on the 903-byte body and the bulk <code>rep movsd</code>, not<br/>
+on the allocation size.</p>
+</div></div></div>
+<div class="el-p"><p>The clone’s size is a <code>sizeof</code>, not a copied prefix: the allocation it sizes is<br/>
+wired into <code>PI+0x18</code> and resumed as a live context (it seeds <code>loop_count</code> from<br/>
+<code>world.loop_checks</code> and clears <code>not_suspended</code>), so anything the interpreter<br/>
+wrote past the end would be a heap overflow in shipping code. GCC inlines the<br/>
+constructor into <code>exec_proc</code> on Linux, which is why there is no standalone<br/>
+<code>ExecutionContext_init</code> there.</p></div>
+<div class="el-blockquote"><blockquote>
+<p><strong><code>auxtools</code> implies 164 bytes (160 on Linux by the same 4-byte gap), and<br/>
+that is wrong.</strong> Its <code>ExecutionContext</code> ends in an <code>unk_9: [u8; 0x33]</code> filler<br/>
+that pads the struct out to 0xA4. That is a tier-2 source by this file’s own priority order, and<br/>
+nothing in either binary agrees with it. No code touches <code>+0x98..+0xA3</code><br/>
+because the bytes do not exist. Same failure shape as the 148-byte<br/>
+<code>ProcInstance</code> (<a href="../../reference/structs/proc_instance" class="internal internal-link" data-slug="reference/structs/proc_instance">proc_instance.md</a>).</p>
+</blockquote></div>
+<div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner"><code>dmeow</code> keeps its 164-byte EC allocation.</div></div><div class="callout-content">
+<p>Over-allocation is the safe<br/>
+side, and shrinking a live JIT’s deopt frame on the strength of a static read<br/>
+buys 12 bytes for real risk. It is slack, not a <code>sizeof</code> - see<br/>
+<code>crates/dmeow/src/runtime/deopt.rs</code>.</p>
+</div></div></div>
+<div class="el-p"><p>BYOND’s own accounting agrees, but is <em>not</em> independent evidence:<br/>
+<code>count_running_proc_instances</code> (<code>0x134240</code> @1669 Win) charges a suspended frame<br/>
+<code>152 + 144</code> with both numbers as <strong>hardcoded literals</strong>. A literal is the same<br/>
+evidence class as <code>auxtools</code>’ guess - it corroborates the four measurements<br/>
+above rather than supporting them. What it does settle is that the number is<br/>
+not stale: BYOND’s 152 is the real size, not an understatement of a 164-byte<br/>
+struct.</p></div>
+<div class="el-h2"><h2 id="ground-truth-sources" data-heading="Ground-truth sources"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Ground-truth sources<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#ground-truth-sources" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Priority order: <code>dmeow</code>-tested (deopt/resume round-trip) above IDA static above<br/>
+<code>auxtools</code>/<code>ss220</code> forks. The frontmatter’s <code>verified:</code> is one rank for the<br/>
+whole file, so read it as the <em>highest</em> tier present. Which is which:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>tier 0, <code>dmeow</code>-tested</strong> - the owned-Value transfer contract (below) and the<br/>
+background-flag loop-count reseed. Both ran against a live deopt/resume.</li>
+<li><span class="list-bullet"></span><strong>tier 1, IDA-static</strong> - the size and every field offset. <code>dmeow</code> cannot<br/>
+witness the size: it allocates its own frame, so its constant is an<br/>
+over-allocation rather than a measurement.</li>
+<li><span class="list-bullet"></span><strong>tier 2, forks</strong> - historical cross-check only. Several rows below correct<br/>
+specific <code>ss220</code> errors; the <code>auxtools</code> size above is another.</li>
+</ul></div>
+<div class="el-h2"><h2 id="base-layout" data-heading="Base layout"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Base layout<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#base-layout" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Both platforms in one table. Linux packs <code>exec_call_flags</code> into the byte at<br/>
++0x17 that Windows leaves as alignment padding, and every field from <code>cache</code><br/>
+onward therefore sits 4 bytes lower. That single packing difference accounts<br/>
+for the whole 4-byte size gap - there is no second divergence.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Win</th><th>Lin</th><th>Size</th><th>Field</th><th>Owned Value?</th><th>Notes</th></tr></thead><tbody><tr><td>+0x00</td><td>+0x00</td><td>4</td><td><code>proc_instance</code></td><td>-</td><td><code>*mut ProcInstance</code>, back-pointer</td></tr><tr><td>+0x04</td><td>+0x04</td><td>4</td><td><code>parent_context</code></td><td>-</td><td><code>*mut ExecutionContext</code>; null at top of call chain</td></tr><tr><td>+0x08</td><td>+0x08</td><td>4</td><td><code>filename</code></td><td>-</td><td><code>StringId</code>; init sets <code>0xFFFF</code>. See “What readers do with <code>filename</code>”</td></tr><tr><td>+0x0C</td><td>+0x0C</td><td>4</td><td><code>line</code></td><td>-</td><td>Current source line</td></tr><tr><td>+0x10</td><td>+0x10</td><td>4</td><td><code>bytecode</code></td><td>-</td><td><code>*mut u32</code>, proc’s word stream</td></tr><tr><td>+0x14</td><td>+0x14</td><td>2</td><td><code>bytecode_offset</code></td><td>-</td><td><code>u16</code>, current word offset (resume IP)</td></tr><tr><td>+0x16</td><td>+0x16</td><td>1</td><td><code>test_flag</code></td><td>-</td><td>Last comparison result</td></tr><tr><td>+0x17</td><td>-</td><td>1</td><td>(padding)</td><td>-</td><td>Windows alignment.</td></tr><tr><td>-</td><td>+0x17</td><td>1</td><td><code>exec_call_flags</code></td><td>-</td><td>see “exec_call_flags bits”</td></tr><tr><td>+0x18</td><td>-</td><td>4</td><td><code>exec_call_flags</code> (Windows only)</td><td>-</td><td>widened to <code>u32</code> here</td></tr><tr><td>+0x1C</td><td>+0x18</td><td>8</td><td><code>cache</code></td><td><strong>Value</strong></td><td>Primary expression cache register (<code>GetVar Field</code> inline cache)</td></tr><tr><td>+0x24</td><td>+0x20</td><td>8</td><td><code>cache_key</code></td><td><strong>Value</strong></td><td>The cache <strong>key</strong>: the index half of <code>cache[cache_key]</code>. Mirrors <code>cache</code>’s load/release opcodes and the dtor releases it too. Saved/restored by <code>PushCacheKey</code>/<code>PopCacheKey</code> - see <a href="../../reference/vm/cache_registers" class="internal internal-link" data-slug="reference/vm/cache_registers">cache_registers.md</a>.</td></tr><tr><td>+0x2C</td><td>+0x28</td><td>4</td><td><code>scratch_ptr_A</code></td><td>-</td><td><code>*mut Value</code>, publication of <code>exec_proc</code>’s frame-local popped-operand scratch. Written once there, but read constantly by the out-of-line variable-kind dispatchers. <strong>Not a cache register</strong> - see below</td></tr><tr><td>+0x30</td><td>+0x2C</td><td>4</td><td><code>scratch_ptr_B</code></td><td>-</td><td><code>*mut Value</code>, a second such scratch. <strong>Not unused</strong>: two walkers read it, and <code>exec_proc</code> rewrites it on every entry - see below</td></tr><tr><td>+0x34</td><td>+0x30</td><td>8</td><td><code>dot</code></td><td><strong>Value</strong></td><td>Return-value accumulator; <code>End</code> returns this</td></tr><tr><td>+0x3C</td><td>+0x38</td><td>4</td><td><code>locals</code></td><td>-</td><td><code>*mut Value</code>, allocated local-variable array</td></tr><tr><td>+0x40</td><td>+0x3C</td><td>4</td><td><code>stack</code></td><td>-</td><td><code>*mut Value</code>, allocated operand stack</td></tr><tr><td>+0x44</td><td>+0x40</td><td>2</td><td><code>locals_count</code></td><td>-</td><td><code>u16</code></td></tr><tr><td>+0x46</td><td>+0x42</td><td>2</td><td><code>stack_size</code></td><td>-</td><td><code>u16</code>, current depth</td></tr><tr><td>+0x48</td><td>+0x44</td><td>4</td><td><code>iterator_stack</code></td><td>(nodes own)</td><td><code>*mut IteratorStackValue</code>; LIFO stack of <em>outer</em> saved iterators, see <a href="../../reference/structs/iterator_and_catch" class="internal internal-link" data-slug="reference/structs/iterator_and_catch">iterator_and_catch.md</a></td></tr><tr><td>+0x4C</td><td>+0x48</td><td>4</td><td><code>current_iterator</code></td><td>(array owns)</td><td><code>*mut Value</code>, active (innermost) iterator’s array</td></tr><tr><td>+0x50</td><td>+0x4C</td><td>4</td><td><code>iterator_allocated</code></td><td>-</td><td>Capacity of that array</td></tr><tr><td>+0x54</td><td>+0x50</td><td>4</td><td><code>iterator_length</code></td><td>-</td><td>Live count</td></tr><tr><td>+0x58</td><td>+0x54</td><td>4</td><td><code>iterator_index</code></td><td>-</td><td>Current position</td></tr><tr><td>+0x5C</td><td>+0x58</td><td>8</td><td><code>iterator_filter_type</code></td><td><strong>Value</strong></td><td>Type filter saved/restored by IterPush/IterPop</td></tr><tr><td>+0x64</td><td>+0x60</td><td>4</td><td><code>iterator_filter_bitflags</code></td><td>-</td><td><code>u32</code></td></tr><tr><td>+0x68</td><td>+0x64</td><td>1</td><td><code>iterator_kind</code></td><td>-</td><td><code>u8</code> discriminant used directly as a jump-table index; kind table in <a href="../../reference/structs/iterator_and_catch" class="internal internal-link" data-slug="reference/structs/iterator_and_catch">iterator_and_catch.md</a></td></tr><tr><td>+0x69</td><td>+0x65</td><td>3</td><td>(padding)</td><td>-</td><td></td></tr><tr><td>+0x6C</td><td>+0x68</td><td>4</td><td><code>jnz_lchk_loop_count</code></td><td>-</td><td><code>u32</code>; decremented on every back-edge (JmpLoop/JnzLoop/JzLoop), seeded from <code>world.loop_checks</code>; triggers “Infinite loop suspected” at 0, or a wall-clock check when <code>background</code> is set</td></tr><tr><td>+0x70</td><td>+0x6C</td><td>1</td><td><code>not_suspended</code></td><td>-</td><td><code>bool</code>; 0 = proc is paused/suspended. <strong>No separate “paused” byte exists</strong> - see the note below.</td></tr><tr><td>+0x71</td><td>+0x6D</td><td>1</td><td><code>caller_chain_preserve_depth</code></td><td>-</td><td><code>u8</code> scope counter, opcodes <code>0xA3</code>/<code>0xA4</code> inc/dec it</td></tr><tr><td>+0x72</td><td>+0x6E</td><td>1</td><td><code>background</code></td><td>-</td><td><code>bool</code>; set from the procdef’s <code>0x100</code> flag (<code>set background = 1</code>). See “Background flag” below.</td></tr><tr><td>+0x73</td><td>+0x6F</td><td>1</td><td><code>exception_state</code></td><td>-</td><td><code>u8</code>: 0 = none, 1 = error emitted/searching catch, 2 = fatal crash-recovery</td></tr><tr><td>+0x74</td><td>+0x70</td><td>4</td><td><code>throw_handler</code></td><td>-</td><td><code>*mut ThrowHandler</code>, see <a href="../../reference/structs/iterator_and_catch" class="internal internal-link" data-slug="reference/structs/iterator_and_catch">iterator_and_catch.md</a></td></tr><tr><td>+0x78</td><td>+0x74</td><td>8</td><td><code>time_now</code></td><td>-</td><td><code>TimeLib::Now()</code> snapshot, written once on first exec</td></tr><tr><td>+0x80</td><td>+0x7C</td><td>8</td><td><code>cpu_clock_init</code></td><td>-</td><td><code>struct timeval</code> from <code>TimeLib::CpuClock()</code></td></tr><tr><td>+0x88</td><td>+0x84</td><td>8</td><td><code>cpu_clock_quantum</code></td><td>-</td><td><code>struct timeval</code>; refreshed at every proc-boundary crossing</td></tr><tr><td>+0x90</td><td>+0x8C</td><td>8</td><td><code>loop_timeout</code></td><td>-</td><td><code>struct timeval</code>; <code>TimeLib::NowPlus()</code> deadline for the background wall-clock path. <strong>Last field.</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Total: <strong>0x98 = 152 (Windows)</strong>, <strong>0x94 = 148 (Linux)</strong>.</p></div>
++0x1C Windows / +0x18 Linux, Value (8 bytes)
++0x24 Windows / +0x20 Linux, Value (8 bytes)
++0x34 Windows / +0x30 Linux, Value (8 bytes)
+<div class="el-h3"><h3 id="the-windows-map-transfers-to-5161687-unchanged" data-heading="The Windows map transfers to 516.1687 unchanged"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The Windows map transfers to 516.1687 unchanged<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-windows-map-transfers-to-5161687-unchanged" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every field a JIT deopt path writes was re-read on <strong>516.1687</strong> at fresh<br/>
+addresses. <strong>Zero refutations</strong> - nothing moved, and the size is still 0x98.</p></div>
+<div class="el-p"><p>Three independent size measurements on 1687, matching the four-way table above:<br/>
+<code>memset(EC+8, 0, 0x90)</code> at <code>0x16498D</code> (ends 0x98), <code>malloc(0x98)</code> at <code>0x155445</code>,<br/>
+and the clone’s <code>rep movsd</code> of <code>0x26</code> dwords = 152 bytes. Linux’s equivalent run<br/>
+is <code>0x25</code> dwords = 148, so the two platforms stay 4 bytes apart.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Win offset</th><th>1687 evidence</th></tr></thead><tbody><tr><td>+0x00 <code>proc_instance</code></td><td>init <code>0x1649A0 mov [esi], edi</code>; clone <code>*newEC = newPI</code></td></tr><tr><td>+0x04 <code>parent_context</code></td><td>init <code>0x164997 mov [esi+4], eax</code> from <code>current_execution_context</code>; clone clears it</td></tr><tr><td>+0x08 <code>filename</code></td><td>init <code>0x1649BF mov dword ptr [ecx+8], 0FFFFh</code></td></tr><tr><td>+0x10 <code>bytecode</code></td><td>init <code>0x1649BC mov [ecx+10h], eax</code>, sourced from <code>get_misc_by_id(procdef[7])+8</code></td></tr><tr><td>+0x14 <code>bytecode_offset</code></td><td><code>66 FF 47 14</code> (<code>inc word ptr [edi+14h]</code>) at ~200 opcode handlers, e.g. <code>0x1469C8</code>, <code>0x146AD6</code></td></tr><tr><td>+0x16 <code>test_flag</code></td><td><code>0x1469C4 mov byte ptr [edi+16h], 0</code> and <code>0x146AD2 ... , 1</code>, each immediately before the <code>inc word ptr [edi+14h]</code> above</td></tr><tr><td>+0x1C <code>cache</code></td><td>clone inc-refs the pair <code>newEC[7]</code>/<code>newEC[8]</code> = +0x1C/+0x20</td></tr><tr><td>+0x24 <code>cache_key</code></td><td>clone inc-refs <code>newEC[9]</code>/<code>newEC[10]</code> = +0x24/+0x28</td></tr><tr><td>+0x2C, +0x30</td><td>both zeroed by the clone, same as Linux - they point into the original <code>exec_proc</code> C frame</td></tr><tr><td>+0x34 <code>dot</code></td><td>clone inc-refs <code>newEC[13]</code>/<code>newEC[14]</code> = +0x34/+0x38</td></tr><tr><td>+0x3C <code>locals</code></td><td>init <code>cec[15]</code>; clone re-allocates from <code>(oldEC+0x3C, u16 at oldEC+0x44)</code></td></tr><tr><td>+0x40 <code>stack</code></td><td>init <code>cec[16]</code>; clone from <code>(oldEC+0x40, u16 at oldEC+0x46)</code>; every operand access does <code>mov ecx, [edi+40h]</code></td></tr><tr><td>+0x44 <code>locals_count</code></td><td>init <code>*((_WORD *)cec + 34)</code> = +0x44; clone reads it as a <code>u16</code></td></tr><tr><td>+0x46 <code>stack_size</code></td><td><code>0F B7 47 46</code> (<code>movzx eax, word ptr [edi+46h]</code>) at 23 sites, the common shape being <code>mov ecx, [edi+40h]; cmp byte ptr [ecx+eax*8-8], ..</code> - the <code>*8</code> proves the Value stride</td></tr><tr><td>+0x48 iterator-frame head</td><td>IterPush <code>0x146666</code> links the new node’s +0x20 to the old head, then stores the node</td></tr><tr><td>+0x4C..+0x54 iterator array/alloc/length</td><td>clone rebuilds from <code>(oldEC+0x4C, +0x50, +0x54)</code>; <code>0x147545 mov ecx, [edi+58h]; mov eax, [edi+4Ch]; mov esi, [eax+ecx*8]</code></td></tr><tr><td>+0x58 <code>iterator_index</code></td><td><code>0x147545 inc dword ptr [edi+58h]</code>; bounds-checked against +0x54 at <code>0x1474F9 cmp edx, [edi+54h]</code></td></tr><tr><td>+0x5C <code>iterator_filter_type</code></td><td>clone inc-refs <code>newEC[23]</code>/<code>newEC[24]</code> = +0x5C/+0x60</td></tr><tr><td>+0x64 <code>iterator_filter_bitflags</code></td><td>IterPush <code>0x146666 mov eax, [edi+64h]; mov [edx+1Ch], eax</code> saves it into the node</td></tr><tr><td>+0x68 <code>iterator_kind</code></td><td><code>0F B6 47 68</code> then a range check and jump table, <code>0x146BA3</code> and <code>0x147324</code></td></tr><tr><td>+0x6C <code>jnz_lchk_loop_count</code></td><td>init <code>cec[27] = loop_checks</code>; clone re-seeds it from the same global at <code>0x15559E</code></td></tr><tr><td>+0x70 <code>not_suspended</code></td><td>init <code>mov byte ptr [ecx+70h], 1</code> at <code>0x164D18</code>; clone clears it</td></tr><tr><td>+0x72 <code>background</code></td><td>init tests the procdef’s <code>0x100</code> flag then <code>mov byte ptr [v39+72h], 1</code></td></tr><tr><td>+0x74 catch-frame head</td><td>clone walks it and copies 12-byte <code>operator new(0xCu)</code> nodes</td></tr><tr><td>+0x78, +0x80, +0x90 timevals</td><td>init stores <code>TimeLib::Now()</code> at <code>cec+15*8</code>, <code>CpuClock()</code> at <code>+16*8</code>, <code>NowPlus()</code> at <code>+18*8</code> = +0x90, the last field</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Watch for two lookalikes on Windows.</strong> <code>sub_253CE0</code>-area code copies a struct<br/>
+field-by-field through <code>[edi+68h]</code>/<code>[edi+6Ch]</code> and looks like an EC copy, but it<br/>
+calls <code>DMWideStringStub::operator=</code> at +0x64 and has unaligned members at +0x79,<br/>
++0x7D, +0x81 - a different struct. Separately, <code>sub_1E5500</code> reads<br/>
+<code>[edi+88h]</code>/<code>[edi+84h]</code> in the same shape as <code>ProcInstance</code>’s heap-mode pair but<br/>
+also reads <code>[edi+94h]</code>, past a <code>ProcInstance</code>’s 0x90 end. Neither is evidence<br/>
+about either struct. Match on the constructor, the clone, or an opcode handler<br/>
+that reaches the EC through <code>current_execution_context</code>.</p></div>
+<div class="el-h3"><h3 id="linux-evidence-5161681" data-heading="Linux evidence, 516.1681"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Linux evidence, 516.1681<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#linux-evidence-5161681" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every Linux offset above is read off a site in <code>libbyond.so</code> 516.1681 rather<br/>
+than derived by subtracting 4. That distinction is the point: the shift <em>is</em><br/>
+uniform, but “uniform” was the hypothesis being tested, not an input to it.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Lin offset</th><th>Site</th><th>What it does</th></tr></thead><tbody><tr><td>+0x00, +0x04</td><td><code>0x39B0D2</code></td><td><code>movq [EC], xmm0</code> stores <code>{proc_instance, parent_context}</code> as one pair; parent walked at <code>0x3B15A4</code></td></tr><tr><td>+0x08</td><td><code>0x39B0F7</code></td><td><code>mov dword ptr [edx+8], 0FFFFh</code></td></tr><tr><td>+0x0C</td><td><code>0x37AF60</code></td><td><code>mov [esi+0Ch], eax</code>, the DbgLine opcode</td></tr><tr><td>+0x10</td><td><code>0x39B0EE</code></td><td><code>mov [edx+10h], eax</code>; reset to a stub stream at <code>0x3B1589</code></td></tr><tr><td>+0x14</td><td><code>0x39B026</code>, <code>0x38BFE3</code></td><td><code>add word ptr [esi+14h], 1</code></td></tr><tr><td>+0x16</td><td><code>0x37967C</code></td><td><code>mov byte ptr [esi+16h], 0</code></td></tr><tr><td>+0x17</td><td><code>0x3791FC</code></td><td><code>or byte ptr [esi+17h], 1</code> before dispatching a child proc</td></tr><tr><td>+0x18</td><td><code>0x38BFB5</code>/<code>0x38BFBD</code></td><td><code>movq</code> load of the old cache, <code>movq</code> store of the new, old released via <code>dec_ref_count</code></td></tr><tr><td>+0x20</td><td><code>0x38C33D</code></td><td>same shape for <code>cache_key</code></td></tr><tr><td>+0x28, +0x2C</td><td><code>clone_proc_context_snapshot</code></td><td>both zeroed in the clone - they point into the <em>original</em> <code>exec_proc</code> C frame and must not alias it</td></tr><tr><td>+0x30</td><td><code>0x3794A2</code>/<code>0x3794BD</code></td><td><code>movq xmm1, [esi+30h]</code> then <code>movq [esi+30h], xmm0</code>: pop stack top into <code>dot</code></td></tr><tr><td>+0x38, +0x40</td><td>clone</td><td><code>locals</code> copied with the <code>u16</code> count at +0x40</td></tr><tr><td>+0x3C</td><td><code>0x39B17D</code>, <code>0x37949C</code></td><td>stack pointer stored at init, read by every push/pop</td></tr><tr><td>+0x42</td><td><code>0x379498</code>, <code>0x3794AA</code></td><td><code>movzx eax, word ptr [esi+42h]</code> / <code>mov [esi+42h], ax</code></td></tr><tr><td>+0x44</td><td><code>0x37A71F</code>/<code>0x37A725</code></td><td>IterPush links the new node’s <code>+0x20</code> to the old head, then stores the node</td></tr><tr><td>+0x48..+0x54</td><td><code>0x37A728</code>..<code>0x37A73D</code></td><td>IterPush zeroes all four in one run</td></tr><tr><td>+0x58</td><td><code>0x37A708</code></td><td><code>movq xmm0, [esi+58h]</code>, saved into the node at <code>+0x10</code></td></tr><tr><td>+0x60</td><td><code>0x37A719</code></td><td><code>mov edx, [esi+60h]</code>, saved into the node at <code>+0x1C</code></td></tr><tr><td>+0x64</td><td><code>0x379681</code></td><td><code>movzx eax, byte ptr [esi+64h]; jmp ds:jpt_379685[eax*4]</code></td></tr><tr><td>+0x68</td><td><code>0x39B19E</code>, <code>0x386650</code></td><td>seeded from <code>loop_checks</code> (<code>0x7F1A84</code>); <code>sub dword ptr [esi+68h], 1</code> on the back-edge</td></tr><tr><td>+0x6C</td><td><code>0x39B1A1</code></td><td><code>mov byte ptr [esi+6Ch], 1</code> at init; cleared to 0 by the clone</td></tr><tr><td>+0x6D</td><td><code>0x383E42</code>, <code>0x383E34</code></td><td><code>add</code>/<code>sub byte ptr [esi+6Dh], 1</code>, opcodes <code>0xA3</code>/<code>0xA4</code></td></tr><tr><td>+0x6E</td><td><code>0x3A3F28</code>, <code>0x38665A</code></td><td>set to 1 for a background proc, tested when the loop counter hits 0</td></tr><tr><td>+0x6F</td><td><code>0x3B157D</code>, <code>0x3B159F</code></td><td>read in the error emitter, set to 2 on the fatal path</td></tr><tr><td>+0x70</td><td><code>catch_frame_push</code> <code>0x372EB0</code>, <code>catch_frame_pop</code> <code>0x372EE0</code>, unwind <code>0x386617</code></td><td>12-byte <code>ThrowHandler</code> nodes chained at node+0x08</td></tr><tr><td>+0x74</td><td><code>0x3A3EF3</code></td><td><code>movq [ebx+74h], xmm0</code> after <code>TimeLib::Now()</code></td></tr><tr><td>+0x7C</td><td><code>0x3A3F0F</code></td><td><code>movq [ebx+7Ch], xmm0</code> after <code>TimeLib::CpuClock()</code></td></tr><tr><td>+0x84</td><td><code>0x39D8CA</code>/<code>0x39D8D0</code></td><td>pushed as one by-value <code>timeval</code> (<code>[eax+88h]</code> then <code>[eax+84h]</code>)</td></tr><tr><td>+0x8C</td><td><code>0x3A3F56</code>, <code>0x386667</code>/<code>0x38666D</code></td><td>stored after <code>TimeLib::NowPlus()</code>; pushed as a by-value <code>timeval</code> into <code>TimeLib::IsPassed</code></td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="the-1681-map-transfers-to-5161687-unchanged" data-heading="The 1681 map transfers to 516.1687 unchanged"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The 1681 map transfers to 516.1687 unchanged<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-1681-map-transfers-to-5161687-unchanged" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every offset above that a JIT deopt path writes was re-read on 516.1687 rather<br/>
+than carried over. <strong>Zero refutations.</strong> The sites are all different addresses,<br/>
+so this is a real re-derivation, not a restatement.</p></div>
+<div class="el-p"><p><strong>The Linux column is exercised, not only read.</strong> dmeow’s deopt bridge<br/>
+hand-writes these fields, and its DM suite runs against DreamDaemon 516.1687<br/>
+with tests that deopt mid-proc and resume in the interpreter. A wrong offset<br/>
+here does not compile differently; it corrupts a live frame, so the resume<br/>
+tests passing is the strongest confirmation this table can get short of a<br/>
+second reader. That is why the Linux side has the same <code>dmeow-tested</code> tier as<br/>
+the Windows side.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Lin offset</th><th>1687 site</th></tr></thead><tbody><tr><td>+0x10 <code>bytecode</code></td><td>init <code>0x39BB7E mov [edx+10h], eax</code>; dispatch fetch <code>0x379B7C mov edx, [esi+10h]</code> then <code>shl eax, 2; add eax, edx</code> - the <code>shl 2</code> proves the 4-byte element</td></tr><tr><td>+0x14 <code>bytecode_offset</code></td><td>fetch <code>0x379B78 movzx eax, word ptr [esi+14h]</code>; <code>0x379B3A add word ptr [esi+14h], 1</code>, repeated at ~200 opcode handlers</td></tr><tr><td>+0x16 <code>test_flag</code></td><td><code>0x37A0DC mov byte ptr [esi+16h], 1</code>; <code>0x3AAB97</code>/<code>0x3AABB3</code>/<code>0x3AABC2</code> clear it; read <code>0x37E16C cmp byte ptr [esi+16h], 0</code></td></tr><tr><td>+0x18 <code>cache</code></td><td><code>0x38CA35</code>/<code>0x38CA3D</code> <code>movq</code> load-store pair, old released at <code>0x38CA55</code>; clone inc-refs the pair at <code>0x372FD1</code>/<code>0x372FD4</code></td></tr><tr><td>+0x20 <code>cache_key</code></td><td>same shape at <code>0x38CDB5</code>/<code>0x38CDBD</code>/<code>0x38CDD5</code>; clone <code>0x372FEB</code>/<code>0x372FEE</code></td></tr><tr><td>+0x38 <code>locals</code></td><td>init <code>0x3A5512 mov [esi+38h], eax</code>; clone <code>0x372FAB</code> -> <code>0x372FBB</code></td></tr><tr><td>+0x3C <code>stack</code></td><td>init <code>0x39BC0D mov [esi+3Ch], eax</code>; every push/pop, e.g. <code>0x379F24</code></td></tr><tr><td>+0x40 <code>locals_count</code></td><td>init <code>0x3A54F9 mov [esi+40h], ax</code>; clone reads it as the copy count at <code>0x372FA6</code></td></tr><tr><td>+0x42 <code>stack_size</code></td><td><code>0x379F20 movzx eax, word ptr [esi+42h]</code> / <code>0x379F32 mov [esi+42h], ax</code></td></tr><tr><td>+0x68 <code>jnz_lchk_loop_count</code></td><td>seeded <code>0x39BC29</code>/<code>0x39BC2E</code> from <code>loop_checks</code> (<code>0x7F3A84</code> @1687); back-edge <code>0x385363 sub dword ptr [esi+68h], 1</code></td></tr><tr><td>+0x44..+0x60 iterator block</td><td>IterPush <code>0x37B15C</code>: <code>malloc(0x24)</code>, saves +0x48/+0x4C/+0x50/+0x54 to node+0..+0xC, the +0x58 Value to node+0x10, the +0x64 kind byte to node+0x18, +0x60 to node+0x1C, links the old head from +0x44</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>One shape difference that is not a layout change.</strong> The 1681 row above says<br/>
+IterPush “zeroes all four in one run”. On 1687 the run is <strong>six</strong> dwords -<br/>
+<code>0x37B1C4</code> and <code>0x37B1CB</code> clear +0x58 and +0x5C as well, the<br/>
+<code>iterator_filter_type</code> Value, after saving it into the node. Same offsets, longer<br/>
+run; do not read the mismatch as a moved field.</p></div>
+<div class="el-p"><p>Linux <code>current_execution_context</code> is <code>0x7F9AB4</code> and <code>world.loop_checks</code> is<br/>
+<code>0x7F1A84</code>, both at 516.1681 only - global spacing shifts across the<br/>
+1679->1682 boundary, so do not carry either to another build without<br/>
+re-reading it.</p></div>
+<div class="el-p"><p>Cross-build spot-checks on Linux 516.1659 (the oldest build in range, and<br/>
+pre-1668): the constructor’s <code>rep stosd</code> is the same <code>ecx=0x23</code>, the IterPush<br/>
+zeroing run still writes +0x48/+0x4C/+0x50/+0x54, and <code>loop_timeout</code> is still<br/>
+an 8-byte store at +0x8C. So both the size and the field offsets <code>bytes.rs</code><br/>
+relies on hold at the bottom of the supported range.</p></div>
+<div class="el-p"><p>Other Linux <code>exec_proc</code> differences (not EC-layout, kept for context): stack<br/>
+frame <code>sub esp, 6DCh</code> vs Windows <code>0x960</code>; a different calling convention, below;<br/>
+the constructor was observed inline. The destructor is not: Linux 516.1687 has<br/>
+a standalone one, as the teardown evidence below records. The Windows<br/>
+walkthrough is in <a href="../../vm/exec_proc_architecture" class="internal internal-link" data-slug="vm/exec_proc_architecture">exec_proc_architecture.md</a>.</p></div>
+<div class="el-h3"><h3 id="linux-exec_proc-calling-convention" data-heading="Linux exec_proc calling convention"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Linux <code>exec_proc</code> calling convention<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#linux-exec_proc-calling-convention" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Two values arrive in <code>eax</code> and <code>edx</code>, but do not read this as a two-argument<br/>
+<code>regparm(2)</code> function. <code>eax</code> is a <strong>write destination</strong>, so a caller that puts<br/>
+anything there other than a valid, writable 8-byte buffer corrupts memory with<br/>
+no diagnostic.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Argument 1</td><td><code>ProcInstance *</code> in <strong><code>edx</code></strong></td></tr><tr><td>Hidden return buffer</td><td><code>Value *</code> in <strong><code>eax</code></strong>; the callee stores 8 bytes through it</td></tr><tr><td>Stack arguments</td><td>none</td></tr><tr><td>Return</td><td>the buffer pointer is left in <code>eax</code>; plain <code>ret</code> (<code>C3</code>), <strong>no</strong> <code>ret imm16</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Read off 516.1687: prologue <code>0x3799BC</code> spills <code>eax</code> to <code>[ebp-0x500]</code> and<br/>
+<code>0x3799C2</code> spills <code>edx</code> to <code>[ebp-0x4A8]</code>; <code>0x3799D3 mov eax, [edx+18h]</code> reads<br/>
+<code>PI->context</code>. <code>exec_proc</code> has exactly <strong>one</strong> <code>ret</code>, at <code>0x37A0B9</code>, reached<br/>
+through <code>0x37A0A0 mov eax, [ebp-500h]</code> / <code>0x37A0AE movq [eax], xmm0</code>. Three<br/>
+call sites agree, each doing <code>lea eax, [local]</code> then <code>mov edx, pi</code> with no<br/>
+pushes and no post-call <code>add esp</code> (<code>0x3B1115</code> in <code>call_proc_by_id</code>, <code>0x3D5703</code>,<br/>
+<code>0x3E7981</code>).</p></div>
+<div class="el-p"><p>Confirmed identically on 516.1685 (prologue <code>0x37946C</code>/<code>0x379477</code>, the single<br/>
+<code>ret</code> at <code>0x379B69</code> behind the same store-through-<code>eax</code>), and the same prologue<br/>
+shape at 516.1659 (<code>0x36DCDC</code>/<code>0x36DCE7</code>, frame <code>0x70C</code>). So this is the<br/>
+convention across the supported Linux range, not a 1687 quirk. The 1659<br/>
+epilogue was not read.</p></div>
+<div class="el-p"><p><strong>This build returns 8-byte <code>Value</code> structs in memory, never in <code>edx:eax</code>.</strong><br/>
+<code>call_proc_by_id</code> (<code>0x3B1020</code> @1687) is the general witness: it clobbers <code>eax</code><br/>
+at entry (<code>xor eax, eax</code>), takes all twelve argument dwords on the stack from<br/>
+<code>[esp+0xC0]</code>, holds its own hidden return pointer in the <em>first</em> stack slot, and<br/>
+returns <code>ret 4</code> - popping exactly one dword out of twelve, which is the i386<br/>
+System V hidden-struct-return pop and nothing else. <code>Value</code> is still <em>passed</em><br/>
+by value as two dwords (<code>movq</code> off the stack), so this is the compiler’s<br/>
+struct-return mode rather than a non-trivial-type rule. <code>exec_proc</code> differs only<br/>
+in taking that pointer in a register, which is why it uses a plain <code>ret</code>.</p></div>
+<div class="el-p"><p><strong>Hazard for anyone hand-building a <code>ProcInstance</code>:</strong> when <code>PI+0x24</code> holds a<br/>
+completion callback, <code>exec_proc</code> invokes it and then <em>releases</em> the <code>dot</code> Value<br/>
+before copying out (<code>0x37A089 call eax</code>, <code>0x37A098 call value_slot_take_and_release</code> at <code>0x30E7B0</code>, which does <code>v = *p; p->tag = 0; p->data = 0; dec_ref_count(v)</code> on <code>[ebp-0x118]</code>), so the caller receives a<br/>
+<strong>zeroed</strong> Value.<br/>
+The null-callback path skips the release and moves the Value out with ownership<br/>
+intact. <code>dmeow</code> zeroes its whole <code>ProcInstance</code> and never writes <code>+0x24</code>, so it<br/>
+always takes the safe path - but it is one field away from silently getting<br/>
+nulls back.</p></div>
+<div class="el-h2"><h2 data-heading="Owned-Value inventory (dtor's release set)" id="owned-value-inventory-dtors-release-set"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Owned-Value inventory (dtor’s release set)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#owned-value-inventory-dtors-release-set" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Released exactly once on normal proc return. Witnessed on <strong>both</strong> platforms.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>ExecutionContext_dtor</code> (<code>0x158AC0</code> @1669 Win, takes the EC): <code>cache</code>,<br/>
+<code>cache_key</code>, <code>dot</code>, <code>iterator_filter_type</code>, the <code>locals</code> array, the operand<br/>
+<code>stack</code> array, the active iterator’s array (<code>iterator_length</code> elements), the<br/>
+iterator-frame stack nodes (each releasing its saved Value), and catch frames<br/>
+(plain <code>free</code> - no owned Values).</li>
+<li><span class="list-bullet"></span>Linux 516.1687: <code>sub_3710E0</code>, 238 bytes at <code>0x3710E0</code>..<code>0x3711CE</code>, taking the<br/>
+EC in <code>eax</code>. <code>exec_proc</code> calls it at <code>0x379FC9</code>; nine callers in total. The<br/>
+release set is <strong>the Windows set item for item</strong>, at the Linux offsets:<br/>
+iterator-frame nodes (<code>+0x44</code> head, each node’s saved Value at node<code>+0x10</code>),<br/>
+the active iterator’s array (<code>+0x48</code>/<code>+0x50</code>), <code>locals</code> (<code>+0x38</code>/<code>+0x40</code>),<br/>
+the operand <code>stack</code> (<code>+0x3C</code>/<code>+0x42</code>), catch frames (<code>+0x70</code>, 12-byte nodes,<br/>
+no owned Values), then <code>cache</code> <code>+0x18</code> at <code>0x3711A2</code>, <code>cache_key</code> <code>+0x20</code> at<br/>
+<code>0x3711AD</code>, <code>iterator_filter_type</code> <code>+0x58</code> at <code>0x3711BB</code>, and <code>dot</code> <code>+0x30</code> at<br/>
+<code>0x3711C3</code>. Nothing at <code>+0x28</code>/<code>+0x2C</code> is released, matching Windows.</li>
+</ul></div>
+<div class="el-div"><div class="callout note" data-callout="note"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">The Linux half is bounded to 1687.</div></div><div class="callout-content">
+<p>There the destructor is standalone and<br/>
+the release set is observed, not inferred. Nobody has checked Linux 516.1659,<br/>
+516.1681 or 516.1685, where GCC may inline the destructor into <code>exec_proc</code>.<br/>
+Two other things were not checked: whether <code>exec_proc</code> also inlines<br/>
+a copy of the release sequence on some other exit path, and whether the nine<br/>
+callers all mean the same thing. <code>exec_proc</code>’s only call to it is the one at<br/>
+<code>0x379FC9</code>.</p>
+</div></div></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>ExecutionContext_free</code> (<code>0x158A80</code> @1669 Win, takes the paired<br/>
+<code>ProcInstance</code>): <code>usr</code> (PI+0x08), <code>src</code> (PI+0x10), <code>args</code> (PI+0x2C count /<br/>
+PI+0x30 ptr), then <code>free</code>s the EC at PI+0x18. That final <code>free</code> is what<br/>
+confirms the suspended-path EC is heap-allocated.</li>
+</ul></div>
+<div class="el-p"><p><strong>Implication for anyone hand-building an EC (e.g. a JIT deopt path):</strong><br/>
+transfer <code>cache</code>/<code>cache_key</code>/<code>dot</code>/<code>locals</code>/<code>stack</code> <strong>without</strong> an extra<br/>
+inc-ref - the interpreter’s own teardown releases them exactly once. Only<br/>
+<em>borrowed</em> values (proc args copied in without an inc-ref) need an inc-ref<br/>
+before handoff, or the interpreter’s teardown double-frees them. This was the<br/>
+root cause of a real <code>dmeow</code> bug - see <a href="../../reference/vm/runtime_semantics" class="internal internal-link" data-slug="reference/vm/runtime_semantics">runtime_semantics.md</a>.</p></div>
+<div class="el-h2"><h2 id="exec_call_flags-bits-0x18-windows--0x17-linux" data-heading="exec_call_flags bits (+0x18 Windows / +0x17 Linux)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>exec_call_flags</code> bits (+0x18 Windows / +0x17 Linux)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#exec_call_flags-bits-0x18-windows--0x17-linux" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Bit</th><th>Value</th><th>Meaning</th><th>Set</th><th>Cleared</th></tr></thead><tbody><tr><td>0</td><td><code>0x1</code></td><td>Call dispatch active</td><td>CALL (<code>0x29</code>) handler <code>0x1484C3</code>; CALLNR (<code>0x2A</code>) <code>0x148529</code>; nested-proc exec phase <code>0x13DFE2</code>; spawn chain <code>0x1536C5</code> - all immediately before dispatching a child proc</td><td>CALL/CALLNR return <code>0x148504</code>/<code>0x14853D</code>; nested-proc return <code>0x13E01E</code>; post-spawn-dispatch <code>0x15370B</code></td></tr><tr><td>1</td><td><code>0x2</code></td><td>Snapshot flag</td><td><code>snapshot_proc_with_optional_callers</code> <code>0x1553E9</code> marks a freshly-cloned EC as a snapshot</td><td>n/a - snapshot ECs are freed, not cleared</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Addresses are 516.1669 Windows. Reader:<br/>
+<code>snapshot_proc_with_optional_callers</code> <code>0x1553FA</code> tests the <em>parent</em> EC’s bit 0.<br/>
+If set, the parent is mid-call when the child suspends, so the snapshot recurses<br/>
+upward through the whole caller chain.</p></div>
+<div class="el-h2"><h2 id="what-readers-do-with-filename" data-heading="What readers do with filename"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What readers do with <code>filename</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-readers-do-with-filename" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-blockquote"><blockquote>
+<p>Applies to: 516.1687, Windows and Linux. Measured 2026-10-10, not read from<br/>
+disassembly.</p>
+</blockquote></div>
+<div class="el-p"><p>Measured by giving a hand-built frame (one of <code>dmeow</code>’s sleep frames) a chosen<br/>
+<code>filename</code> and reading it back three ways: <code>callee.file</code> from a <code>caller</code> walk<br/>
+while the frame is mid-call, then, after BYOND copied the frame for a sleep<br/>
+and the interpreter finished the copy, the <code>runtime error:</code> printout when the<br/>
+copy raises and <code>exception.file</code> / <code>.line</code> in a <code>catch</code>. All three agreed on<br/>
+the name, and Windows and Linux gave the same output line for line.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th><code>filename</code></th><th>Name shown</th><th>Line in the printout and the exception</th></tr></thead><tbody><tr><td><code>0xFFFF</code></td><td>none</td><td><strong>none</strong>: the printout drops its whole <code>source file:</code> line and <code>exception.line</code> reads empty</td></tr><tr><td><code>1</code> (a real id)</td><td>that string (<code>Exit</code> in the probe world)</td><td>yes</td></tr><tr><td><code>0x80000001</code></td><td>empty</td><td>yes</td></tr><tr><td><code>0xFFFFF0</code></td><td>empty</td><td>yes</td></tr><tr><td><code>0x7FFFFFFF</code></td><td>empty</td><td>yes</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>0x8000FFFF</code> read as an empty name too, from a <code>caller</code> walk only, in a world<br/>
+built without debug info. Whether <code>0xFFFF</code> also hides <code>callee.line</code> was not<br/>
+measured: the frame’s line was 0 in that run.</p></div>
+<div class="el-p"><p>So:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>All 32 bits are read.</strong> <code>0x80000001</code> did not show string 1’s text.</li>
+<li><span class="list-bullet"></span><strong>An id past the end of the string table is an empty name, not a crash.</strong><br/>
+Which function does the check was not traced. <code>get_string_table_entry</code><br/>
+handing back its empty placeholder (<a href="../../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>, the <code>Glue</code><br/>
+row) would explain it.</li>
+<li><span class="list-bullet"></span><strong><code>0xFFFF</code> alone means “no file”, and takes the line with it.</strong> Any other<br/>
+value keeps the line.</li>
+</ul></div>
+<div class="el-p"><p><code>dmeow</code> relies on the third point: a frame it builds for a compiled proc with<br/>
+no line markers (a world without debug info) holds <code>0xFFFF</code>, never 0, because<br/>
+string 0 is a real id. It writes nothing else into <code>filename</code>; its frames carry<br/>
+the real id at all times (<a href="../../jit/dmeow_commands" class="internal internal-link broken" data-slug="jit/dmeow_commands" data-filtered="ExplicitPublish">dmeow_commands.md</a> § “Resuming woken<br/>
+frames”).</p></div>
+<div class="el-h2"><h2 id="background-flag-0x72-windows--0x6e-linux" data-heading="Background flag (+0x72 Windows / +0x6E Linux)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Background flag (+0x72 Windows / +0x6E Linux)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#background-flag-0x72-windows--0x6e-linux" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Set</strong> at proc entry when the procdef’s flag word has <code>0x100</code>, i.e. DM’s<br/>
+<code>set background = 1</code>: <code>test dword ptr [eax+14h], 100h</code> then<br/>
+<code>mov byte ptr [ecx+72h], 1</code> (<code>0x164667</code>/<code>0x164676</code> @1669 Win);<br/>
+<code>mov byte ptr [ebx+6Eh], 1</code> (<code>0x3A3F28</code> @1681 Lin).</li>
+<li><span class="list-bullet"></span><strong>Read on re-entry</strong>, resuming an existing EC rather than making a fresh<br/>
+call: if set, <code>jnz_lchk_loop_count</code> is overwritten with <code>10</code> and<br/>
+<code>loop_timeout</code> is re-armed from <code>TimeLib::NowPlus()</code><br/>
+(<code>0x1641FA</code>..<code>0x164227</code> @1669 Win).</li>
+<li><span class="list-bullet"></span><strong>Read on every loop back-edge</strong> once the counter reaches zero: a background<br/>
+proc checks <code>TimeLib::IsPassed(loop_timeout)</code> instead of erroring<br/>
+(<code>0x38665A</code>..<code>0x386673</code> @1681 Lin).</li>
+</ul></div>
+<div class="el-p"><p>So a background proc is budgeted by wall clock and a foreground proc by an<br/>
+iteration counter. Anyone hand-building an EC that sets this flag must also<br/>
+seed <code>jnz_lchk_loop_count</code> and <code>loop_timeout</code>, or the “Infinite loop suspected”<br/>
+guard fires after 10 iterations. <code>dmeow</code> zero-inits its EC, so the flag is 0<br/>
+and the <code>world.loop_checks</code> seed survives untouched.</p></div>
+<div class="el-h2"><h2 data-heading="No &quot;paused&quot; byte" id="no-paused-byte"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>No “paused” byte<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#no-paused-byte" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>There is no separate <code>paused</code> field. The <code>u32</code> <code>jnz_lchk_loop_count</code> occupies<br/>
++0x6C..+0x6F (Windows), and byte +0x6E is its third byte - always 0 while the<br/>
+counter is &lt;= 255. An exhaustive binary search found zero byte-level writes to<br/>
+<code>[reg+0x6E]</code> anywhere in 516.1669 Windows. “Paused” is tracked by<br/>
+<code>not_suspended</code> (0 = suspended), cleared at <code>0x155370</code>/<code>0x1553CE</code> on<br/>
+sleep/suspend. <code>auxtools</code>’ <code>ExecutionContext</code> (<code>auxtools/src/raw_types/procs.rs</code> in the<br/>
+<code>tooling/auxtools</code> checkout) declares no <code>paused</code> byte either: <code>infinite_loop_count</code> is followed by<br/>
+<code>not_suspended</code>.</p></div>
+<div class="el-h3"><h3 id="both-maps-carry-to-5161688-5161689-5161690-and-5161694-unchanged" data-heading="Both maps carry to 516.1688, 516.1689, 516.1690 and 516.1694 unchanged"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Both maps carry to 516.1688, 516.1689, 516.1690 and 516.1694 unchanged<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#both-maps-carry-to-5161688-5161689-5161690-and-5161694-unchanged" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>All four are bug-fix builds, and nothing here moved. Each was checked by<br/>
+diffing code against the build before it, not by re-reading every field.</p></div>
+<div class="el-p"><p><strong>516.1694 against 516.1690:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Both platforms:</strong> BinDiff of 1690 against 1694 (<code>byondcore.dll</code> and<br/>
+<code>libbyond.so</code>) plus a full normalized instruction-hash sweep of Windows<br/>
+1694 showed no changes in <code>clone_proc_context_snapshot</code>, <code>runtime_error</code>, or<br/>
+any ExecutionContext / ProcInstance / ThrowHandler layout code. Every recipe<br/>
+that reads an EC field resolves to the 1690 value (<code>verify-recipes</code> on 1694,<br/>
+both platforms), and <code>datum-refscanner</code> passed live on 516.1694 Windows<br/>
+(including suspended procs, operand stack and cache register tests).</li>
+</ul></div>
+<div class="el-p"><p><strong>516.1690 against 516.1689:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Both platforms:</strong> <code>clone_proc_context_snapshot</code> (<code>0x155A60</code> W, <code>0x375390</code><br/>
+L on 1690) still allocates 0x98 / 0x94 bytes for this struct and 0x90 for the<br/>
+<code>ProcInstance</code>, and reads and writes every field at the same offset as 1689’s.<br/>
+The one difference is the catch-frame node it copies: 16 bytes with <code>next</code> at<br/>
+<code>+12</code>, where 1689’s was 12 bytes with <code>next</code> at <code>+8</code><br/>
+(<a href="../../reference/structs/iterator_and_catch#throwhandler-on-5161690" class="internal internal-link alias" data-slug="reference/structs/iterator_and_catch">reference/structs/iterator_and_catch.md > ThrowHandler on 516.1690</a>).</li>
+<li><span class="list-bullet"></span><strong>Both platforms:</strong> <code>runtime_error</code> reads <code>parent_context</code> (<code>+0x04</code>),<br/>
+<code>filename</code>, <code>line</code>, <code>bytecode</code>, <code>bytecode_offset</code>, <code>exception_state</code> and<br/>
+<code>throw_handler</code> at the 1689 offsets.</li>
+<li><span class="list-bullet"></span><strong>Whole image:</strong> BinDiff left 18 Windows and 7 Linux functions with no 1689<br/>
+partner, and of the matched ones 87 Windows and 100 Linux changed their<br/>
+instruction count. Every<br/>
+recipe that reads an EC field resolved to the 1689 value<br/>
+(<code>verify-recipes</code> on 1690).</li>
+</ul></div>
+<div class="el-p"><p><strong>516.1689 against 516.1688:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Whole image:</strong> comparing every function’s instructions with addresses<br/>
+masked out, 46 of 10,938 Windows functions and 61 of 12,069 Linux ones have<br/>
+no identical partner in 1689. A field that moved would change every function<br/>
+that reads it; <code>current_execution_context</code> alone is read from 86 Windows<br/>
+functions.</li>
+<li><span class="list-bullet"></span><strong>Windows:</strong> 390 of the 397 opcode handlers make the same small-displacement<br/>
+field accesses, count for count. The seven that differ are <code>Turn</code>, which got<br/>
+1689’s <code>turn()</code> overload fix, and the six that end in the <code>call_ext</code> exit<br/>
+path (<code>CallLib</code>, <code>CallLibArgList</code>, <code>CallExtLoaded</code>, <code>CallExtLoadedArgList</code>,<br/>
+<code>CallName</code>, <code>CallNameArgList</code>). The offsets they use are the same ones. The<br/>
+two size sites sit in functions that are instruction-identical to 1688’s:<br/>
+<code>memset(EC+8, 0, 0x90)</code> at <code>0x164B8D</code> and <code>malloc(0x98)</code> at <code>0x155655</code>.</li>
+<li><span class="list-bullet"></span><strong>Both platforms:</strong> <code>clone_proc_context_snapshot</code> (<code>0x1555D0</code> W, <code>0x373700</code><br/>
+L on 1689), which copies every field of this struct and of the<br/>
+<code>ProcInstance</code>, is instruction-identical to 1688’s.</li>
+<li><span class="list-bullet"></span><code>exec_proc</code>’s own stack frame is 0x20 bytes smaller on Windows and 0x30<br/>
+bytes bigger on Linux. That moves its locals, not this struct.</li>
+</ul></div>
+<div class="el-p"><p><strong>516.1688 against 516.1687:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Windows:</strong> 394 of the 397 opcode handlers are instruction-identical once<br/>
+call targets and shifted code addresses are masked out. The three that differ<br/>
+are <code>ListSet</code> and <code>Index</code>, which got 1688’s list-write refcount fix, and<br/>
+<code>Clamp</code>, whose only change is one extra alignment <code>nop</code> (checked with<br/>
+<code>scripts/opcode_asm.py</code>). Their EC<br/>
+accesses (<code>+0x14</code>, <code>+0x40</code>, <code>+0x46</code>) are unchanged. The two size sites are the<br/>
+same instructions 0x20 and 0x30 later: <code>memset(EC+8, 0, 0x90)</code> at <code>0x1649AD</code><br/>
+and <code>malloc(0x98)</code> at <code>0x155475</code>.</li>
+<li><span class="list-bullet"></span><strong>Linux:</strong> <code>exec_proc</code> makes the same small-displacement field reads 1687 does,<br/>
+count for count, except for one extra read each of <code>+0x3C</code> (stack) and <code>+0x42</code><br/>
+(stack size), from the same list-write fix. <code>clone_proc_context_snapshot</code><br/>
+(<code>0x370A60</code> on 1688) is instruction-identical to 1687’s, all 284 instructions.</li>
+</ul></div>
+<div class="el-p"><p>Note the Linux column has a real field at +0x6E - the background flag - because<br/>
+every field from <code>cache</code> onward is 4 bytes lower there. The two are unrelated;<br/>
+do not carry the Windows “nothing at +0x6E” result across platforms.</p></div>
+<div class="el-h2"><h2 id="version-notes" data-heading="Version notes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Version notes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#version-notes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Windows 516.1669, 516.1684, 516.1685, 516.1687, 516.1688, 516.1689, 516.1690<br/>
+and 516.1694 all measure 152; Linux 516.1659, 516.1681, 516.1685 and 516.1687<br/>
+all measure 148, and 1688, 1689, 1690 and 1694 copy the same way (see “Both<br/>
+maps carry to 516.1688, 516.1689, 516.1690 and 516.1694 unchanged”). Each set<br/>
+covers both<br/>
+ends of its platform’s supported range plus a middle build, and 1684 is included<br/>
+on purpose because it is where the <code>Client</code> struct churns<br/>
+(<a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>) - the EC does not move with it. No size change<br/>
+anywhere in the supported range.</p></div>
+<div class="el-p"><p>516.1686 is worth calling out because it <em>does</em> churn this area of the image -<br/>
+it rewrote the obj-type accessors’ prologues and moved the list table and its<br/>
+count (<a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>). The EC and <code>ProcInstance</code> are untouched<br/>
+by that: 1687 was read field by field and matches 1669 exactly.</p></div>
+<div class="el-p"><p><a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a> carries a 1667/1668 row claiming the struct grew<br/>
+from 160 to 164 bytes. Its absolute numbers are the <code>auxtools</code> padding<br/>
+artifacts described under “Size”. The <em>delta</em> is separately contradicted on Linux:<br/>
+516.1659 is pre-1668 and measures the same 148 as 516.1685. Do not derive the<br/>
+pre-1668 size by subtraction from these numbers.</p></div>
+<div class="el-h3"><h3 id="windows-pre-1668-the-fields-do-move" data-heading="Windows pre-1668: the fields do move"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Windows pre-1668: the fields do move<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#windows-pre-1668-the-fields-do-move" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>Windows 516.1659 uses the Linux field offsets.</strong> Four fields, each exactly 4<br/>
+bytes lower than 516.1669 Windows:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>field</th><th>Win 1659</th><th>Win 1669+</th><th>Lin</th></tr></thead><tbody><tr><td><code>stack</code></td><td>+0x3C</td><td>+0x40</td><td>+0x3C</td></tr><tr><td><code>stack_size</code></td><td>+0x42</td><td>+0x46</td><td>+0x42</td></tr><tr><td><code>loop_count</code> seed</td><td>+0x68</td><td>+0x6C</td><td>+0x68</td></tr><tr><td><code>background</code></td><td>+0x6E</td><td>+0x72</td><td>+0x6E</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two independent readings, neither from a decompiler:</p></div>
+<div class="el-ol"><ol>
+<li>The <code>values_cut_over</code> handler block reads <code>[edi+0x42]</code> / <code>[edi+0x3C]</code> on 1659<br/>
+where 1669 reads <code>[edi+0x46]</code> / <code>[edi+0x40]</code>. A <code>byond_scan</code> mask that<br/>
+pins those bytes matches every build except 1659<br/>
+(<a href="../../anchoring/runtime_scanner" class="internal internal-link" data-slug="anchoring/runtime_scanner">runtime_scanner.md</a>).</li>
+<li>The context-enter function at RVA <code>0x161E80</code> tests <code>byte [ecx+0x6E]</code> for<br/>
+<code>background</code> and writes the loop seed to <code>[ecx+0x68]</code>, against <code>+0x72</code> /<br/>
+<code>+0x6C</code> on 1669.</li>
+</ol></div>
+<div class="el-p"><p>So something really did move between 1659 and 1669, consistent with the<br/>
+1667/1668 row’s <em>direction</em> even though its absolute numbers are junk. <strong>The<br/>
+total size at 1659 is still unmeasured</strong> - four fields shifting by 4 strongly<br/>
+implies 148, but that has not been read off a <code>memset</code>/<code>rep stosd</code> the way the<br/>
+in-range sizes were, so it stays in<br/>
+<a href="../../reference/structs/verification_queue" class="internal internal-link broken" data-slug="reference/structs/verification_queue" data-filtered="ExplicitPublish">verification_queue.md</a> rather than being asserted here.</p></div>
+<div class="el-h2"><h2 id="provenance-notes--corrections-to-older-forks" data-heading="Provenance notes / corrections to older forks"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Provenance notes / corrections to older forks<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#provenance-notes--corrections-to-older-forks" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p>The <code>ss220</code> <code>auxtools</code> fork placed the SetCache register at +0x20/+0x24; IDA<br/>
+confirms +0x1C/+0x24 on Windows. What <code>ss220</code> called<br/>
+<code>cached_values (*mut Value)</code> at +0x28 is actually <code>cache_key</code>’s data half.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><code>unk_9</code> (the tail region from +0x70) does not run to 0xA4. It is the source<br/>
+of the wrong 164-byte size; see “Size”.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><code>ThrowHandler</code> is 12 bytes (<code>operator new(12)</code> in the Try handler, and<br/>
+<code>operator delete(node, 0xC)</code> in the Linux unwind at <code>0x38663B</code>), not 8 as<br/>
+<code>ss220</code> claimed - see <a href="../../reference/structs/iterator_and_catch" class="internal internal-link" data-slug="reference/structs/iterator_and_catch">iterator_and_catch.md</a>.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><code>dmeow</code>’s functional-level map (cache/cache_key/dot Values, +0x2C unrefcounted<br/>
+8 bytes) and the IDA static map (decoding those same 8 bytes as two<br/>
+live-frame pointers) agree completely on <em>offsets</em> once merged - <code>dmeow</code> just<br/>
+didn’t decode the sub-fields, since its deopt path never needs to.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>+0x2C / +0x30 are not cache slots</strong>, despite their former names<br/>
+<code>cache_ptr_A</code>/<code>cache_ptr_B</code>. Reading them as “the live cache slot opcode<br/>
+handlers read/write” invites a JIT to mirror an atom check’s operand transfer<br/>
+into the DM cache register. Three checks on 516.1669 Windows: (a) handlers reach the real cache registers directly as <code>[edi+1Ch]</code><br/>
+(41 sites) and <code>[edi+24h]</code> (3 sites), in the classic load-old / store-new /<br/>
+release-old shape - opcode <code>0x15C</code> loads the old at <code>0x145BED</code> and stores the<br/>
+new at <code>0x145BF3</code>; (b) EC+0x2C and +0x30 are <strong>written once</strong> in the<br/>
+<code>exec_proc</code> prologue (<code>0x13DE61</code>..<code>0x13DE73</code>) and never read back anywhere in<br/>
+any of <code>exec_proc</code>’s three chunks; (c) <code>ExecutionContext_dtor</code> releases +0x1C,<br/>
++0x24, +0x34 and +0x5C and <strong>nothing</strong> at +0x2C/+0x30, which is what you would<br/>
+expect of a non-owning pointer into someone else’s frame. The slot they point<br/>
+at is the generic popped-operand scratch that the ordinary binary operators<br/>
+use too (opcode <code>0x37</code> at <code>0x13E0F9</code> pops its rhs into the very same<br/>
+<code>[ebp-278h]</code>).</p>
+<p><strong>Both counts are scoped to <code>exec_proc</code>, and that scope is the point.</strong><br/>
+<code>[edi+24h]</code> is exactly 3 inside <code>exec_proc</code>’s three chunks. Image-wide the EC<br/>
+field has <strong>13</strong> sites in 5 functions: those 3, five in the variable-kind<br/>
+getter <code>sub_1305A0</code>, three in the setter <code>sub_12FF60</code>, the dtor’s release at<br/>
+<code>0x158B68</code>, and <code>clone_proc_context_snapshot</code>’s inc-ref at <code>0x1552D0</code>. That 13<br/>
+is a floor: the scan traced the EC from <code>current_execution_context</code>, so any<br/>
+function receiving it as an argument and not hand-checked would be missed.</p>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p><strong>Both scratch fields have readers outside <code>exec_proc</code>.</strong> The “written once,<br/>
+never read” result above is scoped to <code>exec_proc</code>:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p><strong>+0x2C is live.</strong> The two out-of-line variable-kind dispatchers read it<br/>
+constantly - at least 23 sites in <code>sub_1305A0</code> and 9 in <code>sub_12FF60</code>, in a<br/>
+read-modify-write shape over the slot it names (<code>0x13071A</code>, <code>0x130754</code>,<br/>
+<code>0x1308C3</code> and others). Publishing the pointer is the whole point of the<br/>
+field. The <code>0xFFE3</code> cases are the clearest pair: the getter writes<br/>
+<code>cache_key</code> out through it at <code>0x1306F1</code>, the setter reads a Value back in<br/>
+through it at <code>0x130038</code> before storing to <code>[ebx+24h]</code> at <code>0x130046</code>.</p>
+</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>
+<p><strong>+0x30 has readers too.</strong> They are easy to miss, because both receive the<br/>
+EC as an argument and a scan that traces it from<br/>
+<code>current_execution_context</code> never sees them. Read on 516.1687, both<br/>
+platforms (Win +0x30, Lin +0x2C), by reading every <code>[reg+30h]</code> in the<br/>
+image and opening the callers:</p>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Two walkers dereference it</strong> when non-null, as a <code>Value*</code>:<br/>
+<code>sub_10172080</code> (Win) / <code>sub_36F670</code> (Lin) hands it to the reference<br/>
+callback, and <code>sub_10156060</code> (Win) / the scan inlined into <code>erasure</code><br/>
+(Lin) reads two words through it and zeroes them on a match. The first<br/>
+is reached for the live chain, every <code>suspended_procs</code> entry and one more<br/>
+table, so a parked frame is walked on the next hard delete. <code>scratch_ptr_A</code><br/>
+gets the same treatment in both.</li>
+<li><span class="list-bullet"></span><strong><code>clone_proc_context_snapshot</code> zeroes both scratch fields on the copy</strong>,<br/>
+right after its bulk copy (Win <code>0x10155475</code>, Lin <code>0x372F4F</code>/<code>0x372F59</code>).<br/>
+Anything put there on a frame BYOND then parks is gone.</li>
+<li><span class="list-bullet"></span><strong><code>exec_proc</code> writes both on every entry</strong>, a resume of a parked copy<br/>
+included, before <code>call_server_record_proc</code> runs (Win <code>0x1013E7E3</code>, hook<br/>
+at <code>0x1013E9EA</code>). The one way past the write is the re-entry after a<br/>
+caught C++ exception, which skips the hook too.</li>
+</ul>
+<p>So the field cannot carry a tag across a park and resume, and a non-null<br/>
+value there must be a valid pointer to 8 readable and writable bytes.<br/>
+Neither list is complete: the scan was image-wide, but pointers arriving<br/>
+through memory and indexed forms are invisible to it, and about 50 hits in<br/>
+functions with no link to an EC were not opened.</p>
+</li>
+</ul>
+<p>No opcode family has been shown to use <code>scratch_ptr_B</code>.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p>The IDA type <code>BYOND1669_ExecutionContextPost1668</code> stores 164 as its size and<br/>
+should not be trusted for it, the same way <code>BYOND1669_ProcInstance</code> (148)<br/>
+should not. A stored type’s size is not independent of the layout errors<br/>
+inside that type. Its <code>+0x5C..+0x67</code> region also carries <code>ss220</code>-era field<br/>
+names (<code>unk_3</code>, <code>unk_4[3]</code>, <code>iterator_filtered_type</code> at <code>+0x63</code>, three loose<br/>
+bytes) instead of <code>iterator_filter_type</code> (Value at <code>+0x5C</code>) and<br/>
+<code>iterator_filter_bitflags</code> (<code>u32</code> at <code>+0x64</code>). Read the disassembly.</p>
+</li>
+</ul></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#size" data-for="size">Size</a></li><li class="depth-0"><a href="#ground-truth-sources" data-for="ground-truth-sources">Ground-truth sources</a></li><li class="depth-0"><a href="#base-layout" data-for="base-layout">Base layout</a></li><li class="depth-1"><a href="#the-windows-map-transfers-to-5161687-unchanged" data-for="the-windows-map-transfers-to-5161687-unchanged">The Windows map transfers to 516.1687 unchanged</a></li><li class="depth-1"><a href="#linux-evidence-5161681" data-for="linux-evidence-5161681">Linux evidence, 516.1681</a></li><li class="depth-1"><a href="#the-1681-map-transfers-to-5161687-unchanged" data-for="the-1681-map-transfers-to-5161687-unchanged">The 1681 map transfers to 516.1687 unchanged</a></li><li class="depth-1"><a href="#linux-exec_proc-calling-convention" data-for="linux-exec_proc-calling-convention">Linux exec_proc calling convention</a></li><li class="depth-0"><a href="#owned-value-inventory-dtors-release-set" data-for="owned-value-inventory-dtors-release-set">Owned-Value inventory (dtor’s release set)</a></li><li class="depth-0"><a href="#exec_call_flags-bits-0x18-windows--0x17-linux" data-for="exec_call_flags-bits-0x18-windows--0x17-linux">exec_call_flags bits (+0x18 Windows / +0x17 Linux)</a></li><li class="depth-0"><a href="#what-readers-do-with-filename" data-for="what-readers-do-with-filename">What readers do with filename</a></li><li class="depth-0"><a href="#background-flag-0x72-windows--0x6e-linux" data-for="background-flag-0x72-windows--0x6e-linux">Background flag (+0x72 Windows / +0x6E Linux)</a></li><li class="depth-0"><a href="#no-paused-byte" data-for="no-paused-byte">No “paused” byte</a></li><li class="depth-1"><a href="#both-maps-carry-to-5161688-5161689-5161690-and-5161694-unchanged" data-for="both-maps-carry-to-5161688-5161689-5161690-and-5161694-unchanged">Both maps carry to 516.1688, 516.1689, 516.1690 and 516.1694 unchanged</a></li><li class="depth-0"><a href="#version-notes" data-for="version-notes">Version notes</a></li><li class="depth-1"><a href="#windows-pre-1668-the-fields-do-move" data-for="windows-pre-1668-the-fields-do-move">Windows pre-1668: the fields do move</a></li><li class="depth-0"><a href="#provenance-notes--corrections-to-older-forks" data-for="provenance-notes--corrections-to-older-forks">Provenance notes / corrections to older forks</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../anchoring/anchoring_strategies" class="internal">Anchoring &amp; Re-targeting Strategies for Future BYOND Versions</a></li><li><a href="../../anchoring/runtime_scanner" class="internal">Runtime scanner (byond_scan)</a></li><li><a href="../../jit/dmeow_current_findings" class="internal">dmeow: Current Implementation Guide</a></li><li><a href="../../jit/dmeow_deopt_control_flow" class="internal">Deopt And Control Flow</a></li><li><a href="../../memory/get_server_mem_usage_analysis" class="internal">DungServer::GetServerMemUsage - Analysis (516.1669 / 516.1685 Windows)</a></li><li><a href="../../memory/refcount_builtin_visibility" class="internal">What DM's refcount() actually counts</a></li><li><a href="../../reference/structs/iterator_and_catch" class="internal">Iterator Stack, Iterator Kinds, and Catch Frames</a></li><li><a href="../../reference/structs/linux_instance_bytes" class="internal">Linux Instance Byte Formulas (libbyond.so)</a></li><li><a href="../../reference/structs/proc_instance" class="internal">ProcInstance (PI)</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../../reference/version_splits" class="internal">Version Split Points</a></li><li><a href="../../reference/vm/cache_registers" class="internal">The cache registers and how they are saved</a></li><li><a href="../../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../../reference/vm/execution_model" class="internal">DreamMaker VM Mental Model</a></li><li><a href="../../reference/vm/opcodes" class="internal">Opcodes</a></li><li><a href="../../reference/vm/runtime_semantics" class="internal">Runtime Ownership / Refcount Semantics</a></li><li><a href="../../reference/vm/type_predicates" class="internal">Type-check predicates - what each is*() accepts</a></li><li><a href="../../structs/byond_proc_frame_layout" class="internal">BYOND ProcInstance / ExecutionContext Frame Layout (516.1669)</a></li><li><a href="../../vm/readme" class="internal">VM - DreamMaker Virtual Machine Architecture</a></li><li><a href="../../vm/exec_proc_architecture" class="internal">exec_proc Architecture - BYOND 516.1669</a></li><li><a href="../../vm/sleep_and_suspend" class="internal">How BYOND Parks and Restarts a Proc</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>
