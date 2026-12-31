@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>exec_proc Architecture - BYOND 516.1669</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="exec_proc Architecture - BYOND 516.1669"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-07T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="exec_proc Architecture - BYOND 516.1669"/><meta name="twitter:description" content="exec_proc at RVA 0x13DDB0 is the complete DreamMaker VM bytecode interpreter for BYOND 516.1669."/><meta property="og:description" content="exec_proc at RVA 0x13DDB0 is the complete DreamMaker VM bytecode interpreter for BYOND 516.1669."/><meta property="og:image:alt" content="exec_proc at RVA 0x13DDB0 is the complete DreamMaker VM bytecode interpreter for BYOND 516.1669."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/vm/exec_proc_architecture"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/vm/exec_proc_architecture"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/vm/exec_proc_architecture"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="exec_proc at RVA 0x13DDB0 is the complete DreamMaker VM bytecode interpreter for BYOND 516.1669."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="vm/exec_proc_architecture" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-90" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-90" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>exec_proc Architecture - BYOND 516.1669</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">exec_proc Architecture - BYOND 516.1669</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-07</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/structs/execution_context" class="internal internal-link note-properties-link">reference/structs/execution_context.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/vm/execution_model" class="internal internal-link note-properties-link">reference/vm/execution_model.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../vm/sleep_and_suspend" class="internal internal-link note-properties-link">vm/sleep_and_suspend.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-07T00:00:00.000Z">Dec 07, 2026</time><span>28 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><code>exec_proc</code> at RVA <code>0x13DDB0</code> is the complete DreamMaker VM bytecode interpreter for<br/>
+BYOND 516.1669. It is a single monolithic function containing ~22,847 instructions<br/>
+across ~90 KB of code. This document is derived from targeted disassembly of each<br/>
+major region.</p></div>
+<div class="el-p"><p>Hex-Rays <em>can</em> decompile it (verified 2026-08-09), but not at defaults: it fails<br/>
+<code>MERR_FUNCSIZE</code> (90566 bytes > the 64 KB <code>MAX_FUNCSIZE</code> default). Bump the config<br/>
+(<code>ida_hexrays.change_hexrays_config(&quot;MAX_FUNCSIZE = 1024&quot;)</code>), <code>mark_cfunc_dirty</code> to<br/>
+drop the cached failure, then decompile - takes ~4 minutes, ~17K lines of pseudocode.<br/>
+Even then, treat it as an audit aid, not ground truth: it came back with 399<br/>
+warnings, including two <code>WARN_OPT_VALRNG</code> (Hex-Rays <em>deleted</em> real machine code on<br/>
+value-range grounds) and <code>WARN_NO_SAVE_REST</code> for both <code>ebp</code> and <code>edi</code> at entry<br/>
+(shaky frame reconstruction function-wide). Prefer<br/>
+<code>disassemble_function</code>/<code>decode_instructions</code> on specific address ranges for<br/>
+anything load-bearing; the disassembly is the audit trail this document is built<br/>
+from.</p></div>
+<div class="el-p"><p>Addresses below are module-relative offsets for Windows 516.1669. Add the<br/>
+actual load base for process addresses; do not add a base when using an IDA<br/>
+database already rebased to zero. IDA labels use the names in that database.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="quick-reference" data-heading="Quick Reference"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Quick Reference<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#quick-reference" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Region</th><th>Address range</th><th>Purpose</th></tr></thead><tbody><tr><td>Prologue</td><td><code>0x13DDB0</code>-<code>0x13DDEC</code></td><td>Stack alignment, SEH install, cookie</td></tr><tr><td>First-pass init</td><td><code>0x13DDF2</code>-<code>0x13DE3F</code></td><td>Load proc arg, zero locals, check nested block</td></tr><tr><td>Init loop header</td><td><code>0x13DE40</code></td><td>Resume check; jumps here on re-entry</td></tr><tr><td>Context init</td><td><code>0x13DE4F</code>-<code>0x13DE73</code></td><td><code>ExecutionContext_init</code> sets up <code>ExecutionContext</code></td></tr><tr><td>Crash-trace enter</td><td><code>0x13DE76</code>-<code>0x13DEA3</code></td><td>Optional “calling %s()” log</td></tr><tr><td>Recursion check</td><td><code>0x13DEA4</code>-<code>0x13DED6</code></td><td>Decrement call counter; bail if limit hit</td></tr><tr><td>CPU-time check</td><td><code>0x13DEDB</code>-<code>0x13DFD3</code></td><td>Sample CPU clock for profiling</td></tr><tr><td>Nested-proc exec</td><td><code>0x13DFD8</code>-<code>0x13E082</code></td><td>Execute/free pre-built block; crash trace enter</td></tr><tr><td>Dispatch entry</td><td><code>0x13E082</code>-<code>0x13E092</code></td><td>Load frame locals; set <code>edi = current_context</code></td></tr><tr><td>VM dispatch loop</td><td><code>vm_dispatch_loop</code>-<code>0x13E0B2</code></td><td>Read opcode → bounds-check → jump via table</td></tr><tr><td>Opcode handlers</td><td><code>0x13E0B9</code>-<code>~0x1534F5</code></td><td>397 inline handler blocks</td></tr><tr><td><code>catch (DMException&amp;)</code> handler</td><td><code>0x153586</code>-<code>0x15373D</code></td><td>MSVC catch block: error, scheduler-yield, and <code>try</code>/<code>catch</code> dispatch</td></tr><tr><td>Catch continuations</td><td><code>after_spawn_or_call_resume</code>, <code>after_exception_call_resume</code></td><td>Where execution continues after the catch block; jump to End or the init loop</td></tr><tr><td>End handler</td><td><code>0x153741</code>-<code>0x15399A</code></td><td>Proc exit: timing, context teardown, callback</td></tr><tr><td>Epilogue</td><td><code>0x15399B</code>-<code>0x1539B4</code></td><td>SEH restore, cookie check, <code>retn</code></td></tr><tr><td>DM exception paths</td><td><code>0x1539B5</code>+</td><td><code>_CxxThrowException</code> sites for <code>DMException</code></td></tr></tbody></table></div></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="globals" data-heading="Globals"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Globals<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#globals" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Symbol</th><th>Purpose</th></tr></thead><tbody><tr><td><code>current_execution_context</code></td><td><code>ExecutionContext*</code> for the active proc</td></tr><tr><td><code>call_depth_counter</code></td><td>Call-depth counter (<code>u16</code>; decremented at entry, incremented at exit)</td></tr><tr><td><code>proc_queue_head</code></td><td>Top of the stack of native-call state objects (<code>HardCodedProcState</code>); <code>exec_proc</code> saves it and restores it on unwind. See <a href="../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a></td></tr><tr><td><code>pending_nested_proc_count</code></td><td>Pending nested-proc counter</td></tr><tr><td><code>dm_exception_pending</code></td><td>Set while a runtime error is on its way to an ancestor frame’s <code>try</code>; see Phase 16</td></tr><tr><td><code>pending_dm_exception_tag</code> / <code>pending_dm_exception_data</code></td><td>Pending <code>DMException</code> tag/data</td></tr><tr><td><code>world_flags</code></td><td>The world’s compiled flags word (<a href="../reference/symbols/globals" class="internal internal-link" data-slug="reference/symbols/globals">globals.md</a>); bit <code>0x10000</code> enables CPU profiling, bit <code>0x2</code> disables recursion guard. IDA’s 1669 database, which the listings below come from, calls it <code>Character</code></td></tr><tr><td><code>?byond_crash_trace@@3HA</code></td><td>Non-zero enables “calling/exiting %s()” trace</td></tr></tbody></table></div></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="executioncontext-struct" data-heading="ExecutionContext Struct"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>ExecutionContext Struct<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#executioncontext-struct" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Use <a href="../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a> for the canonical layout and<br/>
+<a href="../reference/vm/cache_registers" class="internal internal-link" data-slug="reference/vm/cache_registers">cache_registers.md</a> for the cache semantics. The walkthrough<br/>
+below retains instruction addresses as evidence, not a second layout table.</p></div>
+<div class="el-p"><p>Fresh calls build the context in the interpreter’s C frame. The two owned<br/>
+cache Values are distinct from the pointers into temporary C-frame scratch<br/>
+storage: the live cache is in the context, not only on the C stack.</p></div>
+<div class="el-h2"><h2 id="phase-by-phase-walkthrough" data-heading="Phase-by-Phase Walkthrough"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase-by-Phase Walkthrough<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-by-phase-walkthrough" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="phase-1---prologue-0x13ddb0-0x13ddec" data-heading="Phase 1 - Prologue (0x13DDB0-0x13DDEC)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 1 - Prologue (<code>0x13DDB0</code>-<code>0x13DDEC</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-1---prologue-0x13ddb0-0x13ddec" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13DDB0</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">ebx</span>          <span data-token-type="comment">; save caller's esp</span></span>
+<span data-line><span data-token-type="address">0x13DDB1</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ebx</span><span data-token-type="punctuation">,</span> <span data-token-type="register">esp</span></span>
+<span data-line><span data-token-type="address">0x13DDB3</span>  <span data-token-type="mnemonic">sub</span>     <span data-token-type="register">esp</span><span data-token-type="punctuation">,</span> <span data-token-type="value">8</span></span>
+<span data-line><span data-token-type="address">0x13DDB6</span>  <span data-token-type="mnemonic">and</span>     <span data-token-type="register">esp</span><span data-token-type="punctuation">,</span> <span data-token-type="value">0FFFFFFF8h</span>   <span data-token-type="comment">; 8-byte align for SSE movlpd</span></span>
+<span data-line><span data-token-type="address">0x13DDB9</span>  <span data-token-type="mnemonic">add</span>     <span data-token-type="register">esp</span><span data-token-type="punctuation">,</span> <span data-token-type="value">4</span></span>
+<span data-line><span data-token-type="address">0x13DDBC</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">ebp</span></span>
+<span data-line><span data-token-type="address">0x13DDBD</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ebp</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebx</span><span data-token-type="punctuation">+</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>     <span data-token-type="comment">; original ebp from caller</span></span>
+<span data-line><span data-token-type="address">0x13DDC0</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">esp</span><span data-token-type="punctuation">+</span><span data-token-type="value">0Ch</span><span data-token-type="punctuation">+</span><span data-token-type="important">var_8</span><span data-token-type="punctuation">],</span> <span data-token-type="register">ebp</span></span>
+<span data-line><span data-token-type="address">0x13DDC4</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ebp</span><span data-token-type="punctuation">,</span> <span data-token-type="register">esp</span></span>
+<span data-line><span data-token-type="address">0x13DDC6</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="value">0FFFFFFFFh</span>       <span data-token-type="comment">; SEH try-level = -1 (unguarded)</span></span>
+<span data-line><span data-token-type="address">0x13DDC8</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="keyword">offset</span> <span data-token-type="function">loc_392570</span> <span data-token-type="comment">; SEH filter</span></span>
+<span data-line><span data-token-type="address">0x13DDCD</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="keyword">large</span> <span data-token-type="register">fs</span><span data-token-type="punctuation">:</span><span data-token-type="value">0</span></span>
+<span data-line><span data-token-type="address">0x13DDD3</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">eax</span>              <span data-token-type="comment">; chain prev EH record</span></span>
+<span data-line><span data-token-type="address">0x13DDD4</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">ecx</span></span>
+<span data-line><span data-token-type="address">0x13DDD5</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">ebx</span></span>
+<span data-line><span data-token-type="address">0x13DDD6</span>  <span data-token-type="mnemonic">sub</span>     <span data-token-type="register">esp</span><span data-token-type="punctuation">,</span> <span data-token-type="value">980h</span>        <span data-token-type="comment">; 0x980 = 2432 bytes of locals</span></span>
+<span data-line><span data-token-type="address">0x13DDDC</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="function">___security_cookie</span></span>
+<span data-line><span data-token-type="address">0x13DDE1</span>  <span data-token-type="mnemonic">xor</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="register">ebp</span></span>
+<span data-line><span data-token-type="address">0x13DDE3</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">1Ch</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>   <span data-token-type="comment">; stack cookie</span></span>
+<span data-line><span data-token-type="address">0x13DDE6</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">esi</span></span>
+<span data-line><span data-token-type="address">0x13DDE7</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">edi</span></span>
+<span data-line><span data-token-type="address">0x13DDE8</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">eax</span>              <span data-token-type="comment">; (saved for SEH chain)</span></span>
+<span data-line><span data-token-type="address">0x13DDE9</span>  <span data-token-type="mnemonic">lea</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">0Ch</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x13DDEC</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="keyword">large</span> <span data-token-type="register">fs</span><span data-token-type="punctuation">:</span><span data-token-type="value">0</span><span data-token-type="punctuation">,</span> <span data-token-type="register">eax</span>  <span data-token-type="comment">; install SEH handler</span></span></code></pre></figure></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Calling convention: <code>__cdecl</code>. <code>retn</code> at end; callers do <code>add esp, N</code>.</li>
+<li><span class="list-bullet"></span>Callee-saved: <code>ebx</code>, <code>ebp</code>, <code>esi</code>, <code>edi</code> (all pushed/popped). Volatile: <code>eax</code>, <code>ecx</code>, <code>edx</code>.</li>
+<li><span class="list-bullet"></span>Total frame depth: ~2,500 bytes.</li>
+<li><span class="list-bullet"></span>SSE alignment: the <code>and esp, 0FFFFFFF8h; add esp, 4</code> sequence aligns to 8 bytes for<br/>
+<code>movlpd</code>/<code>movss</code> used in floating-point value handling.</li>
+<li><span class="list-bullet"></span>MSVC toolchain: confirmed by <code>___security_cookie</code>, <code>@__security_check_cookie@4</code>,<br/>
+<code>__CxxFrameHandler3</code>, <code>_CxxThrowException</code>.</li>
+</ul></div>
+<div class="el-h3"><h3 id="phase-2---first-pass-init-0x13ddf2-0x13de3f" data-heading="Phase 2 - First-Pass Init (0x13DDF2-0x13DE3F)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 2 - First-Pass Init (<code>0x13DDF2</code>-<code>0x13DE3F</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-2---first-pass-init-0x13ddf2-0x13de3f" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13DDF5</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">esi</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebx</span><span data-token-type="punctuation">+</span><span data-token-type="value">8</span><span data-token-type="punctuation">]</span>      <span data-token-type="comment">; esi = arg_4 = ProcCallBlock* / ProcInstance*</span></span>
+<span data-line><span data-token-type="address">0x13DDF8</span>  <span data-token-type="mnemonic">xor</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="register">eax</span></span>
+<span data-line><span data-token-type="address">0x13DDFA</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2D8h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>   <span data-token-type="comment">; zero &quot;nested block&quot; local</span></span>
+<span data-line><span data-token-type="address">0x13DE00</span>  <span data-token-type="mnemonic">xorps</span>   <span data-token-type="register">xmm0</span><span data-token-type="punctuation">,</span> <span data-token-type="register">xmm0</span>        <span data-token-type="comment">; zero xmm0 for cache initialization</span></span>
+<span data-line><span data-token-type="address">0x13DE03</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> proc_queue_head <span data-token-type="comment">; save current context-queue head</span></span>
+<span data-line><span data-token-type="address">0x13DE08</span>  <span data-token-type="mnemonic">movlpd</span>  <span data-token-type="keyword">qword</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">278h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">xmm0</span> <span data-token-type="comment">; zero cache value A</span></span>
+<span data-line><span data-token-type="address">0x13DE10</span>  <span data-token-type="mnemonic">movlpd</span>  <span data-token-type="keyword">qword</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">280h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">xmm0</span> <span data-token-type="comment">; zero cache value B</span></span>
+<span data-line><span data-token-type="address">0x13DE18</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2C8h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>   <span data-token-type="comment">; saved proc_queue_head</span></span>
+<span data-line><span data-token-type="address">0x13DE1E</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">esi</span><span data-token-type="punctuation">+</span><span data-token-type="value">18h</span><span data-token-type="punctuation">]</span>    <span data-token-type="comment">; esi+0x18 = nested context block ptr?</span></span>
+<span data-line><span data-token-type="address">0x13DE27</span>  <span data-token-type="mnemonic">test</span>    <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="register">eax</span></span>
+<span data-line><span data-token-type="address">0x13DE29</span>  <span data-token-type="mnemonic">jz</span>      <span data-token-type="function">loc_13DE3A</span>        <span data-token-type="comment">; no nested block</span></span>
+<span data-line><span data-token-type="address">0x13DE2B</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x13DE2E</span>  <span data-token-type="mnemonic">test</span>    <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="register">eax</span></span>
+<span data-line><span data-token-type="address">0x13DE30</span>  <span data-token-type="mnemonic">jz</span>      <span data-token-type="function">loc_13DE3A</span></span>
+<span data-line><span data-token-type="address">0x13DE32</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x13DE34</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2D8h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>   <span data-token-type="comment">; store nested block for later exec</span></span>
+<span data-line><span data-token-type="address">0x13DE3A</span>  <span data-token-type="mnemonic">xor</span>     <span data-token-type="register">al</span><span data-token-type="punctuation">,</span> <span data-token-type="register">al</span>            <span data-token-type="comment">; clear resume flag</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>esi</code> is the first (and likely only explicit) argument: a <code>ProcCallBlock</code> / <code>ProcInstance</code><br/>
+pointer at <code>[ebx+8]</code> (second argument on caller’s stack). <code>[esi+0x18]</code> is a pointer to a<br/>
+pre-built nested execution block; if present, it is stashed for deferred execution in Phase 8.</p></div>
+<div class="el-p"><p>The two xmm0 zeroes initialize two frame-local <code>Value</code> scratch slots that popped operands<br/>
+pass through. They are not the cache registers, which live in the context itself<br/>
+(<a href="../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a>, <code>cache</code> and <code>cache_key</code>).</p></div>
+<div class="el-h3"><h3 id="phase-3---init-loop-header-0x13de40" data-heading="Phase 3 - Init Loop Header (0x13DE40)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 3 - Init Loop Header (<code>0x13DE40</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-3---init-loop-header-0x13de40" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13DE40</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="keyword">dword</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">4</span><span data-token-type="punctuation">],</span> <span data-token-type="value">0</span>   <span data-token-type="comment">; SEH try-level = 0 (guarded)</span></span>
+<span data-line><span data-token-type="address">0x13DE47</span>  <span data-token-type="mnemonic">test</span>    <span data-token-type="register">al</span><span data-token-type="punctuation">,</span> <span data-token-type="register">al</span></span>
+<span data-line><span data-token-type="address">0x13DE49</span>  <span data-token-type="mnemonic">jnz</span>     <span data-token-type="function">dispatch_entry</span>              <span data-token-type="comment">; resuming after exception? skip to dispatch</span></span>
+<span data-line><span data-token-type="address">0x13DE4F</span>  <span data-token-type="mnemonic">lea</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">990h</span><span data-token-type="punctuation">]</span>         <span data-token-type="comment">; &amp;local_context_buffer</span></span>
+<span data-line><span data-token-type="address">0x13DE55</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">eax</span></span>
+<span data-line><span data-token-type="address">0x13DE56</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">esi</span>                     <span data-token-type="comment">; ProcCallBlock*</span></span>
+<span data-line><span data-token-type="address">0x13DE57</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">ExecutionContext_init</span>              <span data-token-type="comment">; initialize ExecutionContext</span></span></code></pre></figure></div>
+<div class="el-p"><p>This label is where <code>after_exception_call_resume</code> jumps once a DM <code>catch</code> block has been<br/>
+entered (see Phase 12). The <code>al</code> test distinguishes a fresh call (al=0) from re-entering<br/>
+the same frame after a catch (al≠0).</p></div>
+<div class="el-h3"><h3 id="phase-4---context-initialization-executioncontext_init" data-heading="Phase 4 - Context Initialization (ExecutionContext_init)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 4 - Context Initialization (<code>ExecutionContext_init</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-4---context-initialization-executioncontext_init" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>ExecutionContext_init(proc_call_block, local_context_buf)</code> sets up the <code>ExecutionContext</code> for this<br/>
+invocation. Key actions:</p></div>
+<div class="el-ol"><ol>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>If the block already has a pre-allocated <code>ExecutionContext</code> at <code>[edi+0x18]</code>:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Set <code>context->parent_context = current_execution_context</code></li>
+<li><span class="list-bullet"></span>Set <code>current_execution_context = context</code></li>
+<li><span class="list-bullet"></span>Skip allocation</li>
+</ul>
+</li>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Otherwise allocate a new context, <code>memset(context+8, 0, 0x90)</code>, then:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>context->proc_instance = block</code></li>
+<li><span class="list-bullet"></span><code>context->parent_context = current_execution_context</code></li>
+<li><span class="list-bullet"></span><code>current_execution_context = context</code></li>
+<li><span class="list-bullet"></span><code>context->bytecode = proc_def->bytecode</code></li>
+<li><span class="list-bullet"></span><code>context->filename = 0xFFFF</code> (unset)</li>
+</ul>
+</li>
+<li>Allocate <code>locals</code> array via <code>Value_array_alloc</code> (growable BYOND value array)</li>
+<li>Copy call arguments into locals, matching by name/position</li>
+<li>Allocate <code>stack</code> array via <code>Value_stack_alloc</code></li>
+<li>If <code>proc_def->flags &amp; 0x100</code> (DM’s <code>set background = 1</code>): set <code>context->background = 1</code>,<br/>
+overwrite <code>jnz_lchk_loop_count</code> with <strong>10</strong>, and arm<br/>
+<code>context->loop_timeout = NowPlus(stru_42B2E4)</code>. Otherwise seed<br/>
+<code>jnz_lchk_loop_count</code> from <code>world.loop_checks</code>. See<br/>
+<a href="../reference/structs/execution_context#background-flag-0x72-windows--0x6e-linux" class="internal internal-link alias" data-slug="reference/structs/execution_context">reference/structs/execution_context.md > Background flag (+0x72 Windows / +0x6E Linux)</a>. The same branch runs on the restart path, which is why a hand-built<br/>
+background frame must seed both fields: <a href="../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a> § “Restart”</li>
+<li>If <code>Character &amp; 0x10000</code> (CPU profiling): record <code>TimeLib::CpuClock()</code> and<br/>
+<code>TimeLib::Now()</code> into <code>context+0x80/0x84</code> and <code>context+0x78/0x7C</code></li>
+</ol></div>
+<div class="el-p"><p>After <code>ExecutionContext_init</code> returns, exec_proc publishes the addresses of the two<br/>
+frame-local scratch slots:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13DE61</span>  <span data-token-type="mnemonic">lea</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">278h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x13DE6A</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">2Ch</span><span data-token-type="punctuation">],</span> <span data-token-type="register">ecx</span>    <span data-token-type="comment">; context->scratch_ptr_A = &amp;frame_scratch_A</span></span>
+<span data-line><span data-token-type="address">0x13DE6D</span>  <span data-token-type="mnemonic">lea</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">280h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x13DE73</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">30h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">ecx</span>    <span data-token-type="comment">; context->scratch_ptr_B = &amp;frame_scratch_B</span></span></code></pre></figure></div>
+<div class="el-p"><p>On 516.1687 Windows the pair is at <code>0x1013E7DA</code> / <code>0x1013E7E3</code>, and it runs on<br/>
+every entry, a resume of a parked copy included.</p></div>
+<div class="el-p"><p>These are not cache pointers. Handlers reach the cache registers directly in the<br/>
+context, and <code>exec_proc</code> never reads these two back; the out-of-line variable getter and<br/>
+setter use <code>scratch_ptr_A</code>. Other functions do read both: the reference walkers<br/>
+dereference them when non-null (<a href="../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a> § “Provenance<br/>
+notes / corrections to older forks”). Evidence: <a href="../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a><br/>
+§ “Provenance notes / corrections to older forks”.</p></div>
+<div class="el-h3"><h3 id="phase-5---crash-trace-logging-0x13de76-0x13dea3" data-heading="Phase 5 - Crash-Trace Logging (0x13DE76-0x13DEA3)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 5 - Crash-Trace Logging (<code>0x13DE76</code>-<code>0x13DEA3</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-5---crash-trace-logging-0x13de76-0x13dea3" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13DE76</span>  <span data-token-type="mnemonic">cmp</span>     byond_crash_trace<span data-token-type="punctuation">,</span> <span data-token-type="value">0</span></span>
+<span data-line><span data-token-type="address">0x13DE7D</span>  <span data-token-type="mnemonic">jz</span>      <span data-token-type="function">loc_13DEA4</span>          <span data-token-type="comment">; skip if not tracing</span></span>
+<span data-line>         <span data-token-type="comment">; resolve proc name and call InternalCrashTraceMsg(&quot;calling %s()\n&quot;, name)</span></span></code></pre></figure></div>
+<div class="el-p"><p>When <code>byond_crash_trace</code> is non-zero BYOND logs every proc call and exit to an internal<br/>
+trace buffer. This assists in diagnosing crash stacks.</p></div>
+<div class="el-h3"><h3 id="phase-6---recursion-check-0x13dea4-0x13ded6" data-heading="Phase 6 - Recursion Check (0x13DEA4-0x13DED6)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 6 - Recursion Check (<code>0x13DEA4</code>-<code>0x13DED6</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-6---recursion-check-0x13dea4-0x13ded6" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13DEA4</span>  <span data-token-type="mnemonic">add</span>     call_depth_counter<span data-token-type="punctuation">,</span> <span data-token-type="value">0FFFFh</span>  <span data-token-type="comment">; call_depth_counter -= 1 (u16 wraparound)</span></span>
+<span data-line><span data-token-type="address">0x13DEAC</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> Character</span>
+<span data-line><span data-token-type="address">0x13DEB1</span>  <span data-token-type="mnemonic">jnz</span>     <span data-token-type="function">loc_13DEDB</span>           <span data-token-type="comment">; counter didn't hit zero, skip check</span></span>
+<span data-line><span data-token-type="address">0x13DEB3</span>  <span data-token-type="mnemonic">test</span>    <span data-token-type="register">al</span><span data-token-type="punctuation">,</span> <span data-token-type="value">2</span>                <span data-token-type="comment">; Character &amp; 0x2 disables the guard</span></span>
+<span data-line><span data-token-type="address">0x13DEB5</span>  <span data-token-type="mnemonic">jnz</span>     <span data-token-type="function">loc_13DEDB</span></span>
+<span data-line><span data-token-type="address">0x13DEB7</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">check_exec_budget</span>           <span data-token-type="comment">; ancestor-try walk, see below</span></span>
+<span data-line><span data-token-type="address">0x13DEBC</span>  <span data-token-type="mnemonic">test</span>    <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="register">eax</span></span>
+<span data-line><span data-token-type="address">0x13DEBE</span>  <span data-token-type="mnemonic">jnz</span>     <span data-token-type="function">loc_13DEC9</span></span>
+<span data-line><span data-token-type="address">0x13DEC0</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">eax</span></span>
+<span data-line><span data-token-type="address">0x13DEC1</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">format_recursion_error</span>           <span data-token-type="comment">; counts the frame chain depth into a global</span></span>
+<span data-line><span data-token-type="address">0x13DEC9</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="keyword">offset</span> <span data-token-type="property">aMaximumRecursi_0</span>  <span data-token-type="comment">; &quot;Maximum recursion level reached...&quot;</span></span>
+<span data-line><span data-token-type="address">0x13DECE</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">emit_runtime_error</span>           <span data-token-type="comment">; emit runtime error</span></span>
+<span data-line><span data-token-type="address">0x13DED6</span>  <span data-token-type="mnemonic">jmp</span>     <span data-token-type="function">end_handler</span>           <span data-token-type="comment">; jump to End handler (bail out)</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>call_depth_counter</code> is a global <code>u16</code> recursion budget, not a depth that wraps.<br/>
+It starts at a fixed value in <code>.data</code> - 200 on Windows and 400 on Linux at<br/>
+516.1687 - and nothing writes it at runtime except <code>exec_proc</code> itself. Each proc<br/>
+entry decrements it and each exit increments it. When the decrement lands on 0<br/>
+and <code>Character &amp; 0x2</code> (<code>world.loop_checks = 0</code>) is not set, the guard fires.<br/>
+<strong>Both branches raise</strong>; the <code>jnz</code> only skips <code>format_recursion_error</code>, it does<br/>
+not mean “limit not yet hit”. Read on 1687: the helper<br/>
+named <code>check_exec_budget</code> here is the same ancestor-<code>try</code> walk the no-catch path<br/>
+below uses (1687 W <code>sub_134120</code>). The error jumps directly to the End handler,<br/>
+which still runs the exit increment. The byond_scan recipe<br/>
+<code>call_depth_counter</code> resolves the address from this decrement on every local<br/>
+build, and dmeow counts compiled frames against it so compiled recursion stops<br/>
+at the same depth.</p></div>
+<div class="el-h3"><h3 id="phase-7---cpu-time-check-0x13dedb-0x13dfd3" data-heading="Phase 7 - CPU Time Check (0x13DEDB-0x13DFD3)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 7 - CPU Time Check (<code>0x13DEDB</code>-<code>0x13DFD3</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-7---cpu-time-check-0x13dedb-0x13dfd3" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Entered only when <code>Character &amp; 0x10000</code> (CPU profiling flag):</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13DEE6</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">CpuClock</span><span data-token-type="punctuation">()</span>           <span data-token-type="comment">; snapshot CPU time at entry</span></span>
+<span data-line><span data-token-type="address">0x13DEF4</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>        <span data-token-type="comment">; parent context</span></span>
+<span data-line>         <span data-token-type="comment">; if parent context exists:</span></span>
+<span data-line><span data-token-type="address">0x13DF09</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="punctuation">[</span><span data-token-type="register">ecx</span><span data-token-type="punctuation">]</span>               <span data-token-type="comment">; push proc_instance</span></span>
+<span data-line><span data-token-type="address">0x13DF0B</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">get_proc_stats_block</span>          <span data-token-type="comment">; get ProcInstance stats block</span></span>
+<span data-line>         <span data-token-type="comment">; if stats block non-null:</span></span>
+<span data-line>         <span data-token-type="comment">;   accumulated_cpu += (CpuClock_now - context->cpu_start)</span></span>
+<span data-line>         <span data-token-type="comment">;   if check_wall_clock_threshold() (threshold check): update wall-clock delta too</span></span>
+<span data-line><span data-token-type="address">0x13DFB0</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">88h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">esi</span>      <span data-token-type="comment">; context->cpu_start.tv_sec = now.tv_sec</span></span>
+<span data-line><span data-token-type="address">0x13DFB6</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">8Ch</span><span data-token-type="punctuation">],</span> <span data-token-type="register">edi</span>      <span data-token-type="comment">; context->cpu_start.tv_usec = now.tv_usec</span></span></code></pre></figure></div>
+<div class="el-p"><p>Timing data flows: wall-clock <code>timeval</code> at <code>+0x78/0x7C</code>, CPU <code>timeval</code> at <code>+0x80/0x84</code>,<br/>
+accumulated elapsed CPU <code>timeval</code> at <code>+0x88/0x8C</code>. The sampling logic calls<br/>
+<code>TimeLib::TimeMinus</code> + <code>TimeLib::TimePlus</code> to accumulate deltas.</p></div>
+<div class="el-p"><p>If the wall-clock start at <code>context+0x78</code> is zero, it records <code>TimeLib::Now()</code> as the<br/>
+first-ever wall-clock start for this context.</p></div>
+<div class="el-h3"><h3 id="phase-8---nested-proc-execution-0x13dfd8-0x13e082" data-heading="Phase 8 - Nested-Proc Execution (0x13DFD8-0x13E082)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 8 - Nested-Proc Execution (<code>0x13DFD8</code>-<code>0x13E082</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-8---nested-proc-execution-0x13dfd8-0x13e082" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>When a pre-built block (<code>[ebp-2D8h]</code> from Phase 2) is present:</p></div>
+<div class="el-pre"><pre><code>0x13DFD8  mov     esi, [ebp-2D8h]
+0x13DFE0  jz      loc_13E050           ; no block → check string-type proc
+0x13DFE2  or      dword ptr [eax+18h], 1  ; set &quot;nested&quot; flag on context
+0x13DFE6  test    byte ptr [esi+4], 4  ; block->flags &amp; 4 = &quot;synchronous callback&quot;
+0x13DFED  call    exec_proc            ; self-recursive call with the block
+         ; ...or the other branch:
+0x13DFF7  call    exec_proc            ; self-recursive call
+0x13DFFC  add     esp, 4
+0x13DFFF  push    edx
+0x13E000  push    eax
+0x13E001  call    nested_exec_post_process           ; post-exec result processing
+0x13E009  push    esi
+0x13E00A  call    free                 ; free the block
+0x13E01E  and     dword ptr [edi+18h], 0FFFFFFFEh  ; clear &quot;nested&quot; flag
+0x13E019  mov     eax, pending_nested_proc_count
+0x13E022  test    eax, eax
+0x13E024  jz      loc_13E031           ; no pending sub-procs → check for more
+0x13E026  dec     eax
+0x13E027  mov     pending_nested_proc_count, eax    ; --pending counter
+0x13E02C  jmp     op_000_End           ; go through End handler
+</code></pre></div>
+<div class="el-p"><p>If no block: check whether the frame’s <code>src</code> Value carries tag <code>0x22</code> - the<br/>
+placeholder <code>erase_ref</code> writes over a hard-deleted datum. If so, diverge to<br/>
+<code>end_handler</code> (End/exit path) directly.</p></div>
+<div class="el-div"><div class="callout note" data-callout="note"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner"><code>22h</code> is a Value tag, not a <code>'&quot;'</code> character.</div></div><div class="callout-content">
+<p>IDA prints the immediate<br/>
+with a <code>; '&quot;'</code> character comment, which reads like “the proc’s name starts<br/>
+with a quote”. It is a Value tag on <code>ProcInstance+0x10</code>. Eleven sites in<br/>
+516.1669 W test it, all of them refusing to park or continue a frame whose<br/>
+<code>src</code> was erased - full inventory in <a href="../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a> § “Frames that<br/>
+cannot be parked”.</p>
+</div></div></div>
+<div class="el-h3"><h3 id="phase-9---dispatch-entry-0x13e082-0x13e092" data-heading="Phase 9 - Dispatch Entry (0x13E082-0x13E092)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 9 - Dispatch Entry (<code>0x13E082</code>-<code>0x13E092</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-9---dispatch-entry-0x13e082-0x13e092" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13E082</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2DCh</span><span data-token-type="punctuation">]</span>      <span data-token-type="comment">; reload frame-local state</span></span>
+<span data-line><span data-token-type="address">0x13E088</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">edi</span><span data-token-type="punctuation">,</span> current_execution_context  <span data-token-type="comment">; edi = context for entire dispatch loop</span></span>
+<span data-line><span data-token-type="address">0x13E08E</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2B8h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>edi</code> is loaded here and kept as the context pointer register for the entire dispatch<br/>
+loop. All opcode handlers that need <code>current_execution_context</code> read <code>edi</code> directly<br/>
+without reloading the global (except after calls that may switch context).</p></div>
+<div class="el-h3"><h3 id="phase-10---vm-dispatch-loop-vm_dispatch_loop-0x13e0b2" data-heading="Phase 10 - VM Dispatch Loop (vm_dispatch_loop-0x13E0B2)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 10 - VM Dispatch Loop (<code>vm_dispatch_loop</code>-<code>0x13E0B2</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-10---vm-dispatch-loop-vm_dispatch_loop-0x13e0b2" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><pre><code>0x13E094  movzx   eax, word ptr [edi+14h]  ; eax = context->bytecode_offset (u16)
+0x13E098  mov     ecx, [edi+10h]           ; ecx = context->bytecode (u32*)
+0x13E09B  mov     esi, eax                 ; esi = bytecode_offset
+0x13E09D  mov     edx, [ecx+esi*4]         ; edx = bytecode[offset] = opcode
+0x13E0A0  mov     [ebp-284h], edx          ; save opcode for error reporting
+0x13E0A6  cmp     edx, 18Ch                ; 0x18C = max valid opcode
+0x13E0AC  ja      bad_instruction_default  ; unsigned > 0x18C → bad
+0x13E0B2  jmp     ds:opcode_dispatch_table[edx*4]  ; dispatch
+</code></pre></div>
+<div class="el-p"><p>Pattern notes:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>movzx</code> on <code>bytecode_offset</code> enforces the u16 range: offsets > 65535 cannot occur.</li>
+<li><span class="list-bullet"></span><code>cmp edx, 18Ch; ja</code> is the classic unsigned range-check trick: catches both underflow<br/>
+(sign-extended negative opcode word would be huge unsigned) and overflow in one branch.</li>
+<li><span class="list-bullet"></span><code>opcode_dispatch_table</code>: 397 × 4-byte absolute pointers, indexed by opcode.</li>
+<li><span class="list-bullet"></span><code>bad_instruction_default</code>: prints <code>&quot;BYOND Error: bad instruction: %hu&quot;</code>.</li>
+</ul></div>
+<div class="el-h3"><h3 id="phase-11---opcode-handlers" data-heading="Phase 11 - Opcode Handlers"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 11 - Opcode Handlers<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-11---opcode-handlers" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Each handler occupies one or more inline basic blocks and ends with one of:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>jmp vm_dispatch_loop</code> - advance to next instruction (most common)</li>
+<li><span class="list-bullet"></span><code>jmp op_000_End</code> - exit this proc</li>
+<li><span class="list-bullet"></span><code>throw</code> (through <code>runtime_error</code> and friends) - lands in the <code>catch (DMException&amp;)</code> block, Phase 12</li>
+</ul></div>
+<div class="el-h4"><h4 id="handler-complexity-categories" data-heading="Handler complexity categories"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Handler complexity categories<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#handler-complexity-categories" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Category</th><th>Size</th><th>Characteristics</th><th>Examples</th></tr></thead><tbody><tr><td><strong>Tiny</strong></td><td>3-6 insn</td><td>No calls, no branches</td><td><code>DbgFile</code> (0x84), <code>DbgLine</code> (0x85), <code>IncCallerChainPreserveDepth</code> (0xA3), <code>DecCallerChainPreserveDepth</code> (0xA4)</td></tr><tr><td><strong>Small</strong></td><td>10-30 insn</td><td>1-2 helper calls</td><td><code>IsType</code> (0x7D), <code>Not</code> (0x38), <code>Cmp</code> (0x39)</td></tr><tr><td><strong>Medium</strong></td><td>30-100 insn</td><td>Helper calls + conditionals</td><td><code>PushVal</code> (0x60), arithmetic, string ops</td></tr><tr><td><strong>Large</strong></td><td>100-500+ insn</td><td>Loops, multiple subcalls</td><td><code>New</code> (0x01), <code>Call</code> (0x0C), <code>Sound</code> ops, <code>ForList</code> init</td></tr><tr><td><strong>Out-of-line</strong></td><td>Separate function</td><td>Own SEH frame</td><td>Sound constructor (<code>sub_16A830</code>)</td></tr></tbody></table></div></div>
+<div class="el-h4"><h4 id="dbgfile-opcode-0x84---confirmed-tiny-handler" data-heading="DbgFile (opcode 0x84) - confirmed tiny handler:"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>DbgFile (opcode <code>0x84</code>) - confirmed tiny handler:<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#dbgfile-opcode-0x84---confirmed-tiny-handler" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13E0B9</span>  <span data-token-type="mnemonic">inc</span>     <span data-token-type="register">eax</span>               <span data-token-type="comment">; offset + 1</span></span>
+<span data-line><span data-token-type="address">0x13E0BA</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">14h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">ax</span>     <span data-token-type="comment">; context->bytecode_offset = offset + 1</span></span>
+<span data-line><span data-token-type="address">0x13E0BE</span>  <span data-token-type="mnemonic">movzx</span>   <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="register">ax</span></span>
+<span data-line><span data-token-type="address">0x13E0C1</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">10h</span><span data-token-type="punctuation">]</span>    <span data-token-type="comment">; eax = bytecode</span></span>
+<span data-line><span data-token-type="address">0x13E0C4</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="register">ecx</span><span data-token-type="punctuation">*</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>  <span data-token-type="comment">; eax = bytecode[offset+1] = string_id</span></span>
+<span data-line><span data-token-type="address">0x13E0C7</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">8</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>      <span data-token-type="comment">; context->filename = string_id</span></span>
+<span data-line><span data-token-type="address">0x13E0CA</span>  <span data-token-type="mnemonic">inc</span>     <span data-token-type="keyword">word</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">14h</span><span data-token-type="punctuation">]</span><span data-token-type="comment">; offset + 2</span></span>
+<span data-line><span data-token-type="address">0x13E0CE</span>  <span data-token-type="mnemonic">jmp</span>     <span data-token-type="keyword">short</span> <span data-token-type="function">vm_dispatch_loop</span></span></code></pre></figure></div>
+<div class="el-h4"><h4 id="dbgline-opcode-0x85---same-pattern-stores-to-context-line-at-0x0c" data-heading="DbgLine (opcode 0x85) - same pattern, stores to context->line at +0x0C."><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>DbgLine (opcode <code>0x85</code>) - same pattern, stores to <code>context->line</code> at <code>+0x0C</code>.<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#dbgline-opcode-0x85---same-pattern-stores-to-context-line-at-0x0c" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-h4"><h4 id="inccallerchainpreservedepth--deccallerchainpreservedepth-opcodes-0xa30xa4---tiny-caller-chain-snapshot-counter-on-context0x71" data-heading="IncCallerChainPreserveDepth / DecCallerChainPreserveDepth (opcodes 0xA3/0xA4) - tiny caller-chain snapshot counter on context+0x71:"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>IncCallerChainPreserveDepth / DecCallerChainPreserveDepth (opcodes <code>0xA3</code>/<code>0xA4</code>) - tiny caller-chain snapshot counter on <code>context+0x71</code>:<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#inccallerchainpreservedepth--deccallerchainpreservedepth-opcodes-0xa30xa4---tiny-caller-chain-snapshot-counter-on-context0x71" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x13E0E7</span>  <span data-token-type="mnemonic">inc</span>     <span data-token-type="keyword">byte</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">71h</span><span data-token-type="punctuation">]</span><span data-token-type="comment">; context byte at +0x71</span></span>
+<span data-line><span data-token-type="address">0x13E0EA</span>  <span data-token-type="mnemonic">inc</span>     <span data-token-type="keyword">word</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">14h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x13E0EE</span>  <span data-token-type="mnemonic">jmp</span>     <span data-token-type="keyword">short</span> <span data-token-type="function">vm_dispatch_loop</span></span>
+<span data-line> </span>
+<span data-line><span data-token-type="address">0x13E0F0</span>  <span data-token-type="mnemonic">dec</span>     <span data-token-type="keyword">byte</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">71h</span><span data-token-type="punctuation">]</span><span data-token-type="comment">; context byte at +0x71</span></span>
+<span data-line><span data-token-type="address">0x13E0F3</span>  <span data-token-type="mnemonic">inc</span>     <span data-token-type="keyword">word</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">14h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x13E0F7</span>  <span data-token-type="mnemonic">jmp</span>     <span data-token-type="keyword">short</span> <span data-token-type="function">vm_dispatch_loop</span></span></code></pre></figure></div>
+<div class="el-p"><p>The only confirmed 516.1669 reader is <code>snapshot_proc_with_optional_callers</code><br/>
+(<code>0x155400</code>). When a proc is cloned for sleep/async waiting/pending operations,<br/>
+a nonzero parent EC+0x71 forces recursive caller-chain snapshotting; otherwise<br/>
+the recursion requires the current proc metadata flag bit <code>0x04</code>. These names<br/>
+are inferred from VM behavior. <code>dmasm</code> calls the pair<br/>
+<code>WaitforBegin</code>/<code>WaitforEnd</code>, after the old <code>waitfor</code> block statement that emits<br/>
+them (<a href="../vm/sleep_and_suspend#what-this-means-for-a-jit" class="internal internal-link alias" data-slug="vm/sleep_and_suspend">vm/sleep_and_suspend.md > What this means for a JIT</a>).</p></div>
+<div class="el-h4"><h4 id="stack-pop-pattern-eg-opcode-0x37-0xc7-etc" data-heading="Stack-pop pattern (e.g., opcode 0x37, 0xC7, etc.):"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Stack-pop pattern (e.g., opcode <code>0x37</code>, <code>0xC7</code>, etc.):<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#stack-pop-pattern-eg-opcode-0x37-0xc7-etc" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="value">0FFFFh</span></span>
+<span data-line><span data-token-type="mnemonic">add</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">46h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">ax</span>           <span data-token-type="comment">; context->stack_size -= 1 (u16, 0xFFFF = -1)</span></span>
+<span data-line><span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">40h</span><span data-token-type="punctuation">]</span>          <span data-token-type="comment">; context->stack</span></span>
+<span data-line><span data-token-type="mnemonic">movzx</span>   <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="keyword">word</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">46h</span><span data-token-type="punctuation">]</span> <span data-token-type="comment">; new stack_size</span></span>
+<span data-line><span data-token-type="mnemonic">mov</span>     <span data-token-type="register">edx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="register">ecx</span><span data-token-type="punctuation">*</span><span data-token-type="value">8</span><span data-token-type="punctuation">]</span>        <span data-token-type="comment">; popped_value.tag</span></span>
+<span data-line><span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="register">ecx</span><span data-token-type="punctuation">*</span><span data-token-type="value">8</span><span data-token-type="punctuation">+</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>      <span data-token-type="comment">; popped_value.data</span></span></code></pre></figure></div>
+<div class="el-p"><p>Values on the stack are 8-byte pairs (<code>tag: u32, data: u32</code>) indexed by <code>stack_size</code>.</p></div>
+<div class="el-h3"><h3 id="phase-12---spawncall-chain-handling-0x153586-0x15373d" data-heading="Phase 12 - Spawn/Call Chain Handling (0x153586-0x15373D)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 12 - Spawn/Call Chain Handling (<code>0x153586</code>-<code>0x15373D</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-12---spawncall-chain-handling-0x153586-0x15373d" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>This region is a C++ <code>catch (DMException&amp;)</code> block, not a “resume-address<br/>
+trampoline” that returns to <code>exec_proc</code>’s caller.</strong> The evidence, 516.1669 Windows: the MSVC <code>HandlerType</code> record at<br/>
+<code>.rdata</code> <code>0x3DB900</code> has adjectives <code>8</code> (catch by reference), type descriptor<br/>
+<code>.?AUDMException@@</code>, catch object <code>[ebp-3D4h]</code> (read at <code>0x153589</code> below), and handler<br/>
+address <code>0x153586</code>. None of <code>exec_proc</code>’s six callers does anything with <code>eax</code> as a<br/>
+jump target; each carries on at the next instruction. 1687 W has the same shape, with<br/>
+one real <code>retn</code> (<code>0x10153CB4</code>, after the cookie check) and every other <code>retn</code> inside<br/>
+catch blocks. So <code>exec_proc</code> is an ordinary call/return function, and a DM runtime<br/>
+error thrown in its frame is caught inside it.</p></div>
+<div class="el-p"><p>Opcode handlers reach it by throwing a <code>DMException</code>.</p></div>
+<div class="el-p"><p><strong>Entry: <code>0x153586</code></strong> - saves <code>ebx</code> and <code>edi</code> from the frame:</p></div>
+<div class="el-pre"><pre><code>0x153586  mov     ebx, [ebp-14h]
+0x153589  mov     edi, [ebp-3D4h]
+0x15358F  cmp     dword ptr [edi], 1
+0x153592  jnz     loc_1535AF          ; result code != 1 → check others
+</code></pre></div>
+<div class="el-p"><p>Result code in <code>[edi]</code> drives the dispatch:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>1</code></td><td>Error path: set <code>context->exception_state = 1</code> (<code>EC+0x73</code>), then call <code>emit_runtime_error</code>. There is no <code>paused</code> field: the raw write at <code>0x15359D</code> is <code>mov byte ptr [eax+73h], 1</code>. See <a href="../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a> § “No paused byte”</td></tr><tr><td><code>0xFFFFFFFE</code></td><td>Spawn / scheduler yield: restore <code>proc_queue_head</code>, continue at <code>after_spawn_or_call_resume</code></td></tr><tr><td>Other</td><td>Check <code>context->catch_handler</code> at <code>+0x74</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Exception-call unwind path (<code>0x1535D5</code>-<code>0x153661</code>)</strong>:</p></div>
+<div class="el-p"><p>When <code>context->catch_handler</code> (<code>[edx+74h]</code>) is non-null, pops the catch frame:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Loads saved <code>bytecode_offset</code> and iterator state from the frame</li>
+<li><span class="list-bullet"></span>Unwinds the stack down to the saved stack depth</li>
+<li><span class="list-bullet"></span>Calls <code>free_catch_frame</code> (free catch-frame block)</li>
+<li><span class="list-bullet"></span>Clears the local cache values with <code>xorps xmm0, xmm0</code></li>
+<li><span class="list-bullet"></span>Sets <code>eax = offset after_exception_call_resume</code> and <code>retn</code> - returns to the caller of exec_proc who<br/>
+will land at <code>after_exception_call_resume</code> (the exception-call resume point)</li>
+</ul></div>
+<div class="el-p"><p><strong>No-catch path (<code>0x153676</code>)</strong> when this frame’s <code>catch_handler</code> is NULL. This<br/>
+is not scheduler dispatch, whatever the helper names below suggest: it decides<br/>
+where a DM runtime error goes once this frame cannot catch it. Read on 516.1687<br/>
+Windows and Linux on 2026-09-10 (Windows handler at <code>0x10153886</code>, image base<br/>
+<code>0x10000000</code>); the 1669 addresses here are from the original pass.</p></div>
+<div class="el-ol"><ol>
+<li>Restore <code>proc_queue_head</code></li>
+<li>Call <code>check_exec_budget</code>. On 1687 this is the ancestor-catch walk<br/>
+(<code>sub_10134120</code>): from <code>current_execution_context</code>, follow <code>EC+0x04</code>,<br/>
+stopping at a frame whose <code>ProcInstance+0x04</code> has bit <code>0x10</code>, and return the<br/>
+first parent with a non-null <code>+0x74</code> catch handler.</li>
+<li>If an ancestor has a catch: set <code>dm_exception_pending = 1</code>, copy the<br/>
+exception value to <code>pending_dm_exception_tag/data</code>, and end this frame<br/>
+(<code>retn</code> to the End handler). The call that ran this frame returns normally.</li>
+<li>If none does: call <code>prepare_spawn_block</code>, which on 1687 decides whether the<br/>
+world <code>Error()</code> proc should run (inferred from a proc lookup <code>(2, 0x109)</code><br/>
+gated on <code>.dmb</code> version >= <code>0x1FC</code>).</li>
+<li>If it should: the <code>spawn_proc_dispatcher</code> call is that <code>Error()</code> call, with<br/>
+<code>call_depth_counter</code> lowered by 50 around it. Then end the frame.</li>
+</ol></div>
+<div class="el-p"><p>With no <code>try</code> anywhere, the flag is never set: <code>runtime_error</code> itself has<br/>
+already printed the error (or found <code>Error()</code>) and thrown <code>(-1, null)</code>, and this<br/>
+path just ends the frame.</p></div>
+<div class="el-p"><p><strong>Catch-block exit pattern</strong> (appears at <code>0x1535BF</code>, <code>0x1536A2</code>, <code>0x1536A7</code>, <code>0x15371E</code>,<br/>
+<code>0x153738</code>):</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="keyword">offset</span> after_spawn_or_call_resume   <span data-token-type="comment">; (or after_exception_call_resume)</span></span>
+<span data-line><span data-token-type="mnemonic">retn</span></span></code></pre></figure></div>
+<div class="el-p"><p>This is how every MSVC x86 catch block ends: it returns the continuation address to<br/>
+the C++ runtime’s frame handler, which unwinds and jumps there inside the same<br/>
+<code>exec_proc</code> frame. It is not a return to <code>exec_proc</code>’s caller.</p></div>
+<div class="el-h3"><h3 id="phase-13---resume-points" data-heading="Phase 13 - Resume Points"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 13 - Resume Points<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-13---resume-points" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong><code>after_spawn_or_call_resume</code> (<code>after_spawn_or_call_resume</code>):</strong></p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x15373E</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ebx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">14h</span><span data-token-type="punctuation">]</span>   <span data-token-type="comment">; restore saved ebx</span></span>
+<span data-line><span data-token-type="address">0x153741</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">edi</span><span data-token-type="punctuation">,</span> current_execution_context</span>
+<span data-line>          <span data-token-type="comment">; fall through to End handler or re-enter via 0x13DE40</span></span></code></pre></figure></div>
+<div class="el-p"><p>After restoring <code>ebx</code> and <code>edi</code>, this location overlaps with the beginning of the End<br/>
+handler. When a spawn resumes, the call path goes through here into <code>init loop header</code><br/>
+→ dispatch loop rather than End.</p></div>
+<div class="el-p"><p><strong><code>after_exception_call_resume</code> (<code>after_exception_call_resume</code>):</strong></p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x153662</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ebx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">14h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x153665</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">al</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">285h</span><span data-token-type="punctuation">]</span>   <span data-token-type="comment">; resume flag (set to 1 by exception unwind path)</span></span>
+<span data-line><span data-token-type="address">0x15366B</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">esi</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2C0h</span><span data-token-type="punctuation">]</span>  <span data-token-type="comment">; restore esi = proc call block</span></span>
+<span data-line><span data-token-type="address">0x153671</span>  <span data-token-type="mnemonic">jmp</span>     <span data-token-type="function">init_loop_header</span>       <span data-token-type="comment">; re-enter init loop header</span></span></code></pre></figure></div>
+<div class="el-p"><p>The <code>al = 1</code> makes the init loop header skip the fresh context init and jump directly<br/>
+to dispatch entry (<code>0x13E082</code>).</p></div>
+<div class="el-h3"><h3 id="phase-14---end-handler-0x153741-0x15399a" data-heading="Phase 14 - End Handler (0x153741-0x15399A)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 14 - End Handler (<code>0x153741</code>-<code>0x15399A</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-14---end-handler-0x153741-0x15399a" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Entered via:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>jmp op_000_End</code> from opcode handlers and escape paths</li>
+<li><span class="list-bullet"></span>Fall-through from <code>after_spawn_or_call_resume</code></li>
+<li><span class="list-bullet"></span>Direct jump from recursion-limit check (Phase 6)</li>
+</ul></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x153741</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">edi</span><span data-token-type="punctuation">,</span> current_execution_context</span>
+<span data-line><span data-token-type="address">0x153747</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="keyword">dword</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">4</span><span data-token-type="punctuation">],</span> <span data-token-type="value">0FFFFFFFFh</span>   <span data-token-type="comment">; SEH try-level = -1 (unguarded)</span></span></code></pre></figure></div>
+<div class="el-p"><p><strong>Step 1: Crash-trace exit log</strong></p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x15374E</span>  <span data-token-type="mnemonic">cmp</span>     byond_crash_trace<span data-token-type="punctuation">,</span> <span data-token-type="value">0</span></span>
+<span data-line><span data-token-type="address">0x153755</span>  <span data-token-type="mnemonic">jz</span>      <span data-token-type="function">loc_15377C</span></span>
+<span data-line>          <span data-token-type="comment">; InternalCrashTraceMsg(&quot;exiting %s()\n&quot;, proc_name)</span></span></code></pre></figure></div>
+<div class="el-p"><p><strong>Step 2: Save and clear dot; restore recursion counter</strong></p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x15377C</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">34h</span><span data-token-type="punctuation">]</span>      <span data-token-type="comment">; eax = context->dot.tag</span></span>
+<span data-line><span data-token-type="address">0x15377F</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">38h</span><span data-token-type="punctuation">]</span>      <span data-token-type="comment">; ecx = context->dot.data</span></span>
+<span data-line><span data-token-type="address">0x153782</span>  <span data-token-type="mnemonic">inc</span>     call_depth_counter         <span data-token-type="comment">; ++call_depth_counter (restore slot)</span></span>
+<span data-line><span data-token-type="address">0x15378F</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2D4h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>     <span data-token-type="comment">; save dot.tag</span></span>
+<span data-line><span data-token-type="address">0x15378F</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2D0h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">ecx</span>     <span data-token-type="comment">; save dot.data</span></span>
+<span data-line><span data-token-type="address">0x153795</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">]</span>          <span data-token-type="comment">; eax = proc_instance</span></span>
+<span data-line><span data-token-type="address">0x153797</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">esi</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">24h</span><span data-token-type="punctuation">]</span>      <span data-token-type="comment">; esi = proc_def->callback fn ptr</span></span>
+<span data-line><span data-token-type="address">0x15379A</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">28h</span><span data-token-type="punctuation">]</span>      <span data-token-type="comment">; ecx = proc_def->callback arg</span></span>
+<span data-line><span data-token-type="address">0x15379D</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">al</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>         <span data-token-type="comment">; al = proc_def->flags</span></span>
+<span data-line><span data-token-type="address">0x1537A0</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="keyword">dword</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">34h</span><span data-token-type="punctuation">],</span> <span data-token-type="value">0</span>  <span data-token-type="comment">; context->dot.tag = 0</span></span>
+<span data-line><span data-token-type="address">0x1537A7</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="keyword">dword</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">38h</span><span data-token-type="punctuation">],</span> <span data-token-type="value">0</span>  <span data-token-type="comment">; context->dot.data = 0</span></span></code></pre></figure></div>
+<div class="el-p"><p><strong>Step 3: CPU time finalization</strong> (if <code>Character &amp; 0x10000</code>)</p></div>
+<div class="el-p"><p>Calls <code>CpuClock()</code>, then for each applicable stats object:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>TimeMinus(CpuClock_now, context->cpu_start)</code> + <code>TimePlus(existing_accum)</code> to update<br/>
+accumulated CPU time at <code>stats[0x14/0x18]</code></li>
+<li><span class="list-bullet"></span>If <code>check_wall_clock_threshold()</code> (wall-clock threshold check): update wall-clock delta at <code>stats[0x1C/0x20]</code></li>
+<li><span class="list-bullet"></span>Update “total CPU” at <code>stats[0x0C/0x10]</code></li>
+<li><span class="list-bullet"></span>If <code>context+0x70</code> (wall-clock started): <code>TimeMinus(Now, context->wall_start)</code> and<br/>
+accumulate at <code>stats[0x04/0x08]</code></li>
+</ul></div>
+<div class="el-p"><p><strong>Step 4: Context teardown</strong></p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x1538FC</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">edi</span></span>
+<span data-line><span data-token-type="address">0x1538FD</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">ExecutionContext_dtor</span>          <span data-token-type="comment">; ~ExecutionContext: free locals, stack, iterator</span></span>
+<span data-line><span data-token-type="address">0x153911</span>  <span data-token-type="mnemonic">cmp</span>     <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">18h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>      <span data-token-type="comment">; did context point to our local buffer?</span></span>
+<span data-line><span data-token-type="address">0x153914</span>  <span data-token-type="mnemonic">jnz</span>     <span data-token-type="function">loc_15391D</span></span>
+<span data-line><span data-token-type="address">0x153916</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="keyword">dword</span> <span data-token-type="keyword">ptr</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">18h</span><span data-token-type="punctuation">],</span> <span data-token-type="value">0</span>   <span data-token-type="comment">; clear if so</span></span>
+<span data-line><span data-token-type="address">0x15391D</span>  <span data-token-type="mnemonic">lea</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">278h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x153923</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">eax</span></span>
+<span data-line><span data-token-type="address">0x153924</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">Value_release</span>          <span data-token-type="comment">; release frame-local cache value A</span></span>
+<span data-line><span data-token-type="address">0x153929</span>  <span data-token-type="mnemonic">lea</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">280h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x153930</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">Value_release</span>          <span data-token-type="comment">; release frame-local cache value B</span></span>
+<span data-line><span data-token-type="address">0x153935</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> current_execution_context</span>
+<span data-line><span data-token-type="address">0x15393B</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">eax</span><span data-token-type="punctuation">+</span><span data-token-type="value">4</span><span data-token-type="punctuation">]</span>        <span data-token-type="comment">; parent_context</span></span>
+<span data-line><span data-token-type="address">0x15393E</span>  <span data-token-type="mnemonic">mov</span>     current_execution_context<span data-token-type="punctuation">,</span> <span data-token-type="register">eax</span>   <span data-token-type="comment">; pop context stack</span></span>
+<span data-line><span data-token-type="address">0x153943</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">ExecutionContext_free</span>          <span data-token-type="comment">; free ExecutionContext struct</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>ExecutionContext_dtor</code> destructs the context (frees <code>locals</code>, <code>stack</code>, <code>current_iterator</code>).<br/>
+<code>ExecutionContext_free</code> frees the struct itself. The <code>current_execution_context</code> global is popped to<br/>
+the parent before freeing so that any callee accessing it during <code>ExecutionContext_free</code> still sees<br/>
+a valid pointer.</p></div>
+<div class="el-p"><p><strong>Step 5: Callback dispatch</strong> (optional)</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x15394D</span>  <span data-token-type="mnemonic">jz</span>      <span data-token-type="function">loc_153973</span>          <span data-token-type="comment">; no callback</span></span>
+<span data-line><span data-token-type="address">0x15394F</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2CCh</span><span data-token-type="punctuation">]</span>          <span data-token-type="comment">; callback arg high</span></span>
+<span data-line><span data-token-type="address">0x153955</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2D0h</span><span data-token-type="punctuation">]</span>          <span data-token-type="comment">; callback arg low</span></span>
+<span data-line><span data-token-type="address">0x15395B</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2D4h</span><span data-token-type="punctuation">]</span>          <span data-token-type="comment">; dot.tag (return value)</span></span>
+<span data-line><span data-token-type="address">0x153961</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="register">esi</span>                 <span data-token-type="comment">; esi = proc_def->callback fn ptr</span></span></code></pre></figure></div>
+<div class="el-p"><p>Some proc types store a completion callback in the proc definition. This is invoked with<br/>
+the dot return value as an argument.</p></div>
+<div class="el-p"><p><strong>Step 5b: Release dot.</strong> After a callback, <code>exec_proc</code> always releases the saved<br/>
+<code>.</code>. With no callback it releases it only when the frame’s <code>ProcInstance+0x04</code><br/>
+has bit <code>0x04</code>, which the inline <code>spawn(-1)</code> fork sets on its copy, so the<br/>
+fork’s caller can ignore the result. 516.1687 W: <code>test byte [ebp-251h], 4</code> then<br/>
+<code>Value_release</code> at <code>0x10153C73</code>..<code>0x10153C83</code>; the released bits are still<br/>
+returned. 516.1687 L: <code>test byte [ebp+src], 4</code> at <code>0x392600</code>, then<br/>
+<code>value_slot_take_and_release</code>, which also zeroes the slot, so the caller’s<br/>
+result buffer gets null.</p></div>
+<div class="el-p"><p><strong>Step 6: Return dot value</strong></p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x15398B</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2D4h</span><span data-token-type="punctuation">]</span>     <span data-token-type="comment">; dot.tag</span></span>
+<span data-line><span data-token-type="address">0x153991</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">edx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">2D0h</span><span data-token-type="punctuation">]</span>     <span data-token-type="comment">; dot.data</span></span>
+<span data-line>          <span data-token-type="comment">; fall through to epilogue</span></span></code></pre></figure></div>
+<div class="el-p"><p>The <code>dot</code> pseudo-variable is the DM proc return value. It is returned in <code>edx:eax</code><br/>
+(64-bit integer convention; high in <code>edx</code>, low in <code>eax</code>).</p></div>
+<div class="el-h3"><h3 id="phase-15---epilogue-0x15399b-0x1539b4" data-heading="Phase 15 - Epilogue (0x15399B-0x1539B4)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 15 - Epilogue (<code>0x15399B</code>-<code>0x1539B4</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-15---epilogue-0x15399b-0x1539b4" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x15399A</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="keyword">large</span> <span data-token-type="register">fs</span><span data-token-type="punctuation">:</span><span data-token-type="value">0</span><span data-token-type="punctuation">,</span> <span data-token-type="register">ecx</span>     <span data-token-type="comment">; restore previous SEH handler</span></span>
+<span data-line><span data-token-type="address">0x1539A1</span>  <span data-token-type="mnemonic">pop</span>     <span data-token-type="register">ecx</span></span>
+<span data-line><span data-token-type="address">0x1539A2</span>  <span data-token-type="mnemonic">pop</span>     <span data-token-type="register">edi</span></span>
+<span data-line><span data-token-type="address">0x1539A3</span>  <span data-token-type="mnemonic">pop</span>     <span data-token-type="register">esi</span></span>
+<span data-line><span data-token-type="address">0x1539A4</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">1Ch</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x1539A7</span>  <span data-token-type="mnemonic">xor</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="register">ebp</span>            <span data-token-type="comment">; verify stack cookie</span></span>
+<span data-line><span data-token-type="address">0x1539A9</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">@__security_check_cookie@4</span></span>
+<span data-line><span data-token-type="address">0x1539AE</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">esp</span><span data-token-type="punctuation">,</span> <span data-token-type="register">ebp</span></span>
+<span data-line><span data-token-type="address">0x1539B0</span>  <span data-token-type="mnemonic">pop</span>     <span data-token-type="register">ebp</span></span>
+<span data-line><span data-token-type="address">0x1539B1</span>  <span data-token-type="mnemonic">mov</span>     <span data-token-type="register">esp</span><span data-token-type="punctuation">,</span> <span data-token-type="register">ebx</span>            <span data-token-type="comment">; restore original esp (undoes SSE alignment)</span></span>
+<span data-line><span data-token-type="address">0x1539B3</span>  <span data-token-type="mnemonic">pop</span>     <span data-token-type="register">ebx</span></span>
+<span data-line><span data-token-type="address">0x1539B4</span>  <span data-token-type="mnemonic">retn</span></span></code></pre></figure></div>
+<div class="el-h3"><h3 id="phase-16---dm-exception-throw-paths-0x1539b5" data-heading="Phase 16 - DM Exception Throw Paths (0x1539B5+)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Phase 16 - DM Exception Throw Paths (<code>0x1539B5</code>+)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#phase-16---dm-exception-throw-paths-0x1539b5" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Multiple <code>_CxxThrowException</code> sites follow the epilogue. Each is triggered when<br/>
+<code>dm_exception_pending</code> is non-zero (a DM runtime exception is pending):</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x1539B5</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="keyword">offset</span> pending_dm_exception_tag    <span data-token-type="comment">; pointer to exception value (tag/data pair)</span></span>
+<span data-line><span data-token-type="address">0x1539BA</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="value">0FFFFFFFFh</span></span>
+<span data-line><span data-token-type="address">0x1539BC</span>  <span data-token-type="mnemonic">lea</span>     <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">564h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x1539C2</span>  <span data-token-type="mnemonic">mov</span>     dm_exception_pending<span data-token-type="punctuation">,</span> <span data-token-type="value">0</span>         <span data-token-type="comment">; clear the flag</span></span>
+<span data-line><span data-token-type="address">0x1539C9</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">DMException_construct</span>             <span data-token-type="comment">; construct DMException from pending_dm_exception_tag</span></span>
+<span data-line><span data-token-type="address">0x1539CE</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="keyword">offset</span> <span data-token-type="function">__TI1?AUDMException@@</span></span>
+<span data-line><span data-token-type="address">0x1539D3</span>  <span data-token-type="mnemonic">lea</span>     <span data-token-type="register">eax</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">ebp</span><span data-token-type="punctuation">-</span><span data-token-type="value">564h</span><span data-token-type="punctuation">]</span></span>
+<span data-line><span data-token-type="address">0x1539D9</span>  <span data-token-type="mnemonic">push</span>    <span data-token-type="register">eax</span></span>
+<span data-line><span data-token-type="address">0x1539DA</span>  <span data-token-type="mnemonic">call</span>    <span data-token-type="function">_CxxThrowException</span></span></code></pre></figure></div>
+<div class="el-p"><p>There are 30 such blocks on 516.1687 (both platforms), one per read of the flag, each using<br/>
+a different <code>[ebp-???]</code> stack slot for the <code>DMException</code> object. Every read sits right<br/>
+after a nested call returns: the <code>new</code>, call, <code>..()</code>, <code>call_ext</code> and <code>step</code>/<code>walk</code> opcode<br/>
+handlers (28), one nested <code>exec_proc</code> near the entry, and one after the world <code>Error()</code><br/>
+call.</p></div>
+<div class="el-p"><p>The <code>call_ext</code> entry in that count is narrower than it looks. Re-read on 516.1687 Windows<br/>
+(2026-09-11): the <code>CallLib</code> and <code>CallLibArgList</code> arms branch on the function-name operand’s<br/>
+tag, and the flag read guards only the tag-<code>0x26</code> branch, which calls a real DM proc through<br/>
+<code>call_proc_by_id</code> / <code>call_datum_proc_by_name</code>. The actual DLL path -<br/>
+<a href="../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “External library calls” - never touches the flag. It<br/>
+raises by throwing instead: directly, in the <code>byond,await:</code> cases, and through<br/>
+<code>runtime_error</code> when the library or function lookup fails.<br/>
+<code>call_proc_by_id</code> never reads it. The re-throw lands in this same frame’s catch<br/>
+handler, which runs the frame’s own <code>catch</code> or takes the no-catch path above, setting the<br/>
+flag again. These blocks are the only place it is cleared - on 1687 the xrefs are exactly<br/>
+1 set, 30 clears and 30 reads.</p></div>
+<div class="el-p"><p>Linux 516.1687 was read the same day and puts the same four arms in the same place, inside<br/>
+<code>exec_proc</code>, reachable through its dispatch jump table at <code>0x6877A8</code> (the indirect jump at<br/>
+<code>0x379BA5</code>, indexed by raw opcode): <code>CallLib</code> (<code>0x116</code>) at <code>0x389A67</code>, <code>CallLibArgList</code><br/>
+(<code>0x117</code>) at <code>0x3899E0</code>, <code>LoadExt</code> (<code>0x179</code>) at <code>0x385DC7</code>, <code>CallExtLoaded</code> (<code>0x17A</code>) at<br/>
+<code>0x385C60</code>. What differs is how much of the work GCC left outside <code>exec_proc</code>: on Linux<br/>
+every piece is its own function and the arms only glue them together, while MSVC outlined<br/>
+one whole helper per pair of arms - <code>call_ext_invoke</code> for the two <code>call_ext</code> arms,<br/>
+<code>load_ext_make_ref</code> and <code>call_ext_loaded_invoke</code> for the two handle ones. The split and<br/>
+every prototype are in <a href="../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “External library calls”.</p></div>
+<div class="el-p"><p>A frame that is not <code>exec_proc</code> - a JIT’s compiled proc - gets none of this for free. It has<br/>
+to read the flag after its own calls and end the frame the same way; dmeow does<br/>
+(<a href="../jit/dmeow_deopt_control_flow" class="internal internal-link" data-slug="jit/dmeow_deopt_control_flow">dmeow_deopt_control_flow.md</a> § “Error exit”).</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="control-flow-diagram" data-heading="Control-Flow Diagram"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Control-Flow Diagram<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#control-flow-diagram" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-pre"><pre><code>exec_proc(proc_call_block)
+│
+├─ [PROLOGUE]
+│   SSE-align stack; install SEH at loc_392570; compute cookie
+│
+├─ [FIRST-PASS INIT]  0x13DDF2
+│   esi = arg (ProcCallBlock*)
+│   extract nested-block ptr from [esi+0x18][+4][+0]
+│   al = 0 (not resuming)
+│
+╔═══════════════════════╗
+║  INIT LOOP HEADER     ║  ◄── entered fresh (al=0) or from resume points
+║  0x13DE40             ║
+╚═══════════════════════╝
+│       │
+│  al≠0 │  al=0
+│       │
+│       ├─ [CONTEXT INIT]  ExecutionContext_init
+│       │   allocate/reuse ExecutionContext; set bytecode, locals, stack, timers
+│       │   context->scratch_ptr_A = &amp;frame_scratch_A
+│       │   context->scratch_ptr_B = &amp;frame_scratch_B
+│       │
+│       ├─ [CRASH TRACE ENTER]  optional
+│       │
+│       ├─ [RECURSION CHECK]
+│       │   call_depth_counter -= 1
+│       │   if 0 and not bypassed → error → jump to END HANDLER
+│       │
+│       ├─ [CPU TIME CHECK]  if Character &amp; 0x10000
+│       │   CpuClock() → update parent's CPU accumulators
+│       │   set context cpu_start
+│       │
+│       └─ [NESTED PROC EXEC]  if [ebp-2D8h] != NULL
+│           call exec_proc(nested_block) (self-recursive)
+│           free(nested_block)
+│           update pending_nested_proc_count
+│           → END HANDLER or fall through
+│
+├─ [DISPATCH ENTRY]  0x13E082
+│   edi = current_execution_context
+│
+╔═══════════════════════════════╗
+║  VM DISPATCH LOOP  0x13E094  ║ ◄────────────────────────────────╗
+║                               ║                                  │
+║  eax = context->bytecode_offset (u16)                           │
+║  ecx = context->bytecode (u32*)                                  │
+║  edx = bytecode[eax]  (opcode)                                   │
+║  if edx > 0x18C → bad_instruction_default                        │
+║  jmp opcode_dispatch_table[edx*4]                                │
+╚═══════════════════════════════╝                                  │
+│                                                                   │
+├─ [op_084_DbgFile]  ─── write string_id → context->filename  ────┤
+├─ [op_085_DbgLine]  ─── write line_no  → context->line       ────┤
+├─ [op_060_PushVal]  ─── push Value onto stack                 ────┤
+├─ [op_00F_Jmp]      ─── write dest → context->bytecode_offset ───┤
+├─ [op_07D_IsType]   ─── pop stack; compare type; push result  ────┤
+│   ...  (394 more handlers)  ...                                   │
+│                                                                   │
+├─ some handlers → jmp SPAWN/CALL CHAIN HANDLER  ──────────────────┤ (indirect)
+└─ op_000_End → jmp END HANDLER                                     │
+                                                                    │
+╔═════════════════════════════════╗                                 │
+║  SPAWN/CALL CHAIN  0x153586    ║                                 │
+║  result code dispatch           ║                                 │
+║                                 ║                                 │
+║  code=1 → infinite-loop abort  ║                                 │
+║  code=0xFFFFFFFE →             ║                                 │
+║    save state                   ║                                 │
+║    eax = offset after_spawn_or_call_resume     ║                                 │
+║    retn ──► (C++ runtime jumps ║                                 │
+║             to [eax], same frame)                                 │
+║                                 ║                                 │
+║  has catch handler →           ║                                 │
+║    unwind iterator/stack       ║                                 │
+║    eax = offset after_exception_call_resume     ║                                 │
+║    retn ──► (C++ runtime jumps ║                                 │
+║             to after_exception_call_resume)     ║                                 │
+║                                 ║                                 │
+║  spawn allowed → spawn_proc_dispatcher    ║                                 │
+║    schedule new proc            ║                                 │
+║    eax = offset after_spawn_or_call_resume     ║                                 │
+║    retn                         ║                                 │
+╚═════════════════════════════════╝                                 │
+                                                                    │
+after_spawn_or_call_resume  (after_spawn_or_call_resume)                           │
+  restore ebx; edi = current_execution_context                      │
+  │                                                                  │
+  │  (if resuming, jumps to init loop header re-entry)               │
+  └──► init loop header OR END HANDLER ──────────────────────────────┘
+
+after_exception_call_resume  (after_exception_call_resume)
+  restore ebx, al=1 (resume flag), esi
+  jmp init_loop_header ──────────────────────────────────────────────┘
+
+╔══════════════════════╗
+║  END HANDLER         ║  ◄── op_000_End, recursion limit, nested-proc done
+║  0x153741            ║
+║                      ║
+║  optional: crash trace exit log                      ║
+║  save &amp; clear dot from context                       ║
+║  ++call_depth_counter (restore depth slot)                 ║
+║  if Character &amp; 0x10000: CpuClock() + update stats  ║
+║  ExecutionContext_dtor(context)  -- free locals/stack/iterator ║
+║  release frame cache values                          ║
+║  current_execution_context = parent_context          ║
+║  ExecutionContext_free(context)  -- free context struct        ║
+║  if callback: call esi(dot.tag, dot.data, ...)      ║
+║  eax = dot.tag, edx = dot.data                       ║
+╚══════════════════════╝
+│
+╔══════════════════════╗
+║  EPILOGUE  0x15399B  ║
+║  restore SEH         ║
+║  verify stack cookie ║
+║  restore saved regs  ║
+║  retn                ║
+╚══════════════════════╝
+</code></pre></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="key-observations" data-heading="Key Observations"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Key Observations<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#key-observations" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>The cache registers live in the context struct, not in exec_proc’s frame.</strong><br/>
+<code>cache</code> and <code>cache_key</code> are owned <code>Value</code>s inside the <code>ExecutionContext</code>; handlers read and<br/>
+write them there, and the context’s destructor releases them. The two frame slots at<br/>
+<code>[ebp-280h]</code>/<code>[ebp-278h]</code> are popped-operand scratch whose addresses the context<br/>
+publishes (<code>scratch_ptr_A</code>/<code>_B</code>). Evidence: <a href="../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a><br/>
+§ “Provenance notes / corrections to older forks”.</p></div>
+<div class="el-p"><p><strong><code>exec_proc</code> is an ordinary call/return function.</strong> Its <code>mov eax, offset ...; retn</code><br/>
+sites are MSVC catch-block exits, not returns to its caller (Phase 12). Hooking its<br/>
+entry and wrapping the call is safe: every exit comes back through the one real <code>retn</code>.</p></div>
+<div class="el-p"><p><strong><code>call_depth_counter</code> is a recursion budget (Phase 6).</strong><br/>
+It is decremented by 1 at entry (<code>add call_depth_counter, 0xFFFFh</code>) and incremented by 1 at the<br/>
+End handler. During a spawn dispatch the counter is temporarily <em>boosted</em> by 50<br/>
+(<code>add call_depth_counter, 32h</code>) immediately before calling <code>spawn_proc_dispatcher</code>, then restored by −50<br/>
+(<code>add call_depth_counter, 0xFFCEh</code>) after it returns. The net effect across the spawn dispatch is<br/>
+zero; the transient boost likely prevents the spawn dispatcher itself (which also calls<br/>
+exec_proc) from falsely triggering the recursion guard.</p></div>
+<div class="el-p"><p><strong>Timing is gated on <code>Character &amp; 0x10000</code>.</strong><br/>
+The CPU profiling path is zero-cost when disabled; the entire <code>CpuClock()</code> / <code>TimeMinus</code> /<br/>
+<code>TimePlus</code> block is skipped. When enabled, timing is hierarchical: child proc CPU time is<br/>
+added to the parent’s accumulator immediately at child exit.</p></div>
+<div class="el-p"><p><strong>Re-confirmed on 516.1687 Windows</strong> (read in IDA 2026-09-18). The 1669<br/>
+addresses above no longer match. On 1687 <code>exec_proc</code> is RVA <code>0x13E720</code> and the<br/>
+flag global <code>world_flags</code> is RVA <code>0x430C88</code>, tested as a whole dword. Four<br/>
+<code>TimeLib::CpuClock</code> call sites are reachable from <code>exec_proc</code>, each behind a<br/>
+<code>jz</code> on the flag, and no ungated site exists:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Gate</th><th>Branch</th><th>Call site</th></tr></thead><tbody><tr><td><code>0x1013E84B</code> <code>test eax, 10000h</code></td><td><code>jz</code> <code>0x1013E943</code></td><td><code>0x1013E856</code></td></tr><tr><td><code>0x10153AAE</code> <code>test world_flags, 10000h</code></td><td><code>jz</code> <code>0x10153BFC</code></td><td><code>0x10153ADE</code></td></tr><tr><td><code>0x1016489D</code> <code>test world_flags, 10000h</code></td><td><code>jz</code> <code>0x101648E3</code></td><td><code>0x101648B2</code></td></tr><tr><td><code>0x10164D1F</code> <code>test world_flags, 10000h</code></td><td><code>jz</code> <code>0x10164D65</code></td><td><code>0x10164D4E</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Those are VAs at image base <code>0x10000000</code>. Say “reachable from <code>exec_proc</code>”<br/>
+rather than “in <code>exec_proc</code>”: the last two live in <code>sub_10164840</code>, an outlined<br/>
+helper whose only caller in the whole binary is <code>exec_proc</code> at <code>0x1013E7C7</code>.<br/>
+GCC inlined the same block, which is why Linux counts four directly.</p></div>
+<div class="el-p"><p>A sixth site at <code>0x1016DC3B</code> is the <em>enable</em> path, in a helper called only from<br/>
+<code>hardcoded_proc_dispatch</code>: it tests the bit in the opposite sense, sets it with<br/>
+<code>or edx, 10000h</code>, then back-fills timestamps onto the already-running contexts.</p></div>
+<div class="el-p"><p><strong>Windows <code>TimeLib::CpuClock</code> is millisecond-resolution.</strong> It is seven<br/>
+instructions at RVA <code>0x28E5D0</code>, and its whole body is <code>tv_sec = 0; tv_usec = clock() * 1000</code> - the <code>imul edx, eax, 3E8h</code> converts UCRT’s millisecond ticks<br/>
+to microseconds. So the profiler’s microsecond column carries millisecond<br/>
+precision on Windows and real microseconds on Linux. The import is <code>clock</code> from<br/>
+<code>api-ms-win-crt-time-l1-1-0</code>, so what that costs is <code>ucrtbase.dll</code>’s business<br/>
+and cannot be read out of <code>byondcore.dll</code>. MSVC also returns the <code>timeval</code> in<br/>
+<code>edx:eax</code> with a plain <code>retn</code>, with no out pointer and no <code>ret 4</code> - the opposite<br/>
+of the GCC shape below.</p></div>
+<div class="el-p"><p><strong>The gate holds on Linux too, confirmed on 516.1687</strong> (read in IDA 2026-09-18).<br/>
+<code>exec_proc</code> there is at RVA <code>0x3799B0</code> and holds four <code>TimeLib::CpuClock</code> call<br/>
+sites, each reachable only through a taken branch on bit 16 of the dword global<br/>
+at <code>0x7F7F80</code>. Every one of the four gated blocks has exactly one incoming edge<br/>
+and no fall-through, so with profiling off the interpreter makes zero<br/>
+<code>CpuClock</code> calls per proc call. GCC laid all four out cold, away from the<br/>
+dispatch loop.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Gate</th><th>Branch</th><th>Call site</th></tr></thead><tbody><tr><td><code>0x379A3D</code> <code>test byte ptr ds:c+2, 1</code></td><td><code>jnz</code> <code>0x392C7E</code></td><td><code>0x392CA3</code></td></tr><tr><td><code>0x379ABD</code> <code>test eax, 10000h</code></td><td><code>jnz</code> <code>0x392AF2</code></td><td><code>0x392AFC</code></td></tr><tr><td><code>0x379FB7</code> <code>test byte ptr ds:c+2, 1</code></td><td><code>jnz</code> <code>0x392636</code></td><td><code>0x39264B</code></td></tr><tr><td><code>0x39BC35</code> <code>test byte ptr ds:c+2, 1</code></td><td><code>jnz</code> <code>0x3A487D</code></td><td><code>0x3A48BC</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The odd one out tests the full dword only because <code>c</code> was already in <code>eax</code> for<br/>
+an adjacent <code>test al, 2</code>; it is the same condition. Two further <code>CpuClock</code> call<br/>
+sites sit outside <code>exec_proc</code> (in <code>sub_3760E0</code> and <code>hardcoded_proc_dispatch</code>)<br/>
+and were not checked for a gate - neither is on the per-proc-call path.</p></div>
+<div class="el-p"><p><code>TimeLib::CpuClock</code> itself is ten instructions on Linux 516.1687 (<code>cpu_clock</code><br/>
+in <a href="../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>, RVA <code>0x4EDDD0</code>):<br/>
+it zeroes <code>out->tv_sec</code>, calls glibc <code>clock</code> through the PLT, stores the result<br/>
+in <code>out->tv_usec</code>, and returns <code>out</code> in <code>eax</code> with <code>ret 4</code>. Whether that <code>clock</code><br/>
+ends in a real syscall is glibc’s business, not visible in <code>libbyond.so</code>.</p></div>
+<div class="el-p"><p><strong>The <code>dot</code> return value is saved through the entire End handler.</strong><br/>
+It is read out of the context at End entry, the context is torn down, and only then are<br/>
+<code>eax:edx</code> set from the saved copy. This ensures the return value survives context<br/>
+deallocation.</p></div>
+<div class="el-p"><p><strong>DM exceptions are C++ exceptions.</strong><br/>
+<code>_CxxThrowException</code> is used to propagate DM runtime errors up the C call stack, where<br/>
+<code>__CxxFrameHandler3</code> in each exec_proc frame can catch them. This is why the SEH handler<br/>
+at <code>loc_392570</code> exists: it is a filter for C++ EH across the monolithic frame.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#quick-reference" data-for="quick-reference">Quick Reference</a></li><li class="depth-0"><a href="#globals" data-for="globals">Globals</a></li><li class="depth-0"><a href="#executioncontext-struct" data-for="executioncontext-struct">ExecutionContext Struct</a></li><li class="depth-0"><a href="#phase-by-phase-walkthrough" data-for="phase-by-phase-walkthrough">Phase-by-Phase Walkthrough</a></li><li class="depth-1"><a href="#phase-1---prologue-0x13ddb0-0x13ddec" data-for="phase-1---prologue-0x13ddb0-0x13ddec">Phase 1 - Prologue (0x13DDB0-0x13DDEC)</a></li><li class="depth-1"><a href="#phase-2---first-pass-init-0x13ddf2-0x13de3f" data-for="phase-2---first-pass-init-0x13ddf2-0x13de3f">Phase 2 - First-Pass Init (0x13DDF2-0x13DE3F)</a></li><li class="depth-1"><a href="#phase-3---init-loop-header-0x13de40" data-for="phase-3---init-loop-header-0x13de40">Phase 3 - Init Loop Header (0x13DE40)</a></li><li class="depth-1"><a href="#phase-4---context-initialization-executioncontext_init" data-for="phase-4---context-initialization-executioncontext_init">Phase 4 - Context Initialization (ExecutionContext_init)</a></li><li class="depth-1"><a href="#phase-5---crash-trace-logging-0x13de76-0x13dea3" data-for="phase-5---crash-trace-logging-0x13de76-0x13dea3">Phase 5 - Crash-Trace Logging (0x13DE76-0x13DEA3)</a></li><li class="depth-1"><a href="#phase-6---recursion-check-0x13dea4-0x13ded6" data-for="phase-6---recursion-check-0x13dea4-0x13ded6">Phase 6 - Recursion Check (0x13DEA4-0x13DED6)</a></li><li class="depth-1"><a href="#phase-7---cpu-time-check-0x13dedb-0x13dfd3" data-for="phase-7---cpu-time-check-0x13dedb-0x13dfd3">Phase 7 - CPU Time Check (0x13DEDB-0x13DFD3)</a></li><li class="depth-1"><a href="#phase-8---nested-proc-execution-0x13dfd8-0x13e082" data-for="phase-8---nested-proc-execution-0x13dfd8-0x13e082">Phase 8 - Nested-Proc Execution (0x13DFD8-0x13E082)</a></li><li class="depth-1"><a href="#phase-9---dispatch-entry-0x13e082-0x13e092" data-for="phase-9---dispatch-entry-0x13e082-0x13e092">Phase 9 - Dispatch Entry (0x13E082-0x13E092)</a></li><li class="depth-1"><a href="#phase-10---vm-dispatch-loop-vm_dispatch_loop-0x13e0b2" data-for="phase-10---vm-dispatch-loop-vm_dispatch_loop-0x13e0b2">Phase 10 - VM Dispatch Loop (vm_dispatch_loop-0x13E0B2)</a></li><li class="depth-1"><a href="#phase-11---opcode-handlers" data-for="phase-11---opcode-handlers">Phase 11 - Opcode Handlers</a></li><li class="depth-1"><a href="#phase-12---spawncall-chain-handling-0x153586-0x15373d" data-for="phase-12---spawncall-chain-handling-0x153586-0x15373d">Phase 12 - Spawn/Call Chain Handling (0x153586-0x15373D)</a></li><li class="depth-1"><a href="#phase-13---resume-points" data-for="phase-13---resume-points">Phase 13 - Resume Points</a></li><li class="depth-1"><a href="#phase-14---end-handler-0x153741-0x15399a" data-for="phase-14---end-handler-0x153741-0x15399a">Phase 14 - End Handler (0x153741-0x15399A)</a></li><li class="depth-1"><a href="#phase-15---epilogue-0x15399b-0x1539b4" data-for="phase-15---epilogue-0x15399b-0x1539b4">Phase 15 - Epilogue (0x15399B-0x1539B4)</a></li><li class="depth-1"><a href="#phase-16---dm-exception-throw-paths-0x1539b5" data-for="phase-16---dm-exception-throw-paths-0x1539b5">Phase 16 - DM Exception Throw Paths (0x1539B5+)</a></li><li class="depth-0"><a href="#control-flow-diagram" data-for="control-flow-diagram">Control-Flow Diagram</a></li><li class="depth-0"><a href="#key-observations" data-for="key-observations">Key Observations</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../anchoring/readme" class="internal">Anchoring - Cross-Build Analysis</a></li><li><a href="../anchoring/anchoring_strategies" class="internal">Anchoring &amp; Re-targeting Strategies for Future BYOND Versions</a></li><li><a href="../anchoring/legacy_symbol_names_500_1205" class="internal">Legacy symbol names - BYOND 500.1205 (2013 Linux build)</a></li><li><a href="../jit/dmeow_spawn_compilation" class="internal">Compiling spawn()</a></li><li><a href="../reference/structs/execution_context" class="internal">ExecutionContext (EC)</a></li><li><a href="../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../reference/vm/execution_model" class="internal">DreamMaker VM Mental Model</a></li><li><a href="../reference/vm/opcodes" class="internal">Opcodes</a></li><li><a href="../structs/readme" class="internal">Structs - Derivation Records</a></li><li><a href="../vm/readme" class="internal">VM - DreamMaker Virtual Machine Architecture</a></li><li><a href="../vm/sleep_and_suspend" class="internal">How BYOND Parks and Restarts a Proc</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

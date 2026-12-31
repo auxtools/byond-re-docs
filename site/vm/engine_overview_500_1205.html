@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>How the BYOND server works, read from the 2013 build with names</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="How the BYOND server works, read from the 2013 build with names"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-10-04T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="How the BYOND server works, read from the 2013 build with names"/><meta name="twitter:description" content="A starting map of the server: what one tick does, how types and instances are stored, how a var is looked up, what a list is, and where the engine looks for references."/><meta property="og:description" content="A starting map of the server: what one tick does, how types and instances are stored, how a var is looked up, what a list is, and where the engine looks for references."/><meta property="og:image:alt" content="A starting map of the server: what one tick does, how types and instances are stored, how a var is looked up, what a list is, and where the engine looks for references."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/vm/engine_overview_500_1205"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/vm/engine_overview_500_1205"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/vm/engine_overview_500_1205"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="A starting map of the server: what one tick does, how types and instances are stored, how a var is looked up, what a list is, and where the engine looks for references."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="vm/engine_overview_500_1205" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-89" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-89" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>How the BYOND server works, read from the 2013 build with names</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">How the BYOND server works, read from the 2013 build with names</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">working</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-10-04</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../anchoring/legacy_symbol_names_500_1205" class="internal internal-link note-properties-link">anchoring/legacy_symbol_names_500_1205.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../vm/world_variables" class="internal internal-link note-properties-link">vm/world_variables.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../vm/sleep_and_suspend" class="internal internal-link note-properties-link">vm/sleep_and_suspend.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../vm/verb_execution" class="internal internal-link note-properties-link">vm/verb_execution.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/structs/datum" class="internal internal-link note-properties-link">reference/structs/datum.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/structs/lists" class="internal internal-link note-properties-link">reference/structs/lists.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/structs/obj_type" class="internal internal-link note-properties-link">reference/structs/obj_type.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../memory/gc_erasure_analysis" class="internal internal-link note-properties-link">memory/gc_erasure_analysis.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-10-04T00:00:00.000Z">Oct 04, 2026</time><span>14 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>A starting map of the server: what one tick does, how types and instances are<br/>
+stored, how a var is looked up, what a list is, and where the engine looks for<br/>
+references. It is read from 500.1205 Linux, the one build on disk that still<br/>
+has BYOND’s own function names (<a href="../anchoring/legacy_symbol_names_500_1205" class="internal internal-link" data-slug="anchoring/legacy_symbol_names_500_1205">legacy_symbol_names_500_1205.md</a><br/>
+says where that build is and how to dump the names).</p></div>
+<div class="el-p"><p>Use it to get oriented, and to learn what BYOND itself calls things. Then go to<br/>
+the current-build doc each section points at.</p></div>
+<div class="el-h2"><h2 id="read-this-first" data-heading="Read this first"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Read this first<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#read-this-first" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>This describes 2013, not the build we work on.</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A 516 binary was opened for one point only:</strong> whether a hard delete still<br/>
+searches inside lists (it does, see “Where the engine looks for a<br/>
+reference”). Everywhere else, “the same shape” means the description here<br/>
+was compared against what another doc in this repo already says about 516.<br/>
+The two binaries were not compared side by side.</li>
+<li><span class="list-bullet"></span><strong>Nothing here is an address, offset or size you can use on 516.</strong> Every<br/>
+number is a 500.1205 Linux number. They are given so the read can be<br/>
+repeated, and for no other reason.</li>
+<li><span class="list-bullet"></span><strong>Only about twenty functions were read.</strong> The build names about 2,300 of<br/>
+BYOND’s own plain engine functions. Most of what follows the first sentence<br/>
+of each section is still just a name that looks right.</li>
+<li><span class="list-bullet"></span><strong>A name says what a function was for in 2013.</strong> The interpreter, the<br/>
+appearance system and map sending were all reworked between 500 and 516. A<br/>
+surviving name is a lead, not a fact about today.</li>
+</ul></div>
+<div class="el-h3"><h3 id="how-each-claim-is-marked" data-heading="How each claim is marked"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How each claim is marked<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-each-claim-is-marked" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Mark</th><th>What it means</th></tr></thead><tbody><tr><td><strong>read</strong></td><td>The 2013 function was decompiled, and the sentence says what its code does</td></tr><tr><td><strong>calls</strong></td><td>Only the list of functions it calls was looked at, in the order the calls sit in the function body. That is not always the order they run in</td></tr><tr><td><strong>name</strong></td><td>Known from the symbol name alone. Nothing was opened</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Each section ends with a <strong>516</strong> line: either the current-build doc that<br/>
+describes the same thing, or “not checked”.</p></div>
+<div class="el-h2"><h2 id="one-server-tick" data-heading="One server tick"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>One server tick<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#one-server-tick" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>TickServer</code> is a 12-byte wrapper around an unnamed function, and<br/>
+<code>DungServer::TickServer</code> is its only caller. A crash-trace string in the body<br/>
+gives the source file: <code>../libdung/server/stick.cpp</code>. One tick does this, in<br/>
+order (<strong>read</strong>):</p></div>
+<div class="el-ol"><ol>
+<li>Add one to <code>tick_count</code> and <code>world_ticks</code>. Add the tick length in<br/>
+milliseconds to <code>world_ms</code>, then set <code>world_time = world_ms / 1000</code> and<br/>
+<code>world_fticks = world_ms / 100</code>. Tenths of a second is the unit DM’s<br/>
+<code>world.time</code> uses. Which of these globals the DM var reads was not checked.</li>
+<li><code>TickProc(1)</code> - wake and run sleeping procs. See the next section.</li>
+<li><code>TickCommands()</code> - for each connected client, handle at most one queued<br/>
+network message, through <code>ServerHandleMsg</code>.</li>
+<li><code>CellGarbageCheck()</code> - every 600 ticks, free map cells that no tile uses.<br/>
+See “Types and instances”.</li>
+<li><code>SendMaps()</code> - unless a skip counter is still counting down.</li>
+<li>Take a CPU sample: time since the tick started, as a percentage of the tick<br/>
+length. It goes into a ring of 16 samples, and the global <code>tick_usage</code> is<br/>
+the mean of the ring.</li>
+<li>Return the milliseconds left in the tick.</li>
+</ol></div>
+<div class="el-p"><p>Three details from the same read:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Time is measured with <code>clock()</code>,</strong> which is CPU time used by the process,<br/>
+not wall time.</li>
+<li><span class="list-bullet"></span><strong>Map sending gets skipped when the server is overloaded.</strong> A second 16-slot<br/>
+ring records what share of the tick <code>SendMaps</code> alone took. If <code>tick_usage</code><br/>
+is over 120 and map sending accounts for the overrun, the skip counter is<br/>
+set to <code>min(share, 16) * 100 / tick length in ms</code> ticks.</li>
+<li><span class="list-bullet"></span><strong>The server stops ticking when it has nothing to do.</strong> If no client is<br/>
+connected, and either no proc is sleeping or bit <code>0x20</code> of <code>dmb_flags</code> is<br/>
+set, the tick removes its own timer. <code>ServerRecalcSleepTime</code> puts the timer<br/>
+back. What bit <code>0x20</code> means was not identified.</li>
+</ul></div>
+<div class="el-p"><p><code>TickMovement</code> is not part of the server tick. Its callers are <code>TickCmovies</code>,<br/>
+which carries the client-side <code>c</code> prefix, and <code>SyncMovers</code> (<strong>calls</strong>).</p></div>
+<div class="el-p"><p><strong>516:</strong> same shape in <a href="../vm/world_variables" class="internal internal-link" data-slug="vm/world_variables">world_variables.md</a>”, which<br/>
+describes <code>server_tick</code> with two 16-slot rings, the skip over 120 and the same<br/>
+return value. Two differences it records: the clock is now wall time, and the<br/>
+mean of the ring is what <code>world.cpu</code> reads, while <code>world.tick_usage</code> is<br/>
+computed fresh on each read. So the 2013 global named <code>tick_usage</code> is closer to<br/>
+today’s <code>world.cpu</code>.</p></div>
+<div class="el-h2"><h2 id="sleeping-procs" data-heading="Sleeping procs"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Sleeping procs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#sleeping-procs" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>TickProc(ticks)</code> does this (<strong>read</strong>):</p></div>
+<div class="el-ol"><ol>
+<li><code>Walking::TickWalking</code> and <code>ServerTickAnimations()</code>. By their names these<br/>
+advance <code>walk()</code>-style movement and animations (<strong>name</strong>).</li>
+<li>Walk a table of procs that wait for an answer from a client. For each one,<br/>
+ask <code>IsCommandFinished</code>, and if the answer arrived, resume the proc with it.<br/>
+Entries are 28 bytes, and an entry only counts when the pointer at <code>+24</code><br/>
+is set.</li>
+<li>Walk the list of sleeping frames and subtract <code>ticks</code> from each one’s<br/>
+countdown, stopping at zero. The list is a linked list, soonest first.</li>
+<li>Drain. Call <code>Walking::ProcessWaitingWalkers</code>, then pop frames off the front<br/>
+while their countdown is zero and run each through the interpreter. The<br/>
+first due frame always runs. Before each later one, the drain asks<br/>
+<code>TimeLib::Backlogged</code>, and if the server is behind it stops and arms a<br/>
+timer to continue later.</li>
+</ol></div>
+<div class="el-p"><p>So a sleeping frame holds a countdown in ticks, not a wake-up time.<br/>
+<code>GetProcSleepTicks</code> returns the front frame’s countdown plus one, or zero when<br/>
+nothing sleeps. The tick uses it to decide whether to keep its timer.</p></div>
+<div class="el-p"><p><strong>516:</strong> same shape in <a href="../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a> § “Part 3 - The queue and the<br/>
+clock” (a countdown floored at zero, a soonest-first queue, the first due proc<br/>
+always runs, <code>TimeLib::Backlogged</code> throttles the rest) and § “The client-wait<br/>
+table” (28-byte entries on Linux, frame at <code>+24</code>). The storage changed: the<br/>
+queue is a ring buffer now, not a linked list.</p></div>
+<div class="el-h2"><h2 id="types-and-instances" data-heading="Types and instances"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Types and instances<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#types-and-instances" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>BYOND’s word for a type as the compiler wrote it is <strong>proto</strong>. A <code>p</code> prefix on<br/>
+a table means “proto”, and the same name without the <code>p</code> is the table of live<br/>
+instances.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Table</th><th>What it holds</th><th>Mark</th></tr></thead><tbody><tr><td><code>pobj</code></td><td>One 104-byte record per type. <code>sGetProtoObj(id)</code> returns <code>pobjA + 104 * id</code>. The parent type’s id is at <code>+4</code>, and the id of the type’s var list is at <code>+96</code></td><td><strong>read</strong></td></tr><tr><td><code>pmob</code></td><td>16-byte records, <code>sGetProtoMob(id)</code> returns <code>pmobA + 16 * id</code>. What a record holds was not read</td><td><strong>read</strong> (the getter only)</td></tr><tr><td><code>pproc</code></td><td>One record per proc. It starts with four string ids</td><td><strong>read</strong> (those four fields only)</td></tr><tr><td><code>pstr</code></td><td>Strings. <code>sGetProtoStr(id)</code> returns a record whose first field is the text</td><td><strong>read</strong></td></tr><tr><td><code>idarray</code></td><td>Arrays of ids: a 16-bit count, then a pointer to the ids at <code>+4</code></td><td><strong>read</strong></td></tr><tr><td><code>varname</code> / <code>defvar</code></td><td>One entry per declared var: <code>varnameA[i]</code> is its name, <code>defvarA[i]</code> is its default value, 8 bytes</td><td><strong>read</strong></td></tr><tr><td><code>pobj_appearance</code></td><td>One appearance id per type, <code>0xFFFF</code> for none</td><td><strong>read</strong></td></tr><tr><td><code>cell</code> / <code>worldmap</code></td><td><code>worldmap</code> holds one 16-bit cell id per map tile. A cell is shared by every tile that uses it. <code>CellGarbageCheck</code> frees the cells no tile points at</td><td><strong>read</strong></td></tr><tr><td><code>mpop</code></td><td>”Map pop”: an object as placed in a map file. About 40 <code>GetMapPop*</code> accessors read its icon, dir, layer and so on</td><td><strong>name</strong></td></tr><tr><td><code>repop</code></td><td>16-byte records the reference scan walks. <code>DoRepops</code> suggests <code>world.Repop()</code></td><td><strong>name</strong></td></tr><tr><td><code>obj</code>, <code>mob</code>, <code>area</code>, <code>datum</code>, <code>image</code></td><td>Live instances. Each table is an array of pointers, one per instance</td><td><strong>read</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>GetProtoObj</code> (no <code>s</code>) is a different function. It reads a separate table of<br/>
+pointers, and its address is close to the compiler’s functions. Only<br/>
+<code>sGetProtoObj</code> was matched to <code>pobjA</code>.</p></div>
+<div class="el-p"><p><strong>Loading a world.</strong> <code>LoadServer</code> calls <code>LoadWorld</code> and <code>InitProcs</code>. Inside<br/>
+<code>LoadWorld</code>, three unnamed helpers do the reading (<strong>calls</strong>):</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>one calls <code>InitMapHashes</code> and <code>ProtoCellLoad</code>;</li>
+<li><span class="list-bullet"></span>one calls <code>ProtoObjLoad</code>, <code>ProtoMobLoad</code>, <code>ProtoStrLoad</code>, <code>IdArrayLoad</code>,<br/>
+<code>ProtoProcLoad</code>, <code>CompiledMapPopLoad</code> and <code>CalcCRC32</code>;</li>
+<li><span class="list-bullet"></span>one calls <code>WorldSettings::Read</code> and <code>WorldIntegrityCheck</code>.</li>
+</ul></div>
+<div class="el-p"><p><code>LoadWorld</code> itself also calls <code>ProtoRepopLoad</code>, <code>DMB::ReadCacheFiles</code>,<br/>
+<code>SrvInitGarbage</code>, <code>InitObjectVars</code> and <code>ExecProc</code>.</p></div>
+<div class="el-p"><p>Most proto kinds have a matching set of <code>Init</code>, <code>Load</code>, <code>Save</code>, <code>Clone</code>, <code>Comp</code><br/>
+and <code>Free</code> functions (<strong>name</strong>). The compiler and the server share this code,<br/>
+so each <code>Proto*Load(record*, FILE*)</code> is the reader for one <code>.dmb</code> table and<br/>
+<code>Proto*Save</code> is its writer.</p></div>
+<div class="el-p"><p><strong>Creating and deleting.</strong> <code>NewDatum</code> allocates, calls <code>InitObjectVars</code>, then<br/>
+calls <code>ExecProc</code> (<strong>calls</strong>). <code>EraseRef</code>, the hard-delete scan, has nine<br/>
+callers: <code>DeallocateDatum</code>, <code>DeallocateObj</code>, <code>DeallocateMob</code>, <code>DeallocateArea</code>,<br/>
+<code>DeallocateImage</code>, <code>DeallocateUserList</code>, <code>DeallocateSavefile</code>, <code>DeallocateLink</code><br/>
+and <code>FreeServerThings</code> (<strong>calls</strong>).</p></div>
+<div class="el-p"><p><strong>516:</strong> <a href="../reference/structs/obj_type" class="internal internal-link" data-slug="reference/structs/obj_type">obj_type.md</a> for the type table. A record there is<br/>
+152 bytes on Windows and 148 on Linux, against 104 here, and it still keeps<br/>
+<code>parent_type_id</code> at <code>+4</code>. <a href="../crates/byond-dmb/readme" class="internal internal-link broken" data-slug="crates/byond-dmb/readme">README.md</a> covers the <code>.dmb</code> reader. Whether the <code>Proto*Load</code> order matches today’s file was not checked.</p></div>
+<div class="el-h2"><h2 id="vars" data-heading="Vars"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Vars<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#vars" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>BYOND splits vars in two. A <strong>hard</strong> var is built in (<code>loc</code>, <code>name</code>, <code>key</code>,<br/>
+…) and is answered by code. A <strong>soft</strong> var is one a DM author declared, and<br/>
+it is stored.</p></div>
+<div class="el-p"><p><code>GetSoftObjectVar(value, name id)</code> (<strong>read</strong>):</p></div>
+<div class="el-ol"><ol>
+<li>Switch on the value’s type tag to find where that instance keeps its vars:<br/>
+1 turf, 2 obj, 3 mob, 4 area, 5 client, 13 image, 33 datum. Turf vars come<br/>
+from a hash table keyed by the turf, not from an instance record.</li>
+<li>That place holds a linked list with one node per var <strong>the instance has<br/>
+changed</strong>. A node is a var index, an 8-byte value and a next pointer. The<br/>
+list is sorted by name id, so the walk stops early.</li>
+<li>If no node matches, fall back to the type. Walk from the instance’s type up<br/>
+through each parent in <code>pobj</code>. Each type lists the vars it declares, and a<br/>
+match returns that var’s default from <code>defvarA</code>.</li>
+<li>If nothing matches anywhere, crash the proc with<br/>
+<code>undefined variable %s/var/%s</code>.</li>
+</ol></div>
+<div class="el-p"><p>So an untouched instance stores no vars at all. It only pays for the ones it<br/>
+has written to.</p></div>
+<div class="el-p"><p><code>ObjectReadVar(value, name id)</code> is the front door, and the interpreter calls<br/>
+it. It is 5,236 bytes. It calls five unnamed helpers that each end up in<br/>
+<code>GetSoftObjectVar</code>, plus getters for world, savefile and list built-ins such as<br/>
+<code>GetWorldURL</code>, <code>GetSavefileEOF</code> and <code>GetListLen</code> (<strong>calls</strong>). <code>ObjectWriteVar</code><br/>
+is the matching setter, and <code>InitObjectHardVars</code> calls it (<strong>calls</strong>). <code>GetHardVarIdx</code> and <code>GetHardVarName</code> map a built-in var to a<br/>
+number and back (<strong>name</strong>).</p></div>
+<div class="el-p"><p><strong>516:</strong> <a href="../reference/structs/datum" class="internal internal-link" data-slug="reference/structs/datum">datum.md</a> reads a stored var”<br/>
+and § “Built-in names that never reach the VarBlock”. The same split survives,<br/>
+and so does the turf hash table. The storage changed: an instance’s vars are a<br/>
+sorted array that is binary-searched, not a linked list.</p></div>
+<div class="el-h2"><h2 id="lists" data-heading="Lists"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Lists<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#lists" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>A DM <code>/list</code> is a <code>UserList</code>, and <code>user_listA</code> is the table of pointers to them<br/>
+(<code>GetUserList(id)</code>). <code>NewUserList</code> allocates 20 bytes (<strong>read</strong>):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>2013 <code>UserList</code></th><th>516 <code>RawList</code> field at the same offset</th></tr></thead><tbody><tr><td><code>+0</code></td><td>pointer to an array of 8-byte values</td><td><code>vector_part</code></td></tr><tr><td><code>+4</code></td><td>set to 0 at creation. The reference scan passes it to <code>ScanAssTreeItems</code></td><td><code>assoc_part</code></td></tr><tr><td><code>+8</code></td><td>capacity</td><td><code>allocated</code></td></tr><tr><td><code>+12</code></td><td>length</td><td><code>length</code></td></tr><tr><td><code>+16</code></td><td>set to 1 at creation</td><td><code>ref_count</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>SetUserListLen</code> reallocates when the new length reaches the capacity or drops<br/>
+under a quarter of it. The list table stops at <code>0xFFFFFF</code> lists, and id<br/>
+<code>0xFFFF</code> is never handed out.</p></div>
+<div class="el-p"><p>The associative part is a tree BYOND calls an “ass tree”: <code>AddToAssTree</code>,<br/>
+<code>SearchAssTree</code>, <code>RemoveAssTreeItem</code>, <code>PruneAssTree</code>, <code>GetAssListValue</code>,<br/>
+<code>SetAssListValue</code> (<strong>name</strong>). <code>AddToAssTree_NoColor</code> suggests the nodes carry a<br/>
+color, which is what a red-black tree needs.</p></div>
+<div class="el-p"><p><code>DMList</code> and <code>DMListItem</code> are a separate small class and are not the DM<br/>
+<code>/list</code>. <code>DMList::Append(Value, Value)</code> has two callers in the whole binary,<br/>
+and the reference scan finds one <code>DMList</code> inside each client record.</p></div>
+<div class="el-p"><p><strong>516:</strong> <a href="../reference/structs/lists" class="internal internal-link" data-slug="reference/structs/lists">lists.md</a> § “List / RawList”. The first five fields<br/>
+match in order and meaning, and the current list is 24 bytes with one more<br/>
+word at the end. That <code>+16</code> was the reference count in 2013 was not checked.</p></div>
+<div class="el-h2"><h2 id="where-the-engine-looks-for-a-reference" data-heading="Where the engine looks for a reference"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Where the engine looks for a reference<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#where-the-engine-looks-for-a-reference" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>ScanMem(ref callback, string callback, flags)</code> visits every place a value can<br/>
+be stored and hands each one to a callback. It is 4,796 bytes and has four<br/>
+callers: <code>EraseRef</code>, <code>ScanCountRefs</code>, <code>ScanCacheRefs</code> and <code>ResizeWorldMap</code>. So<br/>
+the hard delete, a reference counter and a map resize all share one walker.</p></div>
+<div class="el-p"><p>What it visits, in order (<strong>read</strong>):</p></div>
+<div class="el-ol"><ol>
+<li>World settings strings, <code>param_list</code>, <code>accessible_files</code>, <code>world_ckey</code>.</li>
+<li>Every client: its strings, its soft vars, about ten value fields, its<br/>
+<code>DMList</code>, and four <code>Flash*</code> containers (<code>FlashValueBag</code>, <code>FlashGliderBag</code>,<br/>
+<code>FlashMissile</code>, <code>FlashStats</code>).</li>
+<li>Every sleeping frame, one more frame held in a global, and every entry in<br/>
+the client-wait table.</li>
+<li>Four strings on every proc definition.</li>
+<li><code>ScanMemFiles</code>, then one string on every savefile buffer.</li>
+<li>Every var default in <code>defvarA</code>.</li>
+<li>The soft vars of every mob, obj, area, datum and image.</li>
+<li>Every list: its values and its associative tree. Skipped when flag <code>0x2</code><br/>
+is set.</li>
+<li>When flag <code>0x4</code> is set: fields stored as packed 32-bit refs on each mob,<br/>
+obj, area, cell, image, client and type. The callee and table names<br/>
+(<code>Animation::ScanAppearances</code>, <code>ScanMemMapHashesForAppearances</code>,<br/>
+<code>pobj_appearanceA</code>) say most of these are appearances.</li>
+<li>When flag <code>0x1</code> is set: one value field plus the obj chain and mob chain<br/>
+of each mob, obj and area (<code>ScanMemObjChain</code>, <code>ScanMemMobChain</code>), then<br/>
+<code>repop</code> and <code>Walking::ScanMem</code>. By the names, the chains are contents.</li>
+<li><code>ScanMemMapHashes</code> and <code>ScanMoveCaches</code>.</li>
+</ol></div>
+<div class="el-p"><p>Flag <code>0x8</code> selects the branch that calls <code>EraseScanRef</code> and can <code>longjmp</code> out,<br/>
+which is the hard-delete mode <a href="../anchoring/legacy_symbol_names_500_1205" class="internal internal-link" data-slug="anchoring/legacy_symbol_names_500_1205">legacy_symbol_names_500_1205.md</a><br/>
+describes. In that mode step 8 removes the matching item from each list.</p></div>
+<div class="el-p"><p><code>SrvScanGarbage</code> is an empty function in this build. <code>SrvInitGarbage</code>, called<br/>
+from <code>LoadWorld</code>, only sizes a byte array to the larger of the datum and list<br/>
+counts. No periodic garbage scan was found, and none was looked for beyond<br/>
+those two.</p></div>
+<div class="el-p"><p><strong>516:</strong> <a href="../memory/gc_erasure_analysis" class="internal internal-link" data-slug="memory/gc_erasure_analysis">gc_erasure_analysis.md</a> covers <code>erase_ref</code>. This is the one<br/>
+section checked against a 516 binary. Step 8 survives: on 516.1687 Windows<br/>
+<code>erase_ref</code> calls one general walker with the same flag <code>0x8</code>, and that walker<br/>
+nulls matching list slots (§ “List contents are scanned” there). The walker<br/>
+visits the world params global near its start and is also called from the map<br/>
+resize, as <code>ScanMem</code> is here, so it is very likely <code>ScanMem</code>’s descendant.</p></div>
+<div class="el-h2"><h2 id="client-and-server-share-one-library" data-heading="Client and server share one library"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Client and server share one library<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#client-and-server-share-one-library" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>libbyond.so</code> holds both halves. These are name patterns only (<strong>name</strong>),<br/>
+except where noted.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A <code>c</code> prefix marks the client’s copy of a server table:</strong> <code>cmob</code>, <code>cobj</code>,<br/>
+<code>carea</code>, <code>cappearance</code>, <code>cimage</code>, <code>ccache</code>.</li>
+<li><span class="list-bullet"></span><strong><code>_SIO</code> and <code>_CIO</code> suffixes mark output to whatever program hosts the<br/>
+library.</strong> 26 names end in <code>_SIO</code> (<code>PutsSplash_SIO</code>, <code>ShowSysDialog_SIO</code>,<br/>
+<code>ServerThread_SIO</code>) and 94 end in <code>_CIO</code> (<code>DrawMap_CIO</code>, <code>PlaySound_CIO</code>,<br/>
+<code>BrowseURL_CIO</code>). <code>LoadWorld</code> reports a bad world file through<br/>
+<code>PutsSplash_SIO</code> and <code>ShowSysDialog_SIO</code> (<strong>calls</strong>), which fits “server side<br/>
+tells the host to show something”.</li>
+<li><span class="list-bullet"></span><strong>A client connection is a <code>Link</code>.</strong> <code>linkA</code>, <code>GetLink</code>, <code>TickLink</code>. The<br/>
+only caller of <code>TickLink</code> is <code>SendMaps</code> (<strong>calls</strong>).</li>
+<li><span class="list-bullet"></span><strong>Network messages are <code>NetMsg</code>.</strong> 27 <code>ServerSend*</code> names<br/>
+(<code>ServerSendWinsetMsg</code>, <code>ServerSendPromptMsg</code>, …) are a list of what the<br/>
+server can send. <code>ServerHandleMsg</code> is the one receiver, 3,833 bytes, called<br/>
+from <code>TickCommands</code> and <code>ServerSideLink::HandleMsg</code> (<strong>calls</strong>).</li>
+</ul></div>
+<div class="el-p"><p>Crash-trace strings leave 22 source file names in the binary, all under<br/>
+<code>../libdung/</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Folder</th><th>Files</th></tr></thead><tbody><tr><td><code>server/</code></td><td><code>stick.cpp</code>, <code>slink.cpp</code>, <code>slinkdef.cpp</code>, <code>sfile.cpp</code></td></tr><tr><td><code>client/</code></td><td><code>ctick.cpp</code>, <code>cthing.cpp</code>, <code>cmsg.cpp</code>, <code>clink.cpp</code>, <code>dungclient.cpp</code>, <code>webrsc.cpp</code></td></tr><tr><td><code>net/</code></td><td><code>srvsock.cpp</code>, <code>clisock.cpp</code>, <code>dtclink.cpp</code>, <code>httpcli.cpp</code></td></tr><tr><td><code>utils/</code></td><td><code>timelib.cpp</code>, <code>strtab.cpp</code>, <code>cache.cpp</code>, <code>config.cpp</code>, <code>dbtable.cpp</code>, <code>htmlparser.cpp</code>, <code>txtprn.cpp</code></td></tr><tr><td><code>builder/</code></td><td><code>dmpp.cpp</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>516:</strong> <a href="../vm/verb_execution" class="internal internal-link" data-slug="vm/verb_execution">verb_execution.md</a> for how a client message reaches a verb. The<br/>
+rest was not checked.</p></div>
+<div class="el-h2"><h2 data-heading="BYOND's names for things this repo named itself" id="byonds-names-for-things-this-repo-named-itself"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>BYOND’s names for things this repo named itself<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#byonds-names-for-things-this-repo-named-itself" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Leads, not confirmed matches. Each row rests on this doc’s description<br/>
+agreeing with the current-build doc’s description. Confirm in IDA on both<br/>
+builds before renaming anything; <a href="../anchoring/legacy_symbol_names_500_1205" class="internal internal-link" data-slug="anchoring/legacy_symbol_names_500_1205">legacy_symbol_names_500_1205.md</a><br/>
+§ “The <code>ExecProc</code> name trap” shows how a real name can point one call away<br/>
+from where it seems to.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>2013 name</th><th>This repo’s name</th><th>Why it looks like a match</th></tr></thead><tbody><tr><td><code>TickServer</code></td><td><code>server_tick</code></td><td>Same steps, same two 16-slot rings, same skip over 120</td></tr><tr><td><code>TickProc</code></td><td>the unnamed per-tick pass in <a href="../vm/sleep_and_suspend#part-3---the-queue-and-the-clock" class="internal internal-link alias" data-slug="vm/sleep_and_suspend">vm/sleep_and_suspend.md > Part 3 - The queue and the clock</a></td><td>Same countdown over every sleeping frame, then the same drain</td></tr><tr><td><code>UserList</code></td><td><code>RawList</code></td><td>Same first five fields</td></tr><tr><td>ass tree</td><td><code>AssociativeListEntry</code></td><td>Both are the tree behind associative lists</td></tr><tr><td><code>GetSoftObjectVar</code></td><td>the stored-var half of <code>get_variable</code></td><td>Same per-tag switch and the same turf hash table</td></tr><tr><td><code>pobj</code></td><td><code>obj_type_table</code></td><td>One record per type, and the parent type’s id sits at <code>+4</code> in both</td></tr><tr><td><code>Deallocate&lt;Kind></code></td><td>the callers of <code>erase_ref</code></td><td>They are <code>EraseRef</code>’s callers here</td></tr><tr><td><code>ScanMem</code></td><td>the unnamed walker <code>erase_ref</code> calls (<a href="../memory/gc_erasure_analysis#list-contents-are-scanned" class="internal internal-link alias" data-slug="memory/gc_erasure_analysis">memory/gc_erasure_analysis.md > List contents are scanned</a>)</td><td>Same flag <code>0x8</code> from the hard delete, both visit the world params global near the start, both are also called from the map resize</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="where-things-are-in-the-2013-binary" data-heading="Where things are in the 2013 binary"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Where things are in the 2013 binary<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#where-things-are-in-the-2013-binary" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Named functions can be found by name:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="bash" data-theme="github-light github-dark"><code data-language="bash" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">llvm-nm</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> -D</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> --defined-only</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> --demangle</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;" data-token-type="string"> &quot;C:/Users/Lucy/Tools/RE/BYOND/1205-linux-symbols/libbyond.so&quot;</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator"> |</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function"> grep</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> -w</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;" data-token-type="string"> TickProc</span></span></code></pre></figure></div>
+<div class="el-p"><p>The IDA database stores the mangled names (<code>_Z8TickProcl</code>), so open a function<br/>
+by address, not by its readable name. The unnamed ones this doc read:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>What</th><th>500.1205 Linux</th></tr></thead><tbody><tr><td>The tick body <code>TickServer</code> wraps</td><td><code>0x278830</code></td></tr><tr><td>The drain <code>TickProc</code> ends with</td><td><code>0x2B0A50</code></td></tr><tr><td>The interpreter</td><td><code>0x294840</code></td></tr><tr><td>The helper that scans one parked frame, called from <code>ScanMem</code></td><td><code>0x27D160</code></td></tr><tr><td><code>LoadWorld</code>’s type-table reader</td><td><code>0x27AAD0</code></td></tr><tr><td><code>LoadWorld</code>’s cell reader</td><td><code>0x27A870</code></td></tr><tr><td><code>LoadWorld</code>’s world-settings reader</td><td><code>0x279B80</code></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="not-looked-at" data-heading="Not looked at"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Not looked at<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#not-looked-at" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Movement (<code>Move</code>, <code>Enter</code>, <code>Exit</code>, <code>SetLoc</code>), <code>SendMaps</code> itself, the body of<br/>
+<code>ServerHandleMsg</code>, savefiles, appearances, the whole client half, and the pager<br/>
+and hub code. The compiler has its own section in<br/>
+<a href="../anchoring/legacy_symbol_names_500_1205#the-compiler-is-in-there-too" class="internal internal-link alias" data-slug="anchoring/legacy_symbol_names_500_1205">anchoring/legacy_symbol_names_500_1205.md > The compiler is in there too</a>.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#read-this-first" data-for="read-this-first">Read this first</a></li><li class="depth-1"><a href="#how-each-claim-is-marked" data-for="how-each-claim-is-marked">How each claim is marked</a></li><li class="depth-0"><a href="#one-server-tick" data-for="one-server-tick">One server tick</a></li><li class="depth-0"><a href="#sleeping-procs" data-for="sleeping-procs">Sleeping procs</a></li><li class="depth-0"><a href="#types-and-instances" data-for="types-and-instances">Types and instances</a></li><li class="depth-0"><a href="#vars" data-for="vars">Vars</a></li><li class="depth-0"><a href="#lists" data-for="lists">Lists</a></li><li class="depth-0"><a href="#where-the-engine-looks-for-a-reference" data-for="where-the-engine-looks-for-a-reference">Where the engine looks for a reference</a></li><li class="depth-0"><a href="#client-and-server-share-one-library" data-for="client-and-server-share-one-library">Client and server share one library</a></li><li class="depth-0"><a href="#byonds-names-for-things-this-repo-named-itself" data-for="byonds-names-for-things-this-repo-named-itself">BYOND’s names for things this repo named itself</a></li><li class="depth-0"><a href="#where-things-are-in-the-2013-binary" data-for="where-things-are-in-the-2013-binary">Where things are in the 2013 binary</a></li><li class="depth-0"><a href="#not-looked-at" data-for="not-looked-at">Not looked at</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../anchoring/legacy_symbol_names_500_1205" class="internal">Legacy symbol names - BYOND 500.1205 (2013 Linux build)</a></li><li><a href="../memory/gc_erasure_analysis" class="internal">GC / Erasure / Hard Delete - BYOND 516.1669 Analysis</a></li><li><a href="../vm/readme" class="internal">VM - DreamMaker Virtual Machine Architecture</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

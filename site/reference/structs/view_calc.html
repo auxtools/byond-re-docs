@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>The view calculator behind view(), viewers() and hearers()</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="The view calculator behind view(), viewers() and hearers()"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-19T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="The view calculator behind view(), viewers() and hearers()"/><meta name="twitter:description" content="BYOND works out which turfs are visible from a point with one C++ object, called the view calculator here."/><meta property="og:description" content="BYOND works out which turfs are visible from a point with one C++ object, called the view calculator here."/><meta property="og:image:alt" content="BYOND works out which turfs are visible from a point with one C++ object, called the view calculator here."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/view_calc"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/view_calc"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/structs/view_calc"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="BYOND works out which turfs are visible from a point with one C++ object, called the view calculator here."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/structs/view_calc" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-63" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-63" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/structs/">structs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>The view calculator behind view(), viewers() and hearers()</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">The view calculator behind view(), viewers() and hearers()</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-19</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/globals" class="internal internal-link note-properties-link">reference/symbols/globals.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/iterator_and_catch" class="internal internal-link note-properties-link">reference/structs/iterator_and_catch.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/cell_tracking_node" class="internal internal-link note-properties-link">reference/structs/cell_tracking_node.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/appearance" class="internal internal-link note-properties-link">reference/structs/appearance.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/atom_instances" class="internal internal-link note-properties-link">reference/structs/atom_instances.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-19T00:00:00.000Z">Dec 19, 2026</time><span>12 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>BYOND works out which turfs are visible from a point with one C++ object, called the view<br/>
+calculator here. On the server it is a single global, <code>server_view_calc</code>. <code>view()</code>, <code>oview()</code>,<br/>
+<code>viewers()</code>, <code>oviewers()</code>, <code>hearers()</code> and <code>ohearers()</code> all call <code>view_compute</code>, which fills that<br/>
+object for one center and size and then writes the visible turfs to the global visible-turf list.<br/>
+Each builder then walks the result.</p></div>
+<div class="el-p"><p>Everything here was read on 516.1687 Linux. Windows was not read. A probe world on Linux<br/>
+DreamDaemon checked the parts marked as measured (<a href="../../history/hearers_probe_2026_12_06" class="internal internal-link broken" data-slug="history/hearers_probe_2026_12_06">hearers_probe_2026_12_06.md</a>).<br/>
+Addresses are in <a href="../../reference/symbols/functions#loop-iterator-helpers-5161687" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > Loop iterator helpers (516.1687)</a> and<br/>
+<a href="../../reference/symbols/globals#view-calculator-5161687-linux" class="internal internal-link alias" data-slug="reference/symbols/globals">reference/symbols/globals.md > View calculator (516.1687 Linux)</a>. The names are reconstructed<br/>
+from behavior.</p></div>
+<div class="el-h2"><h2 id="hearers-and-viewers-can-return-stale-results" data-heading="hearers() and viewers() can return stale results"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>hearers() and viewers() can return stale results<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#hearers-and-viewers-can-return-stale-results" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Measured.</strong> Two calls in a row from the same center and size share one result grid, and the<br/>
+second call only overwrites the cells it finds visible. A cell that was visible on the first call<br/>
+and is hidden on the second keeps its old flags, so the builder still collects the mobs on it. In<br/>
+the probe, a mob walled off from the center stayed in <code>hearers()</code> and in <code>viewers()</code> until one call<br/>
+was made from a different turf. <code>view()</code> was right, because it reads the visible-turf list rather<br/>
+than the grid.</p></div>
+<div class="el-p"><p>The cause: <code>view_fill_turf_grid</code> clears <code>result_flags</code> only when the center, size or sight inputs<br/>
+changed (<code>params_dirty</code>, tested at <code>0x2C888B</code>), and <code>server_view_calc_emit_cell</code> writes only the<br/>
+cells it emits. Any call from another center or size clears it, so on a busy server the stale<br/>
+window usually ends at the next <code>view()</code>, <code>viewers()</code> or <code>hearers()</code> call from anywhere else.</p></div>
+<div class="el-h2"><h2 id="the-class" data-heading="The class"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The class<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-class" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>A base class does the visibility math, and a server subclass supplies the turfs. The base methods<br/>
+are <code>view_calc_*</code>, the subclass overrides <code>server_view_calc_*</code>. The same base class has a second<br/>
+instance at <code>0x7F7520</code>, used by <code>0x221C10</code>, which reads the client object at <code>0x7F7B14</code> and is the<br/>
+client’s own map view. The server never touches it.</p></div>
+<div class="el-p"><p><code>server_view_calc_vtable</code> (<code>0x6803CC</code>):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th style="text-align:right;">Slot</th><th style="text-align:right;">Offset</th><th>Function</th><th>What it does</th></tr></thead><tbody><tr><td style="text-align:right;">0, 1</td><td style="text-align:right;"><code>+0x0</code>, <code>+0x4</code></td><td><code>0x2D1820</code>, <code>0x2D1880</code></td><td>Destructors (not read)</td></tr><tr><td style="text-align:right;">2</td><td style="text-align:right;"><code>+0x8</code></td><td><code>server_view_calc_resize</code></td><td>Called when width or height changes. Resizes the base cell array (<code>view_calc_resize_cells</code>), then the subclass’s turf grid and result grid, copying the old contents over</td></tr><tr><td style="text-align:right;">3</td><td style="text-align:right;"><code>+0xC</code></td><td><code>server_view_calc_cell_props</code></td><td>One cell’s properties through <code>turf_sight_props</code>. No caller found in the server path</td></tr><tr><td style="text-align:right;">4</td><td style="text-align:right;"><code>+0x10</code></td><td><code>server_view_calc_read_props</code></td><td>Fills the properties of every cell in a rectangle. Returns 1 unless the x range is empty, without comparing against the old values</td></tr><tr><td style="text-align:right;">5</td><td style="text-align:right;"><code>+0x14</code></td><td><code>server_view_calc_emit_cell</code></td><td>Called once per visible cell. Skips a cell whose turf Value has tag 0 or <code>0x22</code>; otherwise appends the turf and its flags to the visible-turf list and stores the flags in the result grid</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="object-layout" data-heading="Object layout"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Object layout<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#object-layout" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The object’s size was not read.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>+0x00</code></td><td style="text-align:right;">4</td><td><code>vtable</code></td><td><code>server_view_calc_vtable</code> for the server instance</td></tr><tr><td><code>+0x04</code></td><td style="text-align:right;">2</td><td><code>cells_w</code></td><td>Allocated cell columns, <code>width + 2</code></td></tr><tr><td><code>+0x06</code></td><td style="text-align:right;">2</td><td><code>cells_h</code></td><td>Allocated cell rows, <code>height + 2</code></td></tr><tr><td><code>+0x08</code></td><td style="text-align:right;">2</td><td><code>cells_h_pow2</code></td><td><code>cells_h</code> rounded up to a power of two, the column stride</td></tr><tr><td><code>+0x0A</code></td><td style="text-align:right;">1</td><td><code>cells_shift</code></td><td>log2 of <code>cells_h_pow2</code>. Cell index = <code>iy + (ix &lt;&lt; cells_shift)</code></td></tr><tr><td><code>+0x0C</code></td><td style="text-align:right;">4</td><td><code>cells</code></td><td>The 12-byte cells below</td></tr><tr><td><code>+0x10</code></td><td style="text-align:right;">2</td><td><code>max_ring</code></td><td>Largest Chebyshev distance from the center cell in the rectangle</td></tr><tr><td><code>+0x12</code></td><td style="text-align:right;">2</td><td><code>max_diamond</code></td><td>Largest Manhattan distance</td></tr><tr><td><code>+0x14</code></td><td style="text-align:right;">6</td><td><code>center_x</code>, <code>center_y</code>, <code>center_z</code></td><td>Map coordinates of the center, 0-based</td></tr><tr><td><code>+0x1A</code></td><td style="text-align:right;">2</td><td><code>width</code></td><td>View width in tiles, after clamping</td></tr><tr><td><code>+0x1C</code></td><td style="text-align:right;">2</td><td><code>height</code></td><td>View height</td></tr><tr><td><code>+0x1E</code></td><td style="text-align:right;">4</td><td><code>offset_x</code>, <code>offset_y</code></td><td>Eye offset, nonzero only for a client viewer</td></tr><tr><td><code>+0x22</code></td><td style="text-align:right;">4</td><td><code>center_ix</code>, <code>center_iy</code></td><td>The center’s cell index, <code>size / 2 + offset + 1</code></td></tr><tr><td><code>+0x26</code></td><td style="text-align:right;">8</td><td><code>min_ix</code>, <code>min_iy</code>, <code>max_ix</code>, <code>max_iy</code></td><td>The rectangle every pass walks: <code>1..width</code> by <code>1..height</code>. Cells 0 and <code>size + 1</code> are a border that stays empty</td></tr><tr><td><code>+0x2E</code></td><td style="text-align:right;">1</td><td><code>see_all</code></td><td>No opacity test. A mob viewer with <code>SEE_MOBS</code>, <code>SEE_OBJS</code> and <code>SEE_TURFS</code> all set (<code>sight &amp; 0x1C == 0x1C</code>), or forced by the caller</td></tr><tr><td><code>+0x2F</code></td><td style="text-align:right;">1</td><td><code>see_infrared</code></td><td>The viewer’s <code>see_infrared</code></td></tr><tr><td><code>+0x30</code></td><td style="text-align:right;">1</td><td><code>see_thru</code></td><td><code>sight &amp; 0x200</code> (<code>SEE_THRU</code>): every cell counts as transparent</td></tr><tr><td><code>+0x31</code></td><td style="text-align:right;">1</td><td><code>blind</code></td><td><code>sight &amp; 1</code> (<code>BLIND</code>): nothing visible</td></tr><tr><td><code>+0x32</code></td><td style="text-align:right;">1</td><td><code>params_dirty</code></td><td>Set by <code>view_calc_set_params</code> when any input changed. The only thing that clears <code>result_flags</code></td></tr><tr><td><code>+0x33</code></td><td style="text-align:right;">1</td><td><code>cells_changed</code></td><td>Set when slot 4 returns 1</td></tr><tr><td><code>+0x34</code></td><td style="text-align:right;">1</td><td><code>size_dirty</code></td><td>Set when size or offset changed; recomputes the distances</td></tr><tr><td><code>+0x35</code></td><td style="text-align:right;">1</td><td><code>fill_corners</code></td><td>Runs the wall-corner pass. <code>view_compute</code> sets it on every call</td></tr><tr><td><code>+0x36</code></td><td style="text-align:right;">1</td><td><code>see_in_dark</code></td><td>The viewer’s <code>see_in_dark</code>, applied to the center cell’s light only</td></tr><tr><td><code>+0x38</code></td><td style="text-align:right;">8</td><td>turf grid size</td><td>Server subclass. Columns, rows, power-of-two stride and shift, same scheme as <code>+0x04</code></td></tr><tr><td><code>+0x40</code></td><td style="text-align:right;">4</td><td><code>turf_grid</code></td><td><code>Value[]</code>, the turf of each cell. Null outside the map</td></tr><tr><td><code>+0x44</code></td><td style="text-align:right;">8</td><td>result grid size</td><td>Same scheme</td></tr><tr><td><code>+0x4C</code></td><td style="text-align:right;">4</td><td><code>result_flags</code></td><td><code>u8[]</code>, the emitted flags of each cell. See the stale-result section above</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The sight bits are read from the mob’s <code>sight</code> and <code>see_infrared</code> as one dword at mob <code>+192</code><br/>
+(<a href="../../reference/structs/atom_instances" class="internal internal-link" data-slug="reference/structs/atom_instances">atom_instances.md</a>), so <code>see_infrared</code> arrives as bit <code>0x10000</code>.</p></div>
+<div class="el-h2"><h2 id="cell-layout" data-heading="Cell layout"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Cell layout<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#cell-layout" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>12 bytes.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td><code>+0x0</code></td><td style="text-align:right;">2</td><td><code>ring</code></td><td>Chebyshev distance from the center cell</td></tr><tr><td><code>+0x2</code></td><td style="text-align:right;">2</td><td><code>diamond</code></td><td>Manhattan distance from the center cell</td></tr><tr><td><code>+0x4</code></td><td style="text-align:right;">2</td><td><code>seen_lit</code></td><td>Nonzero when visible. After the light pass, also requires light</td></tr><tr><td><code>+0x6</code></td><td style="text-align:right;">2</td><td><code>seen</code></td><td>Nonzero when visible, before the light test</td></tr><tr><td><code>+0x8</code></td><td style="text-align:right;">1</td><td><code>light</code></td><td>Luminosity, spread outward by the light pass</td></tr><tr><td><code>+0x9</code></td><td style="text-align:right;">1</td><td><code>area_lit</code></td><td>The turf’s area has luminosity above 0</td></tr><tr><td><code>+0xA</code></td><td style="text-align:right;">1</td><td><code>transparent</code></td><td>No opaque appearance on the turf, its area or anything on it</td></tr><tr><td><code>+0xB</code></td><td style="text-align:right;">1</td><td><code>infra</code></td><td>Highest <code>infra_luminosity</code> on the cell</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="one-call-of-view_compute" data-heading="One call of view_compute"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>One call of view_compute<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#one-call-of-view_compute" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>view_compute(viewer, center, width, height, force_see_all)</code>:</p></div>
+<div class="el-ol"><ol>
+<li><strong>Viewer.</strong> A client viewer (tag <code>0x05</code>) can move the center and set an eye offset from the<br/>
+client record’s <code>+92..+120</code> fields, and fills a size of <code>-12345</code> from its <code>+268</code>/<code>+270</code>; those<br/>
+client fields were not identified further. It then continues with the atom at client <code>+92</code>. A<br/>
+mob viewer supplies the sight bits above. Any other viewer leaves every bit at 0. A size still<br/>
+at <code>-12345</code> comes from the world config’s <code>+98</code>/<code>+100</code> (through <code>appearance_manager + 0xC</code>),<br/>
+presumably <code>world.view</code>. Each side is clamped to <code>0..255</code>, and the product to at most 5041<br/>
+(71 by 71).</li>
+<li><strong><code>view_calc_set_params</code>.</strong> Stores the inputs and sets <code>params_dirty</code> when any of them changed.<br/>
+When the size changed it calls slot 2, and <code>view_calc_compute_distances</code> fills <code>ring</code> and<br/>
+<code>diamond</code> for every cell.</li>
+<li><strong><code>view_fill_turf_grid</code>.</strong> Only when <code>params_dirty</code> is set: clears <code>result_flags</code> and looks up<br/>
+every cell’s turf with <code>locate_turf_at_xyz</code>.</li>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><strong><code>view_calc_compute</code>.</strong> With <code>see_all</code> set, every cell gets <code>seen_lit</code> and nothing else, and<br/>
+the call returns 0 when no input changed. With <code>blind</code> set, every cell is cleared. Otherwise:
+<ol>
+<li>Slot 4 reads every cell’s properties with <code>turf_sight_props</code>. That reads the turf’s<br/>
+appearance and its area’s appearance. <strong>When the cell has a tracking node, it also walks<br/>
+every mob and every obj on the turf</strong>, reading each one’s appearance for <code>opacity</code>,<br/>
+<code>luminosity</code> and <code>infra_luminosity</code>. Signedness verified in disassembly (<code>0x2E9ACE..0x2E9C25</code>):<br/>
+<code>area_lit</code> tests signed <code>i8</code> <code>area.luminosity > 0</code> (<code>setnle</code>), <code>light</code> takes the unsigned<br/>
+<code>u8</code> max of the turf and its direct mobs/objs (area excluded), and <code>infra</code> seeds from raw<br/>
+<code>u8</code> <code>area.infra_luminosity</code> then replaces it when <code>(int)(u8)infra &lt; (int)(i8)other.infra_luminosity</code>.<br/>
+Slot 4 returns 1, so <code>cells_changed</code> is set and everything below runs on every call, even for<br/>
+an unchanged center (measured: the cost grows with the objs on the turfs from a fixed center).<br/>
+When both <code>params_dirty</code> and <code>cells_changed</code> are 0 (<code>0x4F2455</code>), <code>view_calc_compute</code> returns<br/>
+0 immediately (<code>0x4F2DCA</code>), so <code>view_compute</code> skips <code>view_calc_emit_visible</code> too. Having slot<br/>
+4 return 0 when no cell changed is still unsafe in general: a non-turf <code>view_compute</code> zeroes<br/>
+<code>view_visible_turf_count</code> without setting <code>params_dirty</code>, and <code>view_compute_union_over_box</code><br/>
+merges and swaps <code>view_visible_turfs</code> after <code>view_compute</code>, so a later same-center call would<br/>
+reuse a wiped or merged turf list.</li>
+<li>An outward sweep by <code>ring</code>, writing <code>seen</code>. A cell is reached when a neighbor one ring closer<br/>
+was reached and is transparent. A reached opaque cell is marked but does not pass visibility<br/>
+on.</li>
+<li>A sweep by <code>diamond</code>, writing <code>seen_lit</code>. A transparent cell also needs <code>seen</code> from the<br/>
+first sweep; an opaque cell this sweep reaches is marked whatever the first sweep said. The<br/>
+center cell is always visible.</li>
+<li>The light pass, only when some cell has <code>light</code> above 0. Light spreads to transparent<br/>
+neighbors one step at a time, losing 1 per step. It sweeps the rectangle up to <code>max light</code><br/>
+times and stops early when nothing changes. An unlit opaque cell next to a reached cell<br/>
+with light 2 or more gets light 1. tgstation-family turfs default to <code>luminosity = 1</code>, so<br/>
+this pass runs on most calls there.</li>
+<li>The infrared pass, only with <code>see_infrared</code>.</li>
+<li><code>seen</code> = <code>seen_lit</code>, then <code>seen_lit</code> is cleared on every cell whose <code>light</code> and <code>area_lit</code><br/>
+are both 0.</li>
+<li>The wall-corner pass, when <code>fill_corners</code> is set, which is every call from <code>view_compute</code>.<br/>
+It allocates a scratch array of one dword per cell and zeroes it twice. An opaque cell nobody<br/>
+saw is marked seen (both words) when the cells on both sides of it, left and right or above<br/>
+and below, are seen <strong>and lit</strong>. A second rule does the same for some diagonal corners. So<br/>
+light decides whether some opaque cells count as seen.</li>
+</ol>
+</li>
+<li><strong><code>view_calc_emit_visible</code>.</strong> Walks the cells ring by ring from the center and calls slot 5 for<br/>
+each cell with something set. The flags are <code>0x1</code> for <code>seen_lit</code>, <code>0x2</code> for <code>seen</code> and <code>0x4</code><br/>
+for <code>infra</code>. So the visible-turf list comes out sorted by distance.</li>
+</ol></div>
+<div class="el-p"><p><code>view_compute_union_over_box</code> runs <code>view_compute</code> once for every turf of a box, sorts each list and<br/>
+merges them. <code>view_range_list_build</code> and <code>0x2C9320</code> use it; the hearers and viewers builders do<br/>
+not.</p></div>
+<div class="el-h2"><h2 id="what-hearers-does-with-the-result" data-heading="What hearers() does with the result"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What hearers() does with the result<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-hearers-does-with-the-result" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>hearers_range_list_build</code> (filter, exclude):</p></div>
+<div class="el-ol"><ol>
+<li><strong>Center.</strong> A mob or obj center has its own contents walked first, then the builder moves to<br/>
+its <code>loc</code> and repeats until it reaches a turf. An area center walks the contents of every map<br/>
+cell of the area. A client center starts from the atom at client <code>+92</code>. These walks pass flags<br/>
+<code>1</code>, and the collector only adds when the flags have <code>0x2</code>, so they add nothing.</li>
+<li>It calls <code>view_compute</code> with <strong>the center’s turf as both the viewer and the center</strong>, and<br/>
+<code>force_see_all = 0</code>. So no mob’s sight, <code>see_in_dark</code> or <code>see_infrared</code> takes part, only<br/>
+opacity and light.</li>
+<li>It looks the center turf up in the visible-turf list by linear search, to seed the flags.</li>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>It walks every cell of the rectangle and reads <code>result_flags</code>. For each cell with a turf:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>It tests bit <code>0x2</code> (<code>seen</code>). Darkness does not clear that bit, but it does keep the<br/>
+wall-corner pass from setting it. <strong>Measured:</strong> in 39 of 40 random layouts of opaque objs,<br/>
+<code>hearers()</code> lost 1 to 7 mobs when every turf went dark. tgstation-family code sets a dark<br/>
+turf’s <code>luminosity</code> to 0, so the same happens there, though only to listeners on opaque<br/>
+turfs.</li>
+<li><span class="list-bullet"></span>Under filter <code>0x20</code> it adds a seen turf, and under <code>0x100</code> that turf’s area, unless the area<br/>
+is already in the list. The <code>for</code> loop’s callers pass filter 1, so neither runs.</li>
+<li><span class="list-bullet"></span>When <code>image_tracking_cell_flags</code> says the turf has a tracking node, it calls<br/>
+<code>hearers_collect_turf</code>, <strong>whether or not the cell was seen</strong>. That walks the turf’s objs under<br/>
+filter <code>0x2</code> and its mobs under <code>0x1</code>, and adds each one that is not <code>exclude</code> when the cell’s<br/>
+<code>0x2</code> bit is set. An unseen cell still pays for the walk.</li>
+</ul>
+</li>
+</ol></div>
+<div class="el-p"><p>Two passes therefore scale with what stands on the turfs: <code>turf_sight_props</code> over every mob and<br/>
+obj, and <code>hearers_collect_turf</code> over every mob. The probe measured the first one: about 1.4<br/>
+microseconds more per call for each extra obj on every turf of a radius-7 square. On MetaStation<br/>
+<code>turf_sight_props</code> and <code>server_view_calc_read_props</code> hold 57% to 68% of the builtin’s perf<br/>
+samples, and a radius-7 call costs 2.5 to 2.9 times what the probe predicts<br/>
+(<a href="../../history/hearers_monkestation_2026_12_07" class="internal internal-link broken" data-slug="history/hearers_monkestation_2026_12_07">hearers_monkestation_2026_12_07.md</a>).</p></div>
+<div class="el-p"><p><code>viewers_range_list_build</code> calls <code>view_compute</code> the same way and reads the same <code>result_flags</code>,<br/>
+but decides each mob through <code>0x2BF370</code>, which takes that mob’s own sight into account. It was not<br/>
+read further.</p></div>
+<div class="el-h2"><h2 id="what-can-change-turf_sight_props-5161687-linux" data-heading="What can change turf_sight_props (516.1687 Linux)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What can change <code>turf_sight_props</code> (516.1687 Linux)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-can-change-turf_sight_props-5161687-linux" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>turf_sight_props</code> (<code>0x2E9A40</code>) has only two callers in the binary: <code>server_view_calc_read_props</code><br/>
+(<code>0x2BDB50</code>) and unused vtable slot 3 (<code>0x2BDAF0</code>). It ignores <code>overlays</code>, <code>underlays</code>,<br/>
+<code>vis_contents</code>, <code>attached_images</code>, <code>overlapping_movables</code> and <code>animations</code>. Both <code>Appearance</code><br/>
+records (<code>flags</code> at <code>+72</code>, <code>infra_luminosity</code> at <code>+82</code>, <code>luminosity</code> at <code>+83</code>) and <code>TurfSlot</code><br/>
+records (<code>appearance_id</code> at <code>+4</code>, <code>area_id</code> at <code>+8</code>) are immutable once interned; the only writer<br/>
+to <code>+72/+82/+83</code> is <code>mutable_appearance_set_var</code> (<code>0x32EA50</code>) on an un-interned block.</p></div>
+<div class="el-p"><p>Every runtime write on 516.1687 Linux that can change what <code>turf_sight_props</code> reads passes through:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong><code>set_locs_appearance</code></strong> (<code>0x312F90</code>, <code>regparm(3)</code>: <code>al=tag, edx=id, ecx=app_id</code>) - appearance<br/>
+writes on turfs (tags <code>1, 19, 54, 55, 75, 78</code>), objs (<code>2, 18, 52, 53, 76, 79</code>), mobs (<code>3, 17, 50, 51, 77, 80</code>) and areas (<code>4, 20, 56, 57</code>). The only other live atom appearance writers are<br/>
+<code>turf_set_dir</code> (<code>0x312E20</code>), <code>area_set_dir</code> (<code>0x30ED40</code>) and <code>set_atom_dir</code> (<code>0x313750</code>), which<br/>
+only touch <code>dir</code> and flag bit <code>0x200</code>. <code>create_obj</code> (<code>0x333E00</code>) and <code>create_mob</code> (<code>0x334500</code>)<br/>
+write <code>+100</code> before linking to <code>loc</code>.</li>
+<li><span class="list-bullet"></span><strong><code>turf_set_area</code></strong> (<code>0x3139D0</code>), <strong><code>turf_replace</code></strong> (<code>0x31FE80</code>) and <strong><code>area_delete</code></strong><br/>
+(<code>0x31EE70</code>) - the runtime writers of <code>map_cell_to_turf_slot</code> outside <code>set_locs_appearance</code><br/>
+(<code>sub_3139A0</code> has no callers). <code>area_delete</code> re-interns every cell in the deleted area to<br/>
+<code>world.area</code> directly without calling <code>turf_set_area</code>.</li>
+<li><span class="list-bullet"></span><strong><code>obj_link_to_loc</code></strong> (<code>0x30E310</code>), <strong><code>mob_link_to_loc</code></strong> (<code>0x30E580</code>),<br/>
+<strong><code>obj_unlink_from_loc</code></strong> (<code>0x311760</code>) and <strong><code>mob_unlink_from_loc</code></strong> (<code>0x333030</code>) - every spawn,<br/>
+move and delete (<code>obj_free</code> and <code>mob_free</code> always unlink before freeing). Turf <code>loc</code> tags are <code>1</code><br/>
+and <code>24</code>.</li>
+<li><span class="list-bullet"></span><strong><code>map_resize</code></strong> (<code>0x336E90</code>) - reallocates <code>map_cell_to_turf_slot</code> and updates <code>map_cell_count</code>.</li>
+</ul></div>
+<div class="el-p"><p>All of these run on the game thread only: static reachability from <code>send_maps_client</code> (<code>0x3512B0</code>)<br/>
+only touches <code>area_delete</code> and <code>turf_set_area</code> through <code>value_get_appearance_id</code>’s<br/>
+main-thread-guarded datum arm.</p></div>
+<div class="el-p"><p>In <code>view_calc_compute</code>, the wall-corner pass allocates a scratch array with <code>operator new[]</code><br/>
+(<code>0x4F2F6C</code>), zeroes it twice (<code>0x4F2F7E</code>, <code>0x4F2F8A</code>), and frees it (<code>0x4F32F5</code>) on every call.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#hearers-and-viewers-can-return-stale-results" data-for="hearers-and-viewers-can-return-stale-results">hearers() and viewers() can return stale results</a></li><li class="depth-0"><a href="#the-class" data-for="the-class">The class</a></li><li class="depth-0"><a href="#object-layout" data-for="object-layout">Object layout</a></li><li class="depth-0"><a href="#cell-layout" data-for="cell-layout">Cell layout</a></li><li class="depth-0"><a href="#one-call-of-view_compute" data-for="one-call-of-view_compute">One call of view_compute</a></li><li class="depth-0"><a href="#what-hearers-does-with-the-result" data-for="what-hearers-does-with-the-result">What hearers() does with the result</a></li><li class="depth-0"><a href="#what-can-change-turf_sight_props-5161687-linux" data-for="what-can-change-turf_sight_props-5161687-linux">What can change turf_sight_props (516.1687 Linux)</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../reference/structs/iterator_and_catch" class="internal">Iterator Stack, Iterator Kinds, and Catch Frames</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../../vm/dmeow_runtime_semantics" class="internal">BYOND Runtime Semantics</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

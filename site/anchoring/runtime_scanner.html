@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Runtime scanner (byond_scan)</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Runtime scanner (byond_scan)"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-15T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Runtime scanner (byond_scan)"/><meta name="twitter:description" content="The byond_scan crate is the in-process implementation of the anchoring strategies in anchoring_strategies.md and semantic_function_patterns.md."/><meta property="og:description" content="The byond_scan crate is the in-process implementation of the anchoring strategies in anchoring_strategies.md and semantic_function_patterns.md."/><meta property="og:image:alt" content="The byond_scan crate is the in-process implementation of the anchoring strategies in anchoring_strategies.md and semantic_function_patterns.md."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/anchoring/runtime_scanner"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/anchoring/runtime_scanner"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/anchoring/runtime_scanner"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="The byond_scan crate is the in-process implementation of the anchoring strategies in anchoring_strategies.md and semantic_function_patterns.md."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="anchoring/runtime_scanner" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-5" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-5" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../anchoring/">anchoring</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Runtime scanner (byond_scan)</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Runtime scanner (byond_scan)</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-15</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../anchoring/anchoring_strategies" class="internal internal-link note-properties-link">anchoring/anchoring_strategies.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../anchoring/semantic_function_patterns" class="internal internal-link note-properties-link">anchoring/semantic_function_patterns.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-15T00:00:00.000Z">Dec 15, 2026</time><span>38 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>The <code>byond_scan</code> crate is the in-process implementation of the<br/>
+anchoring strategies in <a href="../anchoring/anchoring_strategies" class="internal internal-link" data-slug="anchoring/anchoring_strategies">anchoring_strategies.md</a> and<br/>
+<a href="../anchoring/semantic_function_patterns" class="internal internal-link" data-slug="anchoring/semantic_function_patterns">semantic_function_patterns.md</a>. It resolves byondcore/libbyond<br/>
+functions and globals at load time so tools stop hardcoding per-build RVAs.<br/>
+It is its own repo, checked out beside this one at <code>tooling/byond-scan</code> and<br/>
+taken from crates.io, and it carries no recipes.<br/>
+The recipe catalog lives in byond-runtime’s <code>crates/byond-catalog/src/</code> (one module per<br/>
+platform, picked by the <code>catalog-windows</code> / <code>catalog-linux</code> features). First<br/>
+consumer: byond-runtime’s <code>crates/datum-refscanner</code> (<code>src/symbols.rs</code>), which wraps it with<br/>
+fallback RVAs, coverage accounting and the runtime layout guard.</p></div>
+<div class="el-h2"><h2 id="mechanism" data-heading="Mechanism"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Mechanism<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#mechanism" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Globals sit in zeroed BSS, so the only durable handle is a code site that<br/>
+references them. The scanner:</p></div>
+<div class="el-ol"><ol>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Resolves the module base + scannable <code>.text</code> range (Windows: <code>GetModuleHandleA</code>
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>PE <code>SizeOfImage</code>; Linux: <code>dl_iterate_phdr</code>, executable <code>PT_LOAD</code>).</li>
+</ul>
+</li>
+<li>Finds a uniquely-signaturable named accessor by wildcard byte-mask.</li>
+<li>iced-x86-decodes forward from it and reads the referenced global’s operand.</li>
+</ol></div>
+<div class="el-p"><p>Resolved addresses are absolute runtime VAs and are <strong>not</strong> rebased (32-bit<br/>
+<code>libbyond.so</code> applies text relocations at load, like the ASLR’d PE). The build<br/>
+number comes from the <code>Byond_GetVersion</code> byondapi export, used for version-gating.</p></div>
+<div class="el-p"><p>Recipes are declarative (<code>Recipe { anchor, hops, extract }</code>); adding a symbol is<br/>
+one literal in the consumer’s catalog. See <a href="https://github.com/auxtools/byond-runtime/blob/main/crates/byond-catalog/README.md" class="external external-link">byond-catalog README<svg aria-hidden="true" class="external-icon" style="max-width:0.8em;max-height:0.8em;" viewBox="0 0 512 512"><path d="M320 0H288V64h32 82.7L201.4 265.4 178.7 288 224 333.3l22.6-22.6L448 109.3V192v32h64V192 32 0H480 320zM32 32H0V64 480v32H32 456h32V480 352 320H424v32 96H64V96h96 32V32H160 32z"></path></svg></a> for the<br/>
+”how to add a symbol” walkthrough.</p></div>
+<div class="el-h3"><h3 id="what-a-recipe-costs-at-load-time" data-heading="What a recipe costs at load time"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What a recipe costs at load time<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-a-recipe-costs-at-load-time" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Measured 2026-08-08 in a live DreamDaemon on 516.1669, when the vendored fork<br/>
+<code>auxtools-min</code> swapped its own byte-mask scanner for these recipes:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Batch</th><th>Time</th></tr></thead><tbody><tr><td>the old auxtools masks, 22 lookups</td><td>109.8 ms</td></tr><tr><td><code>byond_scan</code> full init, 18 recipes</td><td>130.2 ms</td></tr><tr><td><code>byond_scan</code> partial init, 1 recipe</td><td>7.7 ms</td></tr></tbody></table></div></div>
+<div class="el-p"><p>So roughly <strong>7 ms per recipe</strong>, and <code>byond_scan</code> is the slower of the two per<br/>
+lookup despite doing four fewer: <code>unique_match</code> has to prove uniqueness and<br/>
+therefore cannot early-exit, where auxtools’ <code>Scanner::find</code> returned the first<br/>
+hit. That is the price of the uniqueness guarantee, and it is why a consumer’s<br/>
+recipes belong in their own list rather than appended to <code>CATALOG</code> - every entry<br/>
+costs a full-image scan for every consumer that walks the list.</p></div>
+<div class="el-p"><p><code>Signature::find_all</code> is the one exception to uniqueness: it returns every hit<br/>
+in address order and leaves the count to the caller. It is for one mask that<br/>
+names many sites on purpose, such as the replay recorder’s 19 inline change<br/>
+counter bumps (<code>crates/replay-recorder/src/atom_sites.rs</code>, which refuses to<br/>
+start unless each mask hits its exact expected count). Recipes do not use it.</p></div>
+<div class="el-p"><p>Budget it by <em>when</em> the scan runs, not by the total. A full init happens once at<br/>
+world start; the partial branch reruns on <strong>every world reboot</strong>, so a recipe put<br/>
+there is the one that recurs.</p></div>
+<div class="el-h2"><h2 id="verified-findings-both-platforms-through-1694-except-the-census-set" data-heading="Verified findings (both platforms through 1694, except the census set)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Verified findings (both platforms through 1694, except the census set)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#verified-findings-both-platforms-through-1694-except-the-census-set" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Cross-checked live against real DLLs via<br/>
+<code>cargo run -p byond-catalog --example verify-recipes -- &lt;byondcore.dll> &lt;build></code>:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>The <code>get_X_by_id</code> accessor family is build-robust.</strong> <code>get_client</code> (16-bit id),<br/>
+<code>get_string_table_entry</code> (trie body), <code>get_obj_type_by_id</code> (<code>imul eax,eax,0x98</code>),<br/>
+and <code>get_proc_array_entry</code> (<code>imul eax,eax,0x2C</code>) each carry a distinctive body<br/>
+byte that makes a wildcard-operand signature unique, and they resolved on every<br/>
+tested build through 516.1687 on both platforms. The table pointer is the 2nd<br/>
+absolute-memory operand; the count sits adjacent (<code>ptr + 4</code> on Windows, <code>ptr - 4</code><br/>
+on Linux). <code>get_obj_type_by_id</code> is the exception to “resolved” meaning “matched<br/>
+as written”: 516.1686 inserted a sentinel test into it, so its mask matches on<br/>
+the function’s tail and rewinds to the prologue - see <code>SignatureTreatment::RewindTo</code>.</li>
+<li><span class="list-bullet"></span><strong>The <code>erase_ref</code> mask also wildcards its first five bytes (six on Linux).</strong> A 5-byte<br/>
+jump detour from byond-tracy or the ref scanner overwrites exactly those, and the<br/>
+second DLL to scan would otherwise not find the function. The rest of the mask is<br/>
+unchanged. Checked against copies of the 1687 Windows and Linux binaries with the<br/>
+entry overwritten by a jump, forward and backward: every recipe resolved to the<br/>
+same address.</li>
+<li><span class="list-bullet"></span><strong>The <code>erase_ref</code> SEH prologue needs its frame-size byte wildcarded.</strong> The anchor<br/>
+(generic <code>55 8B EC 6A FF 68 ...</code> extended through its deterministic setup run<br/>
+into the arg loads) is byte-identical build-to-build <em>except</em> the stack frame<br/>
+size (<code>sub esp, N</code>: <code>0x3C</code> on <code>&lt;= 1669</code>, <code>0x40</code> on <code>1679+</code>). The original mask<br/>
+pinned that byte, so it broke past 1669; wildcarding it (<code>83 EC ??</code>) yields a<br/>
+unique match on every checked build - each cross-checked against the<br/>
+”Finished erasure with refcount” string xref, which anchors the same function.<br/>
+It and the accessors now have finite exact ranges so newer builds enter the<br/>
+forward-validation path. Lesson: extend a prologue<br/>
+mask into the function-specific setup for uniqueness, but wildcard the one<br/>
+frame-size immediate that the compiler re-sizes across builds.</li>
+</ul></div>
+<div class="el-p"><p>Practical rule, reinforcing <a href="../anchoring/anchoring_strategies" class="internal internal-link" data-slug="anchoring/anchoring_strategies">anchoring_strategies.md</a>: anchor on a small named<br/>
+accessor whose <em>body</em> is distinctive (a struct-stride <code>imul</code>, an operand-size<br/>
+prefix), not on a shared prologue. The datum/obj/mob <code>get_X_by_id</code> accessors are<br/>
+byte-identical once operands are wildcarded, so they are mutually ambiguous and<br/>
+can’t be anchored locally - they need caller-follow / export-chain<br/>
+disambiguation. Instead they are reached by the offset-from-anchor route below.</p></div>
+<div class="el-h3"><h3 id="offset-from-anchor-route-route-1" data-heading="Offset-from-anchor route (Route 1)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Offset-from-anchor route (Route 1)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#offset-from-anchor-route-route-1" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Five world-state tables have no dedicated accessor to signature (datum, atom-A,<br/>
+atom-B, area, image) but sit at <strong>constant byte offsets from the scanned<br/>
+<code>obj_type_table</code></strong> inside one BSS struct. They resolve via<br/>
+<code>Anchor::From(&quot;obj_type_table&quot;)</code> + <code>Extract::Offset(&lt;delta>)</code> - a new byond_scan<br/>
+extract that just adds a signed byte offset to a resolved sibling. Deltas from<br/>
+obj_type: image -0x64, atom-B -0x30, atom-A -0x28, area -0x20, datum -0x18.</p></div>
+<div class="el-p"><p><code>list</code> is not derived this way, even though it sits at +0xFC through 1685.<br/>
+<strong>516.1686 moved it 0x10 down while every neighbor stayed put</strong>, so it is<br/>
+scanned from its own code site. Its count moved too, on Windows: adjacent at<br/>
+<code>ptr + 4</code> through 1685, <code>ptr + 8</code> on 1686 to 1688, and <code>ptr + 4</code> again from<br/>
+1689. The word in between on 1686 to 1688 is an unrelated counter; 1689 puts it<br/>
+after the alist table pointer, so there <code>alist_table_count</code> is at <code>ptr + 8</code><br/>
+(both alist addresses are scanned, never derived). Every other table’s count is<br/>
+still <code>ptr + 4</code>. All of these changes are<br/>
+silent - a stale delta lands on a real, writable, code-referenced address - so<br/>
+see the <code>list_table_ptr</code> row under “Second witnesses” and the 1685/1686 (Win)<br/>
+rows in <a href="../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>.</p></div>
+<div class="el-p"><p><code>byond-heap</code> still computes the count rather than scanning it, so a verify-only<br/>
+<code>list_table_count</code> recipe exists purely to hold that arithmetic honest. It reads<br/>
+the bound the field-dispatch window checks before loading the table (operand 10,<br/>
+the even index paired with list’s own operand 11), and its expectation rows<br/>
+spell out an address per build instead of sharing the pointer’s const - sharing<br/>
+one would make the pair agree by construction and prove nothing. The +4/+8 rule<br/>
+holds on 1669..=1694.</p></div>
+<div class="el-p"><p>Fingerprint-verified (predicted address carries obj_type’s-neighbor xref-count<br/>
+signature) constant across <strong>516.1669..=1694</strong> live in IDA on 1669/1679/1684, and<br/>
+resolved live by <code>verify-recipes</code> on 1669/1673/1674/1679/1682/1684/1685/1686/1687/1688/1689/1690/1694.<br/>
+The recipes are version-bound to 1669..=1694 for a hard reason:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>datum/atom-A/atom-B/area are stable back to 1659</strong>, but <strong>image and list<br/>
+only stabilise at 1669</strong> - on 1659 <code>list</code> at +0xFC is a different (older) slot<br/>
+(6 write-only xrefs vs 68). So the Windows exact set is bound to<br/>
+1669..=1694; on 1659 the image and list units are unavailable. Builds past 1688<br/>
+may only use the offsets after forward validation. This is the real gate.</li>
+<li><span class="list-bullet"></span><strong>The runtime layout guard is defense-in-depth only, not the gate.</strong> Before<br/>
+trusting the derived offsets, <code>symbols.rs</code> re-checks that the two <em>other</em><br/>
+independently-scanned anchors hold their deltas (<code>strings == obj_type+0x28</code>,<br/>
+<code>procdefs == obj_type+0x48</code>); if not, it drops the derived keys and falls back.<br/>
+But those two held on 1659 <em>even though <code>list</code> had drifted</em>, so the guard<br/>
+catches an <code>obj_type</code> mis-scan, <strong>not</strong> layout evolution. <strong>Neither platform<br/>
+depends on the version bound alone any more</strong> - each of the five derived<br/>
+tables, and <code>list</code> alongside them, has a <code>*_altsig</code> second witness reading the<br/>
+table from a real instruction on Windows and on Linux, so a struct reorder<br/>
+surfaces as two sites disagreeing rather than as a believable wrong pointer.<br/>
+The Windows five all come off one window in the per-tag field getter<br/>
+(<code>sub_224360</code> @1669), which names each pointer immediately after its own count;<br/>
+Linux takes its from the world teardown’s free-chain. <code>list</code> swapped roles at<br/>
+1686 and now uses two independent code sites of its own. See the<br/>
+second-witness sections below.</li>
+<li><span class="list-bullet"></span><strong><code>global_values</code> is NOT offset-derived from <code>obj_type</code> - it has its own<br/>
+signature now.</strong> Its predicted +0xE8 slot fails the fingerprint on 1684 (20 -> 7<br/>
+xrefs, neighbors don’t match either): it belongs to an independently-drifting<br/>
+block, not this struct. Instead the three global-var globals are anchored on the<br/>
+global-var table loader (<code>sub_1193C0</code>), which writes all three with a<br/>
+byte-identical opcode skeleton across 516.1669..=1694 - one unique signature<br/>
+yields all three by operand index (<code>global_value_count</code> = NthAbsMem(0),<br/>
+<code>global_values</code> = 1, <code>variable_names</code> = 4; a zero-disp <code>lea esi,[eax*4+0]</code> at<br/>
+index 3 bumps <code>variable_names</code> past 3). See the global-var-loader route below.</li>
+</ul></div>
+<div class="el-h3"><h3 id="global-var-loader-route-51616691694-windows" data-heading="Global-var-loader route (516.1669..=1694, Windows)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Global-var-loader route (516.1669..=1694, Windows)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#global-var-loader-route-51616691694-windows" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>global_values</code>, <code>variable_names</code>, and <code>global_value_count</code> share one anchor: the<br/>
+global-var table loader (<code>sub_1193C0</code>), which mallocs and writes all three with a<br/>
+byte-identical opcode skeleton across 516.1669..=1694. One<br/>
+<code>Anchor::Signature</code> (every abs32 operand wildcarded) resolves all three, each a<br/>
+separate <code>Recipe</code> differing only by <code>Extract::AbsMem</code> index. This replaces both the<br/>
+old pinned fallback and any offset-derivation, because the three globals’ spacing is<br/>
+<strong>not</strong> constant:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>The inter-global adjacency flips between 1679 and 1682.</strong> A 4-byte slot appears<br/>
+between <code>global_values</code> and <code>variable_names</code>, moving <code>variable_names</code> from gv+4 to<br/>
+gv+8 and the count from gv+8 to gv+0xC (see <a href="../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>). So the<br/>
+old <code>delta(global_values, 1/2)</code> derivation is correct <strong>only on the pinned 1669<br/>
+build</strong>; on 1682/1684 it produced wrong addresses. Each global now reads from code<br/>
+independently, which is why one loader with three operand selects is the fix.</li>
+<li><span class="list-bullet"></span><strong>A wrong operand index fails silently.</strong> <code>abs_mem_operand</code> returns <code>Ok</code>, not an<br/>
+error, so a miscounted index resolves to garbage (e.g. the zero-disp <code>lea</code>’s 0). The<br/>
+per-build expected-RVA assertions in <code>verify-recipes</code> are the only guard - all three<br/>
+are on record for every local build from 1659 to 1694, plus a tighter<br/>
+<code>global_values</code>-only cross-check mask.</li>
+</ul></div>
+<div class="el-p"><p><code>delta(global_values, 1/2)</code> survives only as the pinned-1669 and (untouched) Linux<br/>
+fallback.</p></div>
+<div class="el-h3"><h3 id="suspended-procs-route-51616691694-windows" data-heading="Suspended-procs route (516.1669..=1694, Windows)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Suspended-procs route (516.1669..=1694, Windows)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#suspended-procs-route-51616691694-windows" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The suspended-procs queue is a four-field descriptor in BSS:<br/>
+<code>suspended_front</code> (u32 head index, <code>+0</code>), <code>suspended_back</code> (u32 tail index / live<br/>
+element count, <code>+4</code>), a <code>capacity</code> u32 (allocated element count, <code>+8</code>), and<br/>
+<code>suspended_buffer</code> (<code>ProcInstance**</code> ring storage, at a separate address). The scanner<br/>
+only needs front + back + buffer; <code>capacity</code> is read/written solely inside the enqueue<br/>
+<code>proc_reinsert_sorted</code> (grows the buffer ~25% when <code>back >= capacity</code>), and the walk<br/>
+bounds on <code>back</code> (the live count), so capacity has no recipe. The three scanned globals<br/>
+are read in one distinctive sequence inside<br/>
+<code>proc_mark_ready_and_requeue</code>: mark a proc runnable, <code>call proc_reinsert_sorted</code>, then<br/>
+a <code>front &lt; back</code> bounds-check that indexes the buffer. One <code>Anchor::Signature</code> yields<br/>
+all three by base-none memory operand index - <code>suspended_front</code> = NthAbsMem(0)<br/>
+(<code>mov ecx,[front]</code>), <code>suspended_back</code> = 1 (<code>cmp ecx,[back]</code>), <code>suspended_buffer</code> = 2<br/>
+(<code>mov eax,[buffer]</code>, the <code>A1</code> moffs form, still base-none). The prologue prefix<br/>
+(<code>55 8B EC 56 8B 75 08 56 80 4E 04 04 E8</code>) disambiguates it from a byte-identical<br/>
+dequeue clone in <code>erasure_scan_proc_contexts</code>.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong><code>back</code> stays derived, not scanned.</strong> <code>back == front + 4</code> holds on every checked<br/>
+build (1659 through 1694), so it derives via <code>COUNT_DELTA</code> like the table counts.<br/>
+<code>verify-recipes</code> asserts <code>suspended_back</code> (NthAbsMem(1)) per build anyway, to guard<br/>
+the derivation empirically.</li>
+<li><span class="list-bullet"></span><strong><code>buffer</code> is extracted independently, never derived from <code>front</code>.</strong> The<br/>
+front->buffer delta happens to match on these builds but inter-global spacing is not<br/>
+trustworthy (cf. the global-var adjacency flip above), so it reads its own operand.</li>
+<li><span class="list-bullet"></span><strong>Version-bound is the real gate.</strong> The signature wildcards the <code>call proc_reinsert_sorted</code> rel32; if that call inlines on a future build the whole pattern<br/>
+breaks silently, so the exact recipe is capped at 1669..=1694. A newer 516<br/>
+build must pass the independent queue witnesses before use. Per-build exact<br/>
+RVAs are on record in <code>verify-recipes</code>.</li>
+</ul></div>
+<div class="el-h3"><h3 id="linux-route-libbyondso-51616591694" data-heading="Linux route (libbyond.so, 516.1659..=1694)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Linux route (libbyond.so, 516.1659..=1694)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#linux-route-libbyondso-51616591694" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The Linux catalog is now complete - derived fresh, not ported (see<br/>
+<a href="../history/byond_scan_linux_recipes" class="internal internal-link broken" data-slug="history/byond_scan_linux_recipes">byond_scan_linux_recipes.md</a>). Key findings:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p><strong>Addressing model: absolute <code>mov reg, ds:[disp32]</code> (TEXTREL / non-PIC).</strong> Every<br/>
+global reference is a base-none disp32 operand backed by an R_386_32 text<br/>
+relocation; there is no <code>__x86.get_pc_thunk</code> / GOTOFF in any real function (the one<br/>
+thunk body is CRT-only glue). So the existing base-none <code>abs_mem_disp</code> extractor<br/>
+ports as-is - Linux needed only new GCC/ELF-shaped signatures, no GOT-aware extract.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Verified offline from a Windows host.</strong> Because the module is non-PIC, the disp32<br/>
+baked in each instruction in the raw <code>.so</code> already equals the link-time RVA (IDA<br/>
+image base 0), so <code>verify-recipes</code> maps the <code>.so</code>’s executable <code>PT_LOAD</code> and runs<br/>
+the recipes without loading it - correctness holds by RVA comparison. The <code>--live</code><br/>
+dlopen path additionally exercises the real <code>dl_iterate_phdr</code> plumbing under WSL.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Base-table accessors</strong> are cdecl getters (stack arg, table=NthAbsMem(1),<br/>
+count=NthAbsMem(0)): obj_type (<code>69 C0</code> imm32 stride 0x94), procdefs (<code>6B C0</code> imm8<br/>
+stride 0x2C), strings (get-or-create wrapper), client (16-bit id compare).</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Offset-from-obj_type deltas</strong> are the <em>opposite sign</em> from Windows (descending<br/>
+struct) and constant across the whole 1659..=1694 (image/list did not drift pre-1669<br/>
+as they did on Windows): procdefs -0x80, strings -0x28, datum +0xD0, area +0xD8,<br/>
+atom-A +0xE0, atom-B +0xE8, image +0x1D8, list +0x1EC; counts at ptr-4. <strong>Linux<br/>
+keeps <code>list</code> in this derived group</strong> - the 1686 move that pushed Windows’ list<br/>
+table out of it has no Linux counterpart, and <code>verify-recipes</code> confirms +0x1EC<br/>
+still lands right on 1686 and 1687.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Global-var loader</strong> is the descending mirror (count=gv-8, variable_names=gv-4,<br/>
+global_values=gv), one signature resolving all three by index; spacing is constant<br/>
+(no Windows 1682 flip).</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Suspended-procs <code>back = front - 4</code></strong> (opposite of Windows +4) - the descending<br/>
+descriptor, so <code>delta(front, 1)</code> with Linux <code>COUNT_DELTA=-4</code> is already correct.<br/>
+The enqueue loads back first, so NthAbsMem order is back=0/front=1/buffer=2.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Client fields</strong> anchor on <code>ebx</code> (Windows slot_a/slot_b/world use <code>esi</code>); an 8-byte<br/>
+field inserts at ~1682 (Linux) / 1684 (Windows) shifting slot_b/VarBlock/world +8, but<br/>
+the extraction indices are invariant. world uses a standalone signature; slot_a/slot_b<br/>
+arm on the erasure client scan; VarBlock anchors on the client teardown’s VarBlock-dtor<br/>
+call (<code>lea[reg+VB]; call VarBlock_dtor; mov eax,[reg+0x38/0x58]</code>) with the disp<br/>
+wildcarded so it tracks the shift. <strong>Windows VarBlock gotcha:</strong> the mob constructor’s<br/>
+field-init has a byte-identical <code>lea[esi+0BCh]; call; lea[esi+4Ch]</code> shape, so a<br/>
+hardcoded-<code>0xBC</code> client VarBlock signature silently retargets to it and returns a stale<br/>
+<code>0xBC</code> past the 1684 shift (real value <code>0xC4</code>) - the teardown anchor + wildcarded disp +<br/>
+<code>mov eax,[edi+58h]</code> suffix is what keeps it on the real client and fail-closed. See<br/>
+<a href="../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong><code>mob</code></strong> (Lin 0x5C / Win 0x7C, below the insertion so it never shifts in any build on<br/>
+disk) is now scanned too, closing the last ungated client field (see<br/>
+<a href="../history/datum_refscanner_client_mob_recipe" class="internal internal-link broken" data-slug="history/datum_refscanner_client_mob_recipe">datum_refscanner_client_mob_recipe.md</a>). No<br/>
+dedicated <code>client.mob</code> accessor exists on either platform, so both anchor on the<br/>
+teardown’s mob-Value load: Windows <code>mov eax,[edi+7Ch]; mov ecx,[edi+80h]</code> (disp8,<br/>
+<code>8B 47 ?? 8B 8F ?? 00 00 00 89 85</code>, the <code>89 85</code> frame-store byte is the tie-breaker off<br/>
+two other byte-identical <code>[edi+7C]</code> reads elsewhere in the binary); Linux<br/>
+<code>movq xmm0,[ebx+5Ch]</code> (disp8 SSE load, <code>F3 0F 7E 43 ?? 83 E8 02 66 0F D6 45 ?? 83 F8 02</code>,<br/>
+the trailing <code>sub eax,2 / cmp eax,2</code> client type-check keeps it off an unrelated<br/>
+<code>IGridElem::Clone</code> cluster that also reads a different struct’s +0x5C). Because mob<br/>
+never moves in the build set on disk, <code>verify-recipes</code> value-matching can’t by itself<br/>
+prove the anchor is correct (the same trap that bit VarBlock) - identity was proven<br/>
+directly in IDA per build via the downstream <code>get_mob_by_id</code> call +<br/>
+<code>mob+192</code>/<code>mob+188</code> client-id back-ref compare, not just a resolved value.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Eleven second witnesses (<code>linux::VERIFY_EXTRA</code>).</strong> Every<br/>
+global that would otherwise resolve off exactly one code site has a <code>*_altsig</code><br/>
+recipe reaching it from an unrelated one, and the harness asserts the two<br/>
+agree. The six offset-derived tables are the reason: they were pure arithmetic<br/>
+off <code>obj_type_table</code> with no instruction anywhere naming them, so a build that<br/>
+reordered the world-state struct would have produced four plausible wrong<br/>
+pointers and passed every check. They now have real witnesses - datum/atom-A/<br/>
+atom-B/area off the world teardown’s <code>push ptr; zero ptr; zero count; call free</code> chain (which also pins <code>COUNT_DELTA = -4</code> for each), list off<br/>
+<code>create_list</code>’s slot allocator, image off the image accessor’s entry. The same<br/>
+teardown yields <code>global_values</code>/<code>variable_names</code>/<code>global_values_len</code><br/>
+(matching and extending the Windows <code>global_values_altsig</code>), and a per-cell<br/>
+VarBlock lookup yields <code>turf_var_table</code> + <code>cell_hash_bucket_mask</code> from the<br/>
+read side rather than the initializer.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>Then fifteen more, and twenty-four on Windows (2026-08-07, same day).</strong> The<br/>
+sweep above stopped at the offset-derived tables; the rest covers every<br/>
+remaining single-witness symbol on both platforms - <code>suspended_procs_buffer</code>,<br/>
+which the first pass called out as uncovered, and the five client field<br/>
+offsets, which are the only value-compared rows in the matrix. Details in<br/>
+”Second witnesses” below.</p>
+<p>516.1685 Linux keeps the 1684 table addresses and client layout. The exact<br/>
+expectations are: <code>erasure=0x3E66B0</code>, <code>obj_type=obj_type_table</code>,<br/>
+<code>procdefs=0x7F6018</code>, <code>strings=byond_strings</code>, <code>client=client_table_ptr</code>,<br/>
+<code>global_values=global_values</code>, <code>variable_names=variable_names</code>,<br/>
+<code>global_value_count=global_values_len</code>, suspended back/front/buffer<br/>
+<code>suspended_procs_back</code>/<code>suspended_procs_front</code>/<code>suspended_procs_buffer</code>, and<br/>
+client mob/slot-a/slot-b/VarBlock/world <code>0x5C/0x64/0x74/0xA4/0x3AC</code>. The six<br/>
+obj-type-derived table addresses are<br/>
+unchanged from 1684. IDA confirmed the signatures remain unique and the mob<br/>
+identity back-reference remains intact.</p>
+</li>
+</ul></div>
+<div class="el-h3"><h3 id="second-witnesses-_altsig" data-heading="Second witnesses (*_altsig)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Second witnesses (<code>*_altsig</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#second-witnesses-_altsig" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>A <code>*_altsig</code> recipe reaches a global the catalog already resolves, from a code<br/>
+site in a <strong>different function</strong>. Nothing ships them; <code>verify-recipes</code> asserts<br/>
+each equals its primary, and the expectation rows share a <code>&amp;[(build, rva)]</code><br/>
+const with that primary so “the altsig equals the primary” is structural rather<br/>
+than a transcription that can drift.</p></div>
+<div class="el-p"><p><strong>Second consumer, 2026-08-10.</strong> <code>tools/byond_ida_bootstrap</code> now reads most of<br/>
+these too - not to verify an in-range build, but to resolve a recipe on a build<br/>
+<em>past</em> its verified ceiling, where there is no expected address to compare<br/>
+against at all. There the question changes shape: not “does this match the<br/>
+recorded number” but “does anything independent say the same thing.” Any<br/>
+<code>*_altsig</code> documented below as reaching its primary through a genuinely<br/>
+different function or mechanism qualifies; the three counted-operand ones<br/>
+(slot-A, slot-B, the world slot - see below) do not, and the generator’s<br/>
+<code>NON_WITNESSING_ALTSIGS</code> names them explicitly so that stays true even if a<br/>
+<code>client_*_offset</code> primary is ever made annotatable. Detail in<br/>
+<a href="../tools/byond_ida_bootstrap/readme#safety-and-coverage" class="internal internal-link alias broken" data-slug="tools/byond_ida_bootstrap/readme">tools/byond_ida_bootstrap/README.md > Safety and coverage</a>.</p></div>
+<div class="el-p"><p>The point is catching a <em>silent</em> failure. A wrong <code>NthAbsMem</code> index returns <code>Ok</code><br/>
+with a plausible address, and an offset-derived table has no code evidence at<br/>
+all - both look exactly like a pass. A second site turns either into two<br/>
+addresses that disagree.</p></div>
+<div class="el-p"><p>Every scanned symbol on both platforms has an independent identity check except<br/>
+recipes whose mask starts at the function entry. Those direct-entry recipes<br/>
+return the match address itself, so drift fails as <code>NotFound</code> or <code>Ambiguous</code>.<br/>
+<code>Extract::Entry</code> alone is not enough for that exemption: a recipe with<br/>
+<code>SignatureTreatment::OffsetByCall</code> returns the call target, which can be a real<br/>
+but wrong function. Those recipes now have a second call-site witness, a second<br/>
+direct-entry mask, or a stable caller-to-callee edge in<br/>
+<code>scripts/check_call_edges.py</code>.</p></div>
+<div class="el-p"><p><code>current_execution_context</code> reads an operand, so it has a second mask on both<br/>
+platforms. Windows’ <code>guest_name_format</code> reads a fixed <code>+1</code> into a <code>push</code> rather<br/>
+than a counted operand, so there is no index to slide. Sites, by 1669 database<br/>
+name:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Global(s)</th><th>Windows site</th><th>Linux site</th></tr></thead><tbody><tr><td><code>current_execution_context</code></td><td><code>new_dispatcher</code>, whose leading <code>mov eax,[EC]</code> is operand 0 of the mask that already anchors it</td><td><code>new_dispatcher</code> likewise; the primary reads it out of <code>runtime_error</code> instead</td></tr><tr><td><code>dec_ref_count</code> (Linux only)</td><td>-</td><td>its own prologue mask. Unlike every other row this checks a <em>mechanism</em>, not a site: the primary follows the <code>ByondValue_DecRef</code> export, so the mask is what proves the hop index still lands on the right function</td></tr><tr><td>call-following entries</td><td>separate callers for <code>inc_ref_count</code>, <code>dec_ref_count</code>, <code>get_misc_by_id</code>, and <code>runtime_error</code>; <code>call_datum_proc_by_name -> hardcoded_proc_dispatch</code>; direct prologue masks for <code>to_string</code>, split at 1686</td><td>a separate <code>get_variable</code> call for <code>get_misc_by_id</code>; <code>call_datum_proc_by_name -> hardcoded_proc_dispatch</code>; direct prologue masks for <code>set_assoc_element</code> and <code>remove_from_list</code></td></tr><tr><td>datum, atom-A, atom-B, area, image</td><td><code>sub_224360</code>, the per-tag field getter - one window, six arms, each naming a pointer next to its own count</td><td><code>sub_333A40</code> teardown free-chain (datum/atom-A/atom-B/area), <code>create_list</code> slot allocator (list), image accessor entry (image)</td></tr><tr><td><code>list_table_ptr</code></td><td>an inlined list read whose <code>xor eax,eax; xor esi,esi; cmp ax,[edi]</code> tail is unique per build. <strong>The roles swapped here at 516.1686</strong>: the list table stopped sitting a fixed distance from <code>obj_type_table</code>, so the <em>primary</em> had to become a scan and it took the six-arm getter above (its operand 11). This witness is what keeps the pair independent</td><td><code>create_list</code> slot allocator, as above</td></tr><tr><td><code>obj_type_table</code></td><td><code>sub_206EF0</code>. Both it and the primary match on a tail and then rewind to the prologue - see the 1685/1686 (Win) row in <a href="../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a></td><td><code>sub_2D0370</code></td></tr><tr><td>suspended front / back / buffer</td><td><code>sub_16D080</code>, a 26-byte leaf getter naming all three</td><td><code>sub_3747C0</code>, the same shape</td></tr><tr><td><code>global_values</code>, <code>variable_names</code>, <code>global_values_len</code></td><td>loader-adjacent mask (global_values) + <code>sub_1FB8E0</code> teardown global-var arm</td><td><code>sub_333A40</code> teardown global-var arm</td></tr><tr><td><code>alist_table_ptr</code> / <code>_count</code></td><td>tag-0x55 container accessor <code>sub_1FEAA0</code></td><td><code>sub_333A40</code> teardown alist arm</td></tr><tr><td><code>byond_procdefs</code></td><td><code>sub_16D060</code>, <code>get_procdef_by_proc_ptr</code></td><td><code>sub_3747A0</code>, byte-for-byte the same shape</td></tr><tr><td><code>byond_strings</code></td><td><code>sub_1CE690</code> string-table guard</td><td><code>sub_2E20D0</code> string release</td></tr><tr><td><code>client_table_ptr</code></td><td><code>sub_1E92D0</code> client scan loop</td><td><code>sub_340220</code>, the same</td></tr><tr><td><code>loop_checks</code></td><td><code>sub_118730</code>, the setter</td><td><code>sub_3697C0</code>, the setter</td></tr><tr><td><code>pending_nested_proc_count</code></td><td><code>sub_1371E0</code>, a blocking builtin raising the counter for its own frame. The primary takes the caller-suspension walk instead, so the two are different functions doing different jobs</td><td><code>hardcoded_proc_dispatch</code>, the same shape. Not claimed to be the same function as the Windows one - the sizes and behavior line up but that was not proved</td></tr><tr><td><code>turf_var_table</code>, <code>cell_hash_bucket_mask</code></td><td>node-allocator accessor + the initializer</td><td>per-cell VarBlock lookup</td></tr><tr><td>the five client field offsets</td><td><code>sub_170F40</code>, a second client Value sweep</td><td><code>sub_375190</code>, the same</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The client offsets deserve their own note, because they are the only<br/>
+<code>ExpectKind::Value</code> rows in the matrix: the harness compares a small integer,<br/>
+not an address, so a mask on the wrong struct can agree by coincidence for<br/>
+years. It did. <code>client_varblock_offset</code> was reading the mob constructor’s +0xBC,<br/>
+matched cleanly through 1682, and only came apart at 1684 when the client’s<br/>
+field moved to 0xC4 and the mob’s did not.</p></div>
+<div class="el-p"><p>So the witness here is chosen for its <em>proof</em>, not its agreement.<br/>
+<code>sub_170F40</code>/<code>sub_375190</code> is a second sweep that hands every Value field of a<br/>
+client to <code>scan_ref_func_ptr</code>, and the anchor mask opens on <code>call get_client; mov &lt;reg>,eax; test; jz</code>. Everything indexed off that register afterwards is a<br/>
+client field by construction, whatever displacement it holds. All ten tracked<br/>
+the 1684 layout shift live - slot-B, VarBlock and world all moved, and both<br/>
+sites moved together.</p></div>
+<div class="el-p"><p>What this set does <em>not</em> catch, for slot-A, slot-B and the world slot: both<br/>
+their primary and their altsig work by counting <code>[reg+disp]</code> operands in a<br/>
+client-field sweep, and the two sweeps walk the same source-level field list.<br/>
+A mis-anchored mask is caught; a field <em>reorder</em> slides both indices together<br/>
+and they still agree. VarBlock and mob are free of that - their primaries are<br/>
+displacement-pinned masks in the client teardown, structurally unrelated to a<br/>
+counted sweep.</p></div>
+<div class="el-p"><p>One version split was unavoidable: GCC swapped the VarBlock pointer and count<br/>
+loads at Linux 1679 (pointer first through 1675, count first after), and the two<br/>
+instructions are 6 and 7 bytes, so no single contiguous mask spans both. That<br/>
+recipe is two entries over abutting ranges, <code>..=1678</code> and <code>1679..</code>, under<br/>
+<em>distinct</em> names - the harness keys results by name, so reusing one would let a<br/>
+build where both matched shadow the disagreement instead of printing it.</p></div>
+<div class="el-p"><p><strong>Not covered, deliberately: direct-entry masks</strong> such as <code>exec_proc</code>,<br/>
+<code>copy_list</code>, and <code>new_dispatcher</code>. A second witness earns its keep<br/>
+against a silent wrong address. A mask that begins at the function entry stops<br/>
+matching and fails loudly on its own. (<code>erase_ref</code> is the exception to the rule<br/>
+that its entry bytes matter: they are wildcarded so a detour does not hide it, and<br/>
+the rest of its mask still fails loudly.)</p></div>
+<div class="el-p"><p>Three things learned writing them:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Same-function does not count.</strong> Pulling a different operand index off the<br/>
+primary’s own signature proves nothing: an index that slid one slot moves<br/>
+both. Windows <code>suspended_procs_back</code> is filed as a derivation guard, not an<br/>
+altsig, for exactly this reason.</li>
+<li><span class="list-bullet"></span><strong>GCC alignment padding is not maskable.</strong> <code>lea esi,[esi+0]</code> / <code>nop</code> runs<br/>
+before a loop head get re-picked per build, so the Linux client-scan and<br/>
+alist-teardown masks start <em>after</em> the padding rather than at the entry.</li>
+<li><span class="list-bullet"></span><strong>The dead-register <code>pop</code> moves.</strong> All three Linux teardown masks wildcard the<br/>
+single byte after the <code>call free</code>; it is <code>pop eax</code> on 1669+ and <code>pop edx</code> on<br/>
+1659/1664, and pinning it cost those two builds on the first run.</li>
+</ul></div>
+<div class="el-h3"><h3 id="forward-validation-on-newer-516-builds" data-heading="Forward validation on newer 516 builds"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Forward validation on newer 516 builds<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#forward-validation-on-newer-516-builds" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every runtime recipe now has a finite exact <code>VersionRange</code>. If<br/>
+<code>Byond_GetVersion</code> reports a newer build in major version 516, the runtime still<br/>
+tries the recipe but marks its result as a forward candidate. Candidates are<br/>
+accepted per scan unit only after stronger checks:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>code entries must land in an executable PE section or ELF segment;</li>
+<li><span class="list-bullet"></span>globals and adjacent counts must land in aligned writable module data;</li>
+<li><span class="list-bullet"></span>offset-derived tables need their layout guard plus an independent executable<br/>
+reference to each predicted slot;</li>
+<li><span class="list-bullet"></span>global-vars and suspended-procs require witnesses outside their shared loader<br/>
+or enqueue anchor;</li>
+<li><span class="list-bullet"></span>client support requires the table/count accessor, all five field offsets,<br/>
+field order/alignment, paired 8-byte Value accesses, and an independent<br/>
+VarBlock-offset witness;</li>
+<li><span class="list-bullet"></span>the client lists (<code>client.screen</code>, <code>client.images</code>) need both of their<br/>
+offsets plus slot B and the world slot, 4-byte aligned, in the order<br/>
+slot B, images, screen, world with 48 bytes (one container) for each list.<br/>
+That is shape, order and no-overlap only: no reference count backs it, and it<br/>
+cannot tell the right offset from another field that fits between the same<br/>
+neighbors. The recipe masks guard that. It runs after the <code>client</code> unit, so a<br/>
+client that failed validation drops the lists too;</li>
+<li><span class="list-bullet"></span><code>erase_ref</code> must be executable and reference the independently-resolved client<br/>
+table.</li>
+</ul></div>
+<div class="el-p"><p>A failed unit has all of its candidate keys discarded and reports<br/>
+<code>Unavailable</code>; independently validated units remain usable. Accepted units<br/>
+report <code>ForwardValidated</code>, which is deliberately distinct from exact<br/>
+<code>Scanned</code>. Forward attempts are automatic only for BYOND 516. BYOND 517 and<br/>
+later remain unsupported.</p></div>
+<div class="el-h3"><h3 id="extending-a-range-to-a-new-build" data-heading="Extending a range to a new build"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Extending a range to a new build<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#extending-a-range-to-a-new-build" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>A recipe that resolves on a new build has found <em>something</em>. Whether it is the<br/>
+same thing is a separate question, and neither <code>verify-recipes --forward-probe</code><br/>
+nor the forward validation above answers it for a recipe that counts calls or<br/>
+operands.</p></div>
+<div class="el-p"><p>On Linux 516.1689, seven of the eight view-family loop builders<br/>
+(<code>view_list_build</code>, <code>range_list_build</code>, <code>hearers_list_build</code> and their<br/>
+siblings) resolved without an error to seven other real functions.<br/>
+<code>oviewers_list_build</code>’s recipe returned <code>view</code>’s old neighbor, and<br/>
+<code>hearers_list_build</code>’s returned <code>inc_ref_count</code>. Each recipe counted calls out<br/>
+of a block of <code>exec_proc</code>, and GCC had moved the blocks. Harvesting expectation<br/>
+rows from that run would have recorded the wrong addresses as correct. Those<br/>
+eight are whole-body entry masks now.</p></div>
+<div class="el-p"><p>So before a <code>(new build, value)</code> row goes into <code>expectations.rs</code>, compare the<br/>
+new build against the one before it:</p></div>
+<div class="el-ol"><ol>
+<li><strong>Layout values</strong> (<code>ExpectKind::Value</code>) must be equal, or the difference<br/>
+must be a layout change somebody read.</li>
+<li><strong>Code addresses</strong>: the function at the new address must have the same<br/>
+instructions as the function at the old build’s recorded address, with<br/>
+addresses masked out. A function the new build really changed fails this<br/>
+and gets read by hand; <code>call_ext_invoke</code> on 1689 is the example, and its<br/>
+argument list had changed.</li>
+<li><strong>Data addresses</strong>: the same number of instructions, in the same number of<br/>
+functions, must refer to the new address as referred to the old one, give<br/>
+or take the few functions the build changed.</li>
+<li><strong>Address deltas</strong>, taken in address order, move in steps. A row whose delta<br/>
+matches neither neighbor moved, or is wrong. On 1689 the seven wrong rows<br/>
+had deltas of <code>+0xF2A20</code> and <code>+0x163350</code> in a run of <code>+0x8E0</code>. A small odd<br/>
+delta on a correct row matters just as much: Windows <code>list_table_count</code><br/>
+moved <code>+0xFFC</code> among rows that moved <code>+0x1000</code>, which was the count going<br/>
+from <code>ptr + 8</code> back to <code>ptr + 4</code>. The recipe was right, and <code>byond-heap</code>,<br/>
+which derives that count from the pointer by a per-build rule, read the<br/>
+wrong word and crashed DreamDaemon on its first list walk. So for every<br/>
+row that moved differently from its neighbors, grep for code that derives<br/>
+it from another address.</li>
+<li>A primary recipe and its <code>*_altsig</code> share one expectation table, so a pair<br/>
+that disagrees shows up as two values for one row.</li>
+</ol></div>
+<div class="el-p"><p>The same comparison over every function in the image gives the list of what the<br/>
+build changed (46 of 10,938 functions on 1689 W, 61 of 12,069 on L), which is<br/>
+the list of prototypes worth re-reading before any range that covers them is<br/>
+extended.</p></div>
+<div class="el-h2"><h2 id="coverage-today" data-heading="Coverage today"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Coverage today<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#coverage-today" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Scanned by signature (both platforms exact through 1694): erasure, client,<br/>
+strings, obj_type, procdefs.<br/>
+Scanned by offset-from-anchor (Windows 516.1669..=1694, Linux 516.1659..=1694, see<br/>
+Route 1 above): datum, atom-A, atom-B, area, image. <code>list</code> left this group at<br/>
+1686 - see its own row under “Second witnesses”.<br/>
+Scanned by global-var-loader signature (Windows 516.1669..=1694, Linux<br/>
+516.1659..=1694): global_values, variable_names, global_value_count.<br/>
+Scanned by suspended-procs signature (Windows 516.1669..=1694, Linux<br/>
+516.1659..=1694): suspended_procs (front/back/buffer off one signature; back derived<br/>
+as <code>delta(front, 1)</code> = front+4 Windows / front-4 Linux).<br/>
+Scanned as client struct fields (Windows 516.1669..=1694, Linux 516.1659..=1694):<br/>
+client slot_a/slot_b/world/VarBlock/mob offsets - mob was the last ungated one.<br/>
+Scanned from <code>CENSUS_CATALOG</code>, and only for a caller that opts in with<br/>
+<code>ExtraCatalog::Census</code> or chains the list itself, as dmeow does for the turf<br/>
+pair (Windows 516.1659..=1694, Linux 516.1659..=1694):<br/>
+turf_var_table + cell_hash_bucket_mask, alist_table_ptr + alist_table_count.<br/>
+The same list holds <code>client_screen_offset</code> and <code>client_images_offset</code> (where<br/>
+<code>client.screen</code> and <code>client.images</code> sit in a client struct, Windows and Linux<br/>
+516.1659..=1694). Each has a second signature in a different function<br/>
+(<code>*_altsig</code>) that agrees on every local build.<br/>
+Both catalogs are complete on their ranges; no fallback-only blocker remains on<br/>
+either platform.</p></div>
+<div class="el-p"><p>Nothing stops short of 1687 any more. The client field offsets and the census<br/>
+set were the last two groups that did; both were harvested on 2026-09-02 -<br/>
+Windows 1685/1686/1687 and Linux 1686/1687 - with the primary mask and its<br/>
+second witness agreeing on every value, and the <code>client</code> forward validator<br/>
+passing on both 1687 binaries. The client offsets are unchanged since the 1684<br/>
+layout shift on both platforms; the census globals sit at the same addresses on<br/>
+Windows 1685 and 1686 and move one page at 1687, and move one page per build on<br/>
+Linux.</p></div>
+<div class="el-p"><p>The only recipes <code>verify-recipes</code> still skips on 1687 are the five deliberate<br/>
+era-paired masks, whose partners cover the newer builds: Windows<br/>
+<code>to_string_altsig</code> (superseded by <code>to_string_altsig_late</code> from 1686) and Linux<br/>
+<code>list_intersect</code>, <code>set_assoc_element_altsig</code>, <code>remove_from_list_altsig</code> and<br/>
+<code>client_varblock_offset_altsig</code>.</p></div>
+<div class="el-p"><p>The census pair is the one place where <code>Unavailable</code> does not mean “this build<br/>
+beat us”. A consumer passing <code>ExtraCatalog::None</code> never attempts those four<br/>
+recipes, so its coverage line lists turfs and alists as unavailable on every<br/>
+build and platform. Both shipping consumers pass <code>Census</code>, so a turf or alist<br/>
+they report unavailable is a real resolution failure.</p></div>
+<div class="el-h3"><h3 id="the-list-operator-set-list_ops_catalog-both-platforms-51616591694" data-heading="The list operator set (LIST_OPS_CATALOG; both platforms 516.1659..=1694)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The list operator set (<code>LIST_OPS_CATALOG</code>; both platforms 516.1659..=1694)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-list-operator-set-list_ops_catalog-both-platforms-51616591694" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Eight recipes behind <code>+</code>, <code>&amp;</code>, <code>|</code> and <code>^</code> on a list left operand, added<br/>
+2026-08-09 for dmeow. All eight are <code>Extract::Entry</code> off a prologue mask, so<br/>
+none carries an <code>*_altsig</code>. The direct-entry exemption applies because the<br/>
+recipe’s value <em>is</em> its match address, so there is no operand index that can<br/>
+slide silently, and a drifted mask fails <code>NotFound</code> rather than resolving to a<br/>
+plausible wrong function.</p></div>
+<div class="el-p"><p><strong>Was Windows-only; a Linux half exists now.</strong> The original note here said<br/>
+finding these on Linux would be a fresh IDA pass rather than a port, and that<br/>
+nothing would consume the result. Both halves ship today - see<br/>
+<code>LIST_OPS_CATALOG</code> in byond-runtime’s <code>crates/byond-catalog/src/linux.rs</code>, where the helper<br/>
+order differs enough that identity rests on bodies and call edges rather than a<br/>
+ported mask, and GCC inlines <code>atom_exists</code> outright.</p></div>
+<div class="el-p"><p>All eight masks came out unique on every local build first try, so none needed<br/>
+<code>SignatureTreatment::OffsetByCall</code>. Two things made that easy and are worth<br/>
+reusing: the three container/non-container pairs open on distinguishable tag<br/>
+compares (<code>3A 5D 10</code> vs <code>3A D8</code> vs <code>3A C3</code>, and <code>80 FB 0F</code> vs <code>80 FB 55</code>), and<br/>
+<code>value_is_list</code> ends on <code>add eax, -0Fh; cmp eax, 46h</code> - the <code>0x0F..=0x55</code> tag<br/>
+gate - which is unique image-wide in twelve bytes with no wildcards at all.<br/>
+(That gate is only the mask’s anchor, not the predicate’s answer; the case<br/>
+table after it narrows the accepted set - see <a href="../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a><br/>
+§ “Type-check predicates”.)</p></div>
+<div class="el-p"><p><strong>Four list-method bodies share the catalog</strong>: <code>list_cut</code>,<br/>
+<code>list_insert</code> (Windows only - GCC inlined it), <code>list_remove_all_item</code> and<br/>
+<code>list_join</code>, behind dmeow’s native <code>L.Cut()</code> / <code>Insert()</code> / <code>RemoveAll()</code> /<br/>
+<code>Join()</code>. Same <code>Extract::Entry</code> shape. All came out unique on every local build<br/>
+except <code>list_remove_all_item</code> on Linux, whose 1659..=1669 prologue differs, so<br/>
+that one recipe covers 1675..=1694 only. Their identity edges (who calls them<br/>
+from <code>hardcoded_proc_dispatch</code>, <code>list_keep_one</code> and <code>exec_proc</code>) are in<br/>
+<code>scripts/check_call_edges.py</code>; what each body does is in<br/>
+<a href="../reference/symbols/functions#list-method-bodies-5161687" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > List method bodies (516.1687)</a>.</p></div>
+<div class="el-p"><p>Two cross-build cautions specific to this set:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p><strong>A unique mask does not prove same-function</strong>, and the spacing between two<br/>
+entries does not prove it either. The three pairs’ spacing looks fixed<br/>
+(<code>list_intersect - list_keep_one</code> = 0x220, <code>list_union - list_add_unique</code> =<br/>
+0x130, <code>list_symdiff - list_toggle</code> = 0xD0) and tempts a cheap check.<br/>
+<strong>Do not use it.</strong> The gap between one entry and the next is the first<br/>
+function’s size <em>plus</em> the alignment padding the linker puts after it, and the<br/>
+linker re-picks that padding per build. 516.1686 is the counter-example: the<br/>
+intersect/keep_one gap reads 0x230 there against 0x220 on the nine other local<br/>
+builds, yet IDA measures <code>list_keep_one</code> at 530 bytes and <code>list_intersect</code> at<br/>
+621 on both 1685 and 1686 - identical. Only the padding between them moved,<br/>
+from 14 bytes to 30. The pair spacing held for nine builds by luck, not by<br/>
+construction.</p>
+<p>What does hold: these eight are <code>Extract::Entry</code> off a prologue mask that is<br/>
+unique image-wide, so the resolved address <em>is</em> the match and a drifted mask<br/>
+fails <code>NotFound</code> instead of answering wrongly. For same-function proof beyond<br/>
+that, use <code>scripts/check_call_edges.py</code>, which asserts the calls a function<br/>
+makes rather than where it sits.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><strong>The frame-alloc <em>instruction form</em> is not wildcardable.</strong> <code>list_symdiff</code> and<br/>
+<code>list_toggle</code> use <code>51</code> (<code>push ecx</code>) as a 4-byte local alloc and<br/>
+<code>list_add_unique</code> has no frame alloc at all. One more local turns any of those<br/>
+into a <code>sub esp, N</code> and shifts the whole window - a length change, not a byte<br/>
+change. If one of these three ever reports <code>NotFound</code>, check the prologue<br/>
+length before assuming the body moved.</p>
+</li>
+</ul></div>
+<div class="el-h3"><h3 id="the-dmeow-jit-set-jit_catalog-windows-51616691694-linux-51616591694" data-heading="The dmeow JIT set (JIT_CATALOG; Windows 516.1669..=1694, Linux 516.1659..=1694)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The dmeow JIT set (<code>JIT_CATALOG</code>; Windows 516.1669..=1694, Linux 516.1659..=1694)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-dmeow-jit-set-jit_catalog-windows-51616691694-linux-51616591694" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The recipes the dmeow JIT consumes, kept out of <code>CATALOG</code> so<br/>
+<code>datum-refscanner</code> does not pay for full-image scans it never reads. Among<br/>
+them: <code>exec_proc</code>, <code>copy_list</code>, <code>new_dispatcher</code> (all <code>Extract::Entry</code> off a<br/>
+prologue mask), <code>hardcoded_proc_dispatch</code> (<code>Extract::Entry</code> too, but off a<br/>
+<em>call site</em> - see below), <code>loop_checks</code> (a global, read as operand 0 of the <code>A1</code><br/>
+moffs form), and the seven <code>values_*</code> callees below (Windows only,<br/>
+516.1659..=1694). The authoritative list is the catalog file itself.</p></div>
+<div class="el-p"><p><code>dm_exception_pending</code> (both platforms) is a one-byte global<br/>
+that <code>exec_proc</code> reads at 30 near-identical throw blocks and writes as 1 at<br/>
+exactly one site, the ancestor-catch arm of its <code>DMException</code> handler. That one<br/>
+store is the anchor; the extract is operand 0, the <code>mov byte [abs], 1</code>. It<br/>
+carries no <code>*_altsig</code>: the throw-block mask that would be the obvious second<br/>
+witness matches 30 times per build. What cross-checks the operand index instead<br/>
+is that the 20-build matrix lands on the address <code>reference/symbols/</code> already<br/>
+recorded for 1669 Windows before the recipe existed, and on 1687 addresses read<br/>
+independently in IDA.</p></div>
+<div class="el-p"><p><code>call_depth_counter</code> (both platforms) is the <code>u16</code> recursion<br/>
+budget <code>exec_proc</code> decrements at entry. The anchor is that decrement, the only<br/>
+one in the image: <code>add word [abs], 0FFFFh</code> on Windows, <code>sub word [abs], 1</code> on<br/>
+Linux, each followed by the VM-flags load and <code>test al, 2</code>. The extract is<br/>
+operand 0. Unique on all 20 local builds, and the matrix lands on the 1669<br/>
+Windows address <code>reference/symbols/</code> already recorded and on 1687 addresses read<br/>
+independently in IDA.</p></div>
+<div class="el-p"><p><code>call_server_record_proc</code> (both platforms) is the function<br/>
+<code>exec_proc</code> calls once on every entry, which dmeow detours to resume woken<br/>
+frames in compiled code. It is optional: a miss leaves wakes interpreted. It is<br/>
+not anchored on that one call site, because the function’s own body is<br/>
+short and distinctive enough to mask whole - 22 bytes on Windows with only the<br/>
+<code>DungServer</code> singleton wildcarded, and on Linux the head that compares vtable<br/>
+slot 0x84 against the base method and returns early. Both masks are unique on<br/>
+every local build, the matrix lands on the 1669 and 1687 addresses<br/>
+<a href="../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a> already recorded, and <code>check_call_edges.py</code> pins<br/>
+<code>exec_proc</code> calling it exactly once.</p></div>
+<div class="el-p"><p><code>clone_proc_context_snapshot</code> (both platforms) is the frame copy every sleep<br/>
+and spawn goes through, the planned detour target in<br/>
+<a href="../handoffs/dmeow/speed/sleep_frame_cost" class="internal internal-link broken" data-slug="handoffs/dmeow/speed/sleep_frame_cost">sleep_frame_cost.md</a>. Masked on its own head: pop a recycled<br/>
+frame off the pool or <code>malloc(0x90)</code>, then the 0x24-dword copy out of<br/>
+<code>ec->proc_instance</code>. Unique on all 22 local builds, 1659 included on both<br/>
+platforms, and the matrix lands on every address <a href="../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a><br/>
+already recorded. Neither Windows caller has a recipe, so <code>check_call_edges.py</code><br/>
+pins it from the inside there (exactly 7 <code>inc_ref_count</code> calls); on Linux it pins<br/>
+<code>exec_proc</code>’s single call from the inlined <code>Spawn</code> body.</p></div>
+<div class="el-p"><p><code>hardcoded_proc_dispatch</code> (Windows only) is the one entry here<br/>
+that cannot be anchored on itself. It is BYOND’s native-builtin <code>..()</code><br/>
+dispatcher, ~25 KB across four chunks, and it opens with the stock MSVC<br/>
+<code>/GS</code> + SEH preamble: wildcarding the volatile bytes in its first 32 (the SEH<br/>
+handler VA, the <code>sub esp</code> frame size, the <code>___security_cookie</code> VA) leaves a mask<br/>
+that matches <strong>60+ times on 1669 alone</strong>. So it uses<br/>
+<code>SignatureTreatment::OffsetByCall</code> against its single call site inside<br/>
+<code>call_parent_handler</code>.</p></div>
+<div class="el-p"><p>Two things that cost time and are worth not re-learning:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong><code>OffsetByCall</code> reads the rel32 at <code>match_start + 1</code>, so the mask must <em>open</em><br/>
+on the <code>E8</code>.</strong> A window that merely <em>ends</em> on one resolves whatever the first<br/>
+five bytes happen to decode as - here that was <code>0x5214171A</code>, which looks like<br/>
+an address and is not one. Every other <code>OffsetByCall</code> mask in the catalog<br/>
+already begins <code>E8 ?? ?? ?? ??</code>; that is the pattern, not a coincidence.</li>
+<li><span class="list-bullet"></span>The window that shipped covers the caller’s <em>status handshake</em> rather than an<br/>
+arbitrary byte run - <code>add esp,2Ch</code> (11 cdecl dwords), <code>test byte [ebp+0Ch], 8</code><br/>
+on <code>proc_type</code>’s arglist bit, <code>cmp byte [ebp-1Eh], 2</code> on the status byte the<br/>
+dispatcher wrote back. Pinning a mask to semantics rather than to a run of<br/>
+bytes is what makes a drift diagnosable.</li>
+</ul></div>
+<div class="el-p"><p>It carries no <code>*_altsig</code>. Instead,<br/>
+<code>call_datum_proc_by_name -> hardcoded_proc_dispatch</code> independently checks the<br/>
+target on every recorded build. That check matters more here than usual: a mask<br/>
+that still matched while the <em>call target</em> moved would resolve a different real<br/>
+function in silence.</p></div>
+<div class="el-p"><p><code>resolve_proc_by_name</code> (both platforms) is the name lookup<br/>
+<code>call_datum_proc_by_name</code> makes first. It is anchored on the argument pushes at<br/>
+that call site and follows the first call out of the match (<code>NoOffset</code> plus<br/>
+<code>hops: &amp;[0]</code>), because <code>call_datum_proc_by_name</code> has a twin for the <code>Call</code><br/>
+opcode that makes the same call: a mask starting at the <code>E8</code> matches exactly<br/>
+twice on every build. The leading <code>push 0</code> is the <code>exact</code> argument, which the<br/>
+twin pushes as 1, and that byte is what makes the mask unique on all 21 local<br/>
+builds. <code>check_call_edges.py</code> pins the edge from <code>call_datum_proc_by_name</code>.</p></div>
+<div class="el-p"><p><code>call_parent_handler</code> (Linux only) is BYOND’s <code>..()</code> handler, which<br/>
+upstream auxtools detours (<code>call_parent_handler_hook</code> in <code>auxtools/src/hooks.cpp</code> of the<br/>
+<code>tooling/auxtools</code> checkout, and <a href="../jit/dmeow_native_hooks" class="internal internal-link" data-slug="jit/dmeow_native_hooks">dmeow_native_hooks.md</a>).<br/>
+GCC’s regparm(3) head is distinctive enough to mask whole: three register<br/>
+saves, <code>sub esp</code> with the frame size wildcarded (it moves between 0xD8 and 0xF8<br/>
+across the range), then <code>push [edx]</code> and the <code>get_proc_array_entry</code> call. Unique<br/>
+on all 12 local Linux builds. <code>check_call_edges.py</code> pins its calls to<br/>
+<code>hardcoded_proc_dispatch</code>, <code>exec_proc</code>, <code>resolve_proc_by_name</code> (twice) and,<br/>
+from 1664, <code>call_proc_by_id</code>; 1659’s handler makes no <code>call_proc_by_id</code> call.<br/>
+Windows needs no recipe: its handler calls <code>call_proc_by_id</code>, which the<br/>
+existing detour already sees.</p></div>
+<div class="el-p"><p><strong>The Linux four ship.</strong> dmeow builds a Linux cdylib, its <code>Cargo.toml</code> selects<br/>
+<code>byond_scan</code>’s <code>catalog-linux</code> feature under <code>cfg(unix)</code>, and<br/>
+<code>crates/dmeow/src/runtime/symbols.rs</code> walks <code>catalog::linux::JIT_CATALOG</code> on<br/>
+that build. So <code>verify-recipes</code> is not their only consumer. They are not<br/>
+ports: GCC reorders the prologues, splits <code>copy_list</code>’s<br/>
+84-case tag switch across two jump tables and returns its Value through an sret<br/>
+pointer, so all four were re-derived. Two of them stop short of where the<br/>
+Windows mask would: <code>copy_list</code> ends right after the SSE argument unpack because<br/>
+1659 emits <code>movzx ecx, bl</code> where 1669+ emits <code>mov ecx, esi</code>, and a contiguous<br/>
+mask cannot span a 3-vs-2-byte instruction; <code>new_dispatcher</code> wildcards its four<br/>
+<code>mov reg, [esp+disp]</code> argument loads because 1684 reorders them and inserts a<br/>
+<code>movzx</code>. What identifies each on Linux is not the mask but the corroboration:<br/>
+<code>exec_proc</code> agrees with <code>resources/linux.h</code> on all six builds that table covers,<br/>
+<code>new_dispatcher</code> is reached from the <code>Byond_New</code> export on every build,<br/>
+<code>copy_list</code> carries the same two runtime-error strings as its Windows<br/>
+counterpart, and <code>loop_checks</code> sits at a constant <code>obj_type_table - 0x4614</code><br/>
+across all eight builds.</p></div>
+<div class="el-p"><p>All four are ports of masks dmeow previously carried as private<br/>
+<code>auxtools::signature!</code> literals, and porting them surfaced two things worth<br/>
+remembering:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A working auxtools mask is not necessarily a unique one.</strong> <code>Scanner::find</code><br/>
+returns the first hit; <code>unique_match</code> refuses a second with<br/>
+<code>Error::Ambiguous</code>. Every mask had to be re-counted in IDA before it could<br/>
+become a recipe.</li>
+<li><span class="list-bullet"></span><strong>The frame-size byte drifts here too</strong>, exactly as it did for <code>erase_ref</code>.<br/>
+<code>new_dispatcher</code> is <code>83 EC 20</code> through 1682 and <code>83 EC 28</code> on 1684, so the<br/>
+original pinned mask would have silently stopped matching.</li>
+</ul></div>
+<div class="el-p"><p><code>loop_checks</code> is bounded at 1669 <strong>on Windows</strong> by the code rather than by<br/>
+caution: its mask ends in <code>mov [edi+6Ch], eax</code>, and EC+0x6C (<code>loop_count</code>) only<br/>
+exists in the post-1668 ExecutionContext layout, so it finds nothing on 1659.<br/>
+That coupling is deliberate - if the field moves, the recipe fails loudly<br/>
+instead of resolving some unrelated global. Linux has no such floor: its EC is<br/>
+148 bytes rather than 152, <code>loop_count</code> sits at EC+0x68, and that field is there<br/>
+back to 1659, so the Linux recipe spans the full catalog range.</p></div>
+<div class="el-h3"><h3 id="the-values_-callees-when-a-prologue-mask-is-simply-impossible" data-heading="The values_* callees: when a prologue mask is simply impossible"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The <code>values_*</code> callees: when a prologue mask is simply impossible<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-values_-callees-when-a-prologue-mask-is-simply-impossible" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Seven recipes behind opcodes <code>0x188..=0x18C</code><br/>
+(<a href="../reference/vm/values_builtins" class="internal internal-link" data-slug="reference/vm/values_builtins">values_builtins.md</a>). Three of them - <code>assoc_tree_sum</code>,<br/>
+<code>assoc_tree_product</code>, <code>assoc_tree_dot</code> - are ordinary prologue masks. The other<br/>
+four are the interesting case, and the pattern is worth stealing.</p></div>
+<div class="el-p"><p><strong><code>values_cut_{under,over}_{incl,excl}</code> are the same function compiled four<br/>
+times.</strong> Byte-identical for <code>0x63</code> bytes, and the only structural difference is<br/>
+the <code>comiss</code> operand order (<code>value,thr</code> for under, <code>thr,value</code> for over) and<br/>
+<code>setbe</code> vs <code>setb</code>. Reaching that divergence needs a 0x79-byte window and then a<br/>
+negative <code>Extract::Offset</code> to get back to the entry - a hardcoded prologue<br/>
+length, which is the kind of thing that breaks silently on the build nobody<br/>
+tested.</p></div>
+<div class="el-p"><p>Instead they anchor on the <strong>handler block inside <code>exec_proc</code></strong> and hop to the<br/>
+call. The two blocks are distinguishable where the helpers are not: <code>74 07 ... EB 05</code> for under versus <code>74 0A ... E9 ...</code> for over. One anchor serves two<br/>
+recipes - <code>hops: &amp;[0]</code> is the inclusive arm, <code>&amp;[1]</code> the exclusive one.</p></div>
+<div class="el-p"><p>Two things that shaped the masks:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Both stop before the next ExecutionContext field access.</strong> 1659 reads<br/>
+<code>[edi+0x42]</code> / <code>[edi+0x3C]</code> where 1669+ reads <code>[edi+0x46]</code> / <code>[edi+0x40]</code>.<br/>
+The <code>values_cut_over</code> mask ran past that boundary on the first attempt and<br/>
+matched all five newer builds while missing 1659 - which is how the Windows<br/>
+pre-1668 EC layout got measured at all<br/>
+(<a href="../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a> § “Windows pre-1668”).</li>
+<li><span class="list-bullet"></span><strong>The intra-handler <code>E9</code> displacements keep their top three bytes.</strong> They<br/>
+are jumps back to the shared opcode tail: <code>E9 2F FF FF FF</code> and<br/>
+<code>E9 25 FF FF FF</code> on 1659..=1688, and 8 bytes shorter on 1689 (<code>37</code>, <code>2D</code>),<br/>
+where the compiler merged more of the handlers’ tails into shared code. The<br/>
+low byte is wildcarded and <code>FF FF FF</code> stays, which still match-counts 1 on<br/>
+every local build.</li>
+<li><span class="list-bullet"></span><strong>The under mask stops before the instruction after the float spill.</strong> That<br/>
+instruction is a <code>call</code> on 1659..=1688 and a <code>jmp</code> into the shared tail on<br/>
+1689.</li>
+</ul></div>
+<div class="el-p"><p>On 1689 the four helpers are still the first and second call out of each mask,<br/>
+and each one’s body is instruction-identical to 1688’s, <code>comiss</code> operand order<br/>
+and <code>setbe</code>/<code>setb</code> included, so the hops did not swap.</p></div>
+<div class="el-p"><p><strong>The 1669 expectations for all seven were computed by hand</strong> from the raw <code>E8</code><br/>
+displacements in each handler block rather than harvested from<br/>
+<code>verify-recipes</code>. That matters for a <code>hops</code> recipe specifically: a mis-indexed<br/>
+hop resolves to a different real function silently, and harvesting would have<br/>
+baked the wrong answer into its own expectation. Independent corroboration<br/>
+after the fact: the four cut helpers sit at a constant 0x280 stride, and the<br/>
+tree three at 0x150 / 0x70, on all six builds.</p></div>
+<div class="el-p"><p>These are <code>Extract::Entry</code>, so per the rule above they carry no <code>*_altsig</code>. The<br/>
+hand-computed 1669 row plus the stride check is what stands in for one.</p></div>
+<div class="el-p"><p>Note that these resolving on a build says nothing about whether dmeow can <em>run</em><br/>
+on it. dmeow gates separately on the single build named by<br/>
+<code>LAYOUT_VERIFIED_BUILD</code>, because its deopt bridge hand-writes<br/>
+ExecutionContext/ProcInstance fields that have no code site to scan. See<br/>
+<code>crates/dmeow/src/runtime/symbols.rs</code> and <a href="../structs/byond_proc_frame_layout" class="internal internal-link" data-slug="structs/byond_proc_frame_layout">byond_proc_frame_layout.md</a>.</p></div>
+<div class="el-h3"><h3 id="partial-support-per-table-availability" data-heading="Partial support (per-table availability)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Partial support (per-table availability)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#partial-support-per-table-availability" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Resolution is not all-or-nothing. Each table resolves independently<br/>
+(exact scan or forward-validated scan -> pinned fallback -> Unavailable), and the scanner walks only the<br/>
+tables that resolved, skipping the rest instead of dereferencing their zeroed<br/>
+base. The <strong>one</strong> hard requirement is <code>erase_ref</code> (the hook target) - if it’s<br/>
+Unavailable, init still refuses to arm.</p></div>
+<div class="el-p"><p>Practical effect: on Windows <code>erase_ref</code> + the five signature symbols + the<br/>
+offset-derived tables + <code>list</code> + the three global-var globals + suspended_procs<br/>
+all resolve across 1669..=1694, so the <strong>Windows catalog is complete on that<br/>
+range</strong>. The <strong>Linux catalog is equally complete on 1659..=1694</strong> (see the Linux<br/>
+route above), so non-pinned Linux builds scan everything and arm too - no<br/>
+catalog is fallback-only. The client field offsets cover the same<br/>
+ranges. <code>datum-refscanner</code> exports the coverage map via<br/>
+<code>refscanner_get_coverage</code><br/>
+(<code>{build, complete, scanned[], forward_validated[], fallback[], unavailable[]}</code>)<br/>
+and prepends a <code>#</code> notice to the text findings when partial; the JSON findings array<br/>
+is unchanged. See byond-runtime’s <code>crates/byond-heap/src/symbols.rs</code>.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#mechanism" data-for="mechanism">Mechanism</a></li><li class="depth-1"><a href="#what-a-recipe-costs-at-load-time" data-for="what-a-recipe-costs-at-load-time">What a recipe costs at load time</a></li><li class="depth-0"><a href="#verified-findings-both-platforms-through-1694-except-the-census-set" data-for="verified-findings-both-platforms-through-1694-except-the-census-set">Verified findings (both platforms through 1694, except the census set)</a></li><li class="depth-1"><a href="#offset-from-anchor-route-route-1" data-for="offset-from-anchor-route-route-1">Offset-from-anchor route (Route 1)</a></li><li class="depth-1"><a href="#global-var-loader-route-51616691694-windows" data-for="global-var-loader-route-51616691694-windows">Global-var-loader route (516.1669..=1694, Windows)</a></li><li class="depth-1"><a href="#suspended-procs-route-51616691694-windows" data-for="suspended-procs-route-51616691694-windows">Suspended-procs route (516.1669..=1694, Windows)</a></li><li class="depth-1"><a href="#linux-route-libbyondso-51616591694" data-for="linux-route-libbyondso-51616591694">Linux route (libbyond.so, 516.1659..=1694)</a></li><li class="depth-1"><a href="#second-witnesses-_altsig" data-for="second-witnesses-_altsig">Second witnesses (*_altsig)</a></li><li class="depth-1"><a href="#forward-validation-on-newer-516-builds" data-for="forward-validation-on-newer-516-builds">Forward validation on newer 516 builds</a></li><li class="depth-1"><a href="#extending-a-range-to-a-new-build" data-for="extending-a-range-to-a-new-build">Extending a range to a new build</a></li><li class="depth-0"><a href="#coverage-today" data-for="coverage-today">Coverage today</a></li><li class="depth-1"><a href="#the-list-operator-set-list_ops_catalog-both-platforms-51616591694" data-for="the-list-operator-set-list_ops_catalog-both-platforms-51616591694">The list operator set (LIST_OPS_CATALOG; both platforms 516.1659..=1694)</a></li><li class="depth-1"><a href="#the-dmeow-jit-set-jit_catalog-windows-51616691694-linux-51616591694" data-for="the-dmeow-jit-set-jit_catalog-windows-51616691694-linux-51616591694">The dmeow JIT set (JIT_CATALOG; Windows 516.1669..=1694, Linux 516.1659..=1694)</a></li><li class="depth-1"><a href="#the-values_-callees-when-a-prologue-mask-is-simply-impossible" data-for="the-values_-callees-when-a-prologue-mask-is-simply-impossible">The values_* callees: when a prologue mask is simply impossible</a></li><li class="depth-1"><a href="#partial-support-per-table-availability" data-for="partial-support-per-table-availability">Partial support (per-table availability)</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../anchoring/readme" class="internal">Anchoring - Cross-Build Analysis</a></li><li><a href="../reference/structs/execution_context" class="internal">ExecutionContext (EC)</a></li><li><a href="../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../reference/version_splits" class="internal">Version Split Points</a></li><li><a href="../reference/vm/opcodes" class="internal">Opcodes</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

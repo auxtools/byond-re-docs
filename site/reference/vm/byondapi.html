@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Byondapi</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Byondapi"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-11T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Byondapi"/><meta name="twitter:description" content="Byondapi is the C interface a native library uses to talk to a running BYOND world."/><meta property="og:description" content="Byondapi is the C interface a native library uses to talk to a running BYOND world."/><meta property="og:image:alt" content="Byondapi is the C interface a native library uses to talk to a running BYOND world."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/byondapi"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/byondapi"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/vm/byondapi"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Byondapi is the C interface a native library uses to talk to a running BYOND world."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/vm/byondapi" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-70" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-70" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Byondapi</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Byondapi</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-11</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/byondapi_refcounting" class="internal internal-link note-properties-link">reference/vm/byondapi_refcounting.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/value" class="internal internal-link note-properties-link">reference/structs/value.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/iterator_and_catch" class="internal internal-link note-properties-link">reference/structs/iterator_and_catch.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../vm/sleep_and_suspend" class="internal internal-link note-properties-link">vm/sleep_and_suspend.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-11T00:00:00.000Z">Dec 11, 2026</time><span>37 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Byondapi is the C interface a native library uses to talk to a running BYOND<br/>
+world. DM calls into the library with <code>call_ext(lib, &quot;byond:Func&quot;)(args)</code>, and<br/>
+the library calls back through 58 functions that <code>byondcore.dll</code> / <code>libbyond.so</code><br/>
+export (<code>Byond_*</code> and <code>ByondValue_*</code>), declared in <a href="../../resources/byondapi.h" class="internal internal-link" data-slug="resources/byondapi.h">byondapi.h</a>.</p></div>
+<div class="el-p"><p>This doc is what those 58 exports and the call path actually do on 516.1687,<br/>
+read from both binaries and then measured with a live library. It is written<br/>
+for two readers: someone writing a library, and someone writing a compatible<br/>
+implementation of the API.</p></div>
+<div class="el-p"><p>Three neighbors hold the parts this doc only summarizes:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Topic</th><th>Home</th></tr></thead><tbody><tr><td>Who owns which reference, and when to <code>DecRef</code></td><td><a href="../../reference/vm/byondapi_refcounting" class="internal internal-link" data-slug="reference/vm/byondapi_refcounting">byondapi_refcounting.md</a></td></tr><tr><td>How <code>call_ext</code> finds the library and the function, and the prefix parser</td><td><a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “External library calls”</td></tr><tr><td><code>byond,await:</code> parking and resuming, and its three bugs</td><td><a href="../../vm/sleep_and_suspend" class="internal internal-link" data-slug="vm/sleep_and_suspend">sleep_and_suspend.md</a> § “Part 7”</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Words used throughout:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>game thread</strong>: the one thread BYOND runs DM code on. The header calls it<br/>
+the main thread.</li>
+<li><span class="list-bullet"></span><strong>library</strong>: your <code>.dll</code> / <code>.so</code>.</li>
+<li><span class="list-bullet"></span><strong>export</strong>: one of the 58 <code>Byond_*</code> / <code>ByondValue_*</code> functions.</li>
+<li><span class="list-bullet"></span><strong>tag</strong>: the one-byte type code in a value. Table in<br/>
+<a href="../../reference/structs/value" class="internal internal-link" data-slug="reference/structs/value">value.md</a>.</li>
+</ul></div>
+<div class="el-h2"><h2 id="what-the-header-does-not-tell-you" data-heading="What the header does not tell you"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What the header does not tell you<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-the-header-does-not-tell-you" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Each row is explained further down. “Measured” means<br/>
+<code>tools/byondapi_probe/</code> showed it live on 516.1687, Windows and Linux.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>What happens</th><th>Header says</th><th>Evidence</th></tr></thead><tbody><tr><td><code>Byond_CRASH</code> throws a C++ exception through your library. Your destructors and <code>catch (...)</code> blocks can run, depending on your compiler</td><td>no unwinding, destructors and catch blocks never run</td><td>measured</td></tr><tr><td>A Rust library that declares <code>Byond_CRASH</code> as <code>extern &quot;C-unwind&quot;</code>, the correct way, kills DreamDaemon if it reaches it under <code>panic = &quot;abort&quot;</code>, from an <code>extern &quot;C&quot;</code> export, or inside <code>catch_unwind</code></td><td>-</td><td>measured</td></tr><tr><td><code>Byond_CRASH</code> from another thread returns at once, logs one line, and crashes no proc</td><td>blocks</td><td>measured</td></tr><tr><td>A call from another thread only runs when the world ticks. While the game thread is waiting inside your library, the call cannot return</td><td>”blocks”</td><td>measured</td></tr><tr><td><code>Byond_ReadList</code> on an ordinary <code>/list</code> hands back items with no reference taken</td><td>items are referenced</td><td>measured</td></tr><tr><td><code>Byond_ReadListAssoc</code> from another thread runs <code>Byond_ReadList</code></td><td>-</td><td>measured</td></tr><tr><td><code>Byond_ReadListAssoc</code> refuses every list that is not a <code>/list</code> or an <code>/alist</code>, <code>vars</code> included</td><td>-</td><td>measured</td></tr><tr><td>After a BYOND runtime error inside a call, the error text is the word <code>null</code></td><td><code>Byond_LastError()</code> returns an error string</td><td>measured</td></tr><tr><td><code>Byond_CallProc</code> and <code>Byond_CallGlobalProc</code> answer true for a proc that does not exist, runtime-errors, or sleeps</td><td>true on success</td><td>measured</td></tr><tr><td>A failing <code>Byond_NewArglist</code> kills the DM proc that called your library</td><td>false on failure</td><td>measured</td></tr><tr><td>The function returns its <code>CByondValue</code> in registers on Windows and through a hidden pointer on Linux</td><td>-</td><td>read</td></tr><tr><td><code>ByondValue_SetStr</code> never sets null. A failure leaves a string with id <code>0xFFFF</code></td><td>set to null on failure</td><td>read</td></tr><tr><td>A <code>load_ext()</code> handle passed as an argument leaks one reference per call</td><td>-</td><td>measured</td></tr><tr><td><code>world.Reboot()</code> unloads your library and loads it fresh, statics reset</td><td>-</td><td>measured, Windows</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="how-a-call-reaches-your-function" data-heading="How a call reaches your function"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How a call reaches your function<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-a-call-reaches-your-function" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="finding-the-library" data-heading="Finding the library"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Finding the library<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#finding-the-library" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The function-name prefixes (<code>@</code>, <code>byond:</code>, <code>byond,await:</code>) and the 12-byte<br/>
+record BYOND keeps per resolved function are in<br/>
+<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “External library calls”. What that section<br/>
+does not cover, read on 516.1687 Windows (<code>ext_lib_resolve_function</code>):</p></div>
+<div class="el-ol"><ol>
+<li>The library name must be a string, or the proc gets<br/>
+<code>&quot;%s is not an external library&quot;</code>. The function name must be a string, or<br/>
+<code>&quot;no function name&quot;</code>.</li>
+<li>Loaded libraries are cached by name. A name ending in <code>.dll</code> is also looked<br/>
+up without the extension, and a name with no dot at all gets <code>.dll</code> added,<br/>
+so <code>&quot;foo&quot;</code> and <code>&quot;foo.dll&quot;</code> share one entry. A name with some other extension<br/>
+is used as written.</li>
+<li>On a cache miss, a file of that name in the user’s BYOND <code>bin</code> folder wins<br/>
+if it exists (<code>GetUserBinFile</code>). Otherwise the name goes to <code>LoadLibraryW</code><br/>
+unchanged, so Windows’ normal search order applies.</li>
+<li>In safe mode, a library outside that <code>bin</code> folder first raises the<br/>
+”Allow access to library ‘%s’?” prompt. A refusal is the runtime error<br/>
+<code>&quot;Safety violation: tried to use external call_ext() or load_ext()&quot;</code>.</li>
+<li>Each library keeps its own cache of resolved functions, keyed by the whole<br/>
+function-name string, prefix included.</li>
+<li><strong>Every cached library is unloaded when the world closes, a<br/>
+<code>world.Reboot()</code> included.</strong> One loop (<code>0x10158F50</code>) calls <code>FreeLibrary</code> on<br/>
+each. It sits in the routine that tears down all running and sleeping procs<br/>
+(<code>0x10159210</code>), which both <code>DungServer::CloseServer</code> and the server-start<br/>
+routine (<code>0x10227CF0</code>) reach. Measured on Windows: a library counting its<br/>
+own calls answered 1 before a <code>world.Reboot()</code> and 1 again after it, so it<br/>
+had been unloaded and loaded fresh. Nothing in that loop stops a thread<br/>
+your library started. Such a thread would be left running code that is no<br/>
+longer loaded, which was not measured.</li>
+</ol></div>
+<div class="el-p"><p>The Linux side of steps 2 to 6 was not read.</p></div>
+<div class="el-h3"><h3 id="the-three-native-signatures" data-heading="The three native signatures"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The three native signatures<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-three-native-signatures" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The prefix picks one of three shapes. The first is the old string interface and<br/>
+is not byondapi.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>DM function name</th><th>Your function</th></tr></thead><tbody><tr><td><code>&quot;Func&quot;</code>, <code>&quot;@Func&quot;</code></td><td><code>char *Func(int argc, char **argv)</code></td></tr><tr><td><code>&quot;byond:Func&quot;</code>, <code>&quot;@byond:Func&quot;</code></td><td><code>CByondValue Func(u4c argc, CByondValue argv[])</code></td></tr><tr><td><code>&quot;byond,await:Func&quot;</code>, <code>&quot;@byond,await:Func&quot;</code></td><td><code>void Func(u4c argc, CByondValue argv[], CByondValue waiting_proc)</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>The two platforms return a <code>CByondValue</code> differently.</strong> This is the part a<br/>
+binding in another language gets wrong.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th>Windows</th><th>Linux</th></tr></thead><tbody><tr><td><code>byond:</code> call</td><td>2 stack words, <code>argc</code> then <code>argv</code></td><td>3 stack words: a hidden result pointer, then <code>argc</code>, then <code>argv</code></td></tr><tr><td>Result</td><td><code>eax</code> holds the tag in its low byte, <code>edx</code> holds the id or the float bits</td><td>written through the hidden pointer</td></tr><tr><td>Who pops the arguments</td><td>the caller, or your function when the name starts with <code>@</code> (<code>__stdcall</code>)</td><td>the caller, except that your function pops the hidden pointer (<code>ret 4</code>)</td></tr><tr><td><code>@</code></td><td>switches to <code>__stdcall</code></td><td>no effect: both arms make the same call</td></tr><tr><td><code>byond,await:</code> call</td><td>4 stack words: <code>argc</code>, <code>argv</code>, and <code>waiting_proc</code> by value as two</td><td>the same 4</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Both are just each platform’s ordinary rule for a function that returns an<br/>
+8-byte plain struct, so a C or C++ compiler gets it right from the header. Two<br/>
+places need care:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>On Windows, return <code>CByondValue</code> or <code>ByondValueResult</code>, never the wrapper<br/>
+class <code>ByondValue</code>.</strong> MSVC returns the first two in <code>eax</code> / <code>edx</code> and returns<br/>
+<code>ByondValue</code>, which has constructors and a destructor, through a hidden<br/>
+pointer BYOND does not pass (checked by compiling all three and reading the<br/>
+listing).</li>
+<li><span class="list-bullet"></span><strong>On Linux, do not declare a <code>CByondValue</code>-returning function as<br/>
+<code>void f(CByondValue *out, ...)</code>.</strong> It pops 4 bytes fewer than the real one and<br/>
+leaves the stack off by a word. The same goes for <code>Byond_ThreadSync</code> and the<br/>
+callback you hand it, which both use the hidden pointer too.</li>
+</ul></div>
+<div class="el-h3"><h3 id="what-byond-does-around-the-call" data-heading="What BYOND does around the call"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What BYOND does around the call<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-byond-does-around-the-call" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>For <code>byond:</code>, in order (<code>call_ext_invoke</code> on Windows, <code>ext_func_invoke</code> on<br/>
+Linux):</p></div>
+<div class="el-ol"><ol>
+<li>Sizes a scratch array of <code>argc</code> <code>CByondValue</code>s.</li>
+<li>Copies each DM argument in: tag byte and 4 data bytes. Each argument with a<br/>
+counted tag gets one reference (§ “Which tags are counted”).</li>
+<li>Calls your function on the game thread. <strong>The DM proc that made the<br/>
+<code>call_ext</code> is still the running proc</strong>, which is why <code>Byond_CRASH</code> and some<br/>
+failed calls land on it.</li>
+<li>Turns your return value into a DM value. A reference that is not valid<br/>
+becomes null. A valid one gets a reference of its own.</li>
+<li>Calls <code>ByondValue_DecRef</code> on the value you returned.</li>
+<li>Calls <code>ByondValue_DecRef</code> on every element of the argument array, reading<br/>
+whatever is in the array at that moment.</li>
+</ol></div>
+<div class="el-p"><p>The array is BYOND’s and is only good until you return.</p></div>
+<div class="el-p"><p>For <code>byond,await:</code> steps 1 and 2 are the same. BYOND then files the calling<br/>
+proc as waiting, calls your function with the <code>/callee</code> value (tag <code>0x58</code>) as<br/>
+<code>waiting_proc</code>, ignores what it returns, and unwinds the proc with an internal<br/>
+exception thrown from its own code after your function has returned.<br/>
+<code>Byond_Return</code> later pushes the value onto the parked proc and queues it to<br/>
+run. It answers false when <code>waiting_proc</code> is not a <code>/callee</code> value or no proc is<br/>
+waiting under that id, which covers a second <code>Byond_Return</code> for the same wait.</p></div>
+<div class="el-h2"><h2 id="cbyondvalue" data-heading="CByondValue"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>CByondValue</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#cbyondvalue" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light github-dark"><code data-language="c" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">struct</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span data-token-type="property">CByondValue</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> {</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">	u1c type;</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;" data-token-type="comment">                 // the tag</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">	u1c junk1, junk2, junk3;</span></span>
+<span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">	union</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> { u4c ref; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">float</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> num; } data;</span></span>
+<span data-line><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">};</span></span></code></pre></figure></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>BYOND only ever reads and writes the tag byte and the data word.</strong> No<br/>
+export writes the junk bytes, <code>ByondValue_Clear</code> included, and none reads<br/>
+them. Arguments and results arrive with whatever was in memory there. So do<br/>
+not <code>memcmp</code> or hash the whole 8 bytes.</li>
+<li><span class="list-bullet"></span><code>u4c</code> is <code>unsigned long</code> in a 32-bit build, so it is 4 bytes on both<br/>
+platforms. Both 516.1687 binaries are 32-bit.</li>
+<li><span class="list-bullet"></span><code>NONE</code> is <code>0xFFFF</code>, in a 32-bit id. It is the “no string” answer from<br/>
+<code>Byond_GetStrId</code> and friends.</li>
+</ul></div>
+<div class="el-h3"><h3 id="what-happens-to-a-value-you-pass-in" data-heading="What happens to a value you pass in"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What happens to a value you pass in<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-happens-to-a-value-you-pass-in" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every export that hands one of your values to the engine converts it first:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>tag <code>0x00</code>: null.</li>
+<li><span class="list-bullet"></span>tag <code>0x2A</code>: a number, from the 4 data bytes.</li>
+<li><span class="list-bullet"></span>anything else: checked with <code>test_ref</code>. <strong>A reference that does not check out<br/>
+silently becomes null.</strong> There is no error.</li>
+</ul></div>
+<div class="el-p"><p><code>test_ref</code> has no case for tags <code>0x07</code>, <code>0x16</code>, <code>0x1D</code>-<code>0x1F</code>, <code>0x22</code>, <code>0x25</code>,<br/>
+<code>0x2B</code>, <code>0x3D</code>, <code>0x3E</code>, <code>0x45</code>-<code>0x48</code>, <code>0x4A</code>, <code>0x51</code>, <code>0x52</code>, or anything from<br/>
+<code>0x5A</code> up, so values of those tags are always treated as invalid. That includes<br/>
+a <code>load_ext()</code> handle (<code>0x45</code>), <code>client.images</code> (<code>0x46</code>), <code>client.screen</code><br/>
+(<code>0x47</code>) and the savefile lists (<code>0x16</code>, <code>0x48</code>). A library can receive one as<br/>
+an argument but cannot write it into a var, put it in a list, or return it:<br/>
+measured, returning a <code>load_ext()</code> handle gives DM null.</p></div>
+<div class="el-p"><p>The same check makes two lists unreadable. <code>ByondValue_IsList</code> answers true<br/>
+for <code>client.images</code> and <code>client.screen</code>, but every list export converts the<br/>
+value first, gets null, and fails with <code>bad list</code> (read, not measured).</p></div>
+<div class="el-p"><p><code>Byond_TestRef</code> is the same check on demand. Null and numbers answer true<br/>
+without leaving the calling thread. Strings are checked like any other<br/>
+reference. A failed check also overwrites your struct with null.</p></div>
+<div class="el-h3"><h3 id="which-tags-are-counted" data-heading="Which tags are counted"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Which tags are counted<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#which-tags-are-counted" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>“Counted” means byondapi takes a reference when it hands you the value and<br/>
+<code>ByondValue_IncRef</code> / <code>ByondValue_DecRef</code> do something. The test<br/>
+(<code>0x102353B0</code>) maps the tag through a 90-byte table BYOND fills at startup and<br/>
+rejects 34 of the results. Dumped from a live 516.1687 Windows process, the<br/>
+tags that are <strong>not</strong> counted are:</p></div>
+<div class="el-p"><p><code>0x00</code> <code>0x01</code> <code>0x07</code>-<code>0x0C</code> <code>0x0E</code> <code>0x10</code> <code>0x13</code> <code>0x18</code> <code>0x1A</code> <code>0x20</code> <code>0x22</code><br/>
+<code>0x24</code>-<code>0x26</code> <code>0x28</code>-<code>0x2A</code> <code>0x2E</code> <code>0x36</code> <code>0x37</code> <code>0x3B</code> <code>0x3D</code>-<code>0x3F</code> <code>0x4B</code><br/>
+<code>0x4E</code> <code>0x51</code> <code>0x52</code> <code>0x58</code> <code>0x59</code>, and everything from <code>0x5A</code> up.</p></div>
+<div class="el-p"><p>Mostly that is: null, numbers, turfs and the lists that belong to a turf, type<br/>
+paths, proc references, <code>world</code>, and the <code>/callee</code> value an await function<br/>
+receives. Everything else is counted, strings included.</p></div>
+<div class="el-p"><p><strong>Ten tags are counted but can never pass <code>test_ref</code>:</strong> <code>0x16</code>, <code>0x1D</code>-<code>0x1F</code>,<br/>
+<code>0x2B</code>, <code>0x45</code>-<code>0x48</code>, <code>0x4A</code>. An argument of one of those gets its reference in<br/>
+step 2 above, and step 6 cannot release it, because <code>ByondValue_DecRef</code> checks<br/>
+the reference first and gives up. Measured for a <code>load_ext()</code> handle: <code>refcount</code><br/>
+1 before five calls, 6 after. The other nine follow from the same code and were<br/>
+not measured.</p></div>
+<div class="el-h2"><h2 id="exports-that-never-touch-the-engine" data-heading="Exports that never touch the engine"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Exports that never touch the engine<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#exports-that-never-touch-the-engine" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>These read or write your struct, or a global, and return. Any thread, no<br/>
+waiting.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Export</th><th>What it does</th></tr></thead><tbody><tr><td><code>ByondValue_Clear</code></td><td>tag 0, data 0</td></tr><tr><td><code>ByondValue_Type</code></td><td>the tag byte</td></tr><tr><td><code>ByondValue_IsNull</code> / <code>IsNum</code> / <code>IsStr</code></td><td>tag equals <code>0x00</code> / <code>0x2A</code> / <code>0x06</code></td></tr><tr><td><code>ByondValue_IsTrue</code></td><td>null: false. Number: false only for 0, so NaN is true. String: false for id 0 (the empty string) and id <code>0xFFFF</code>. Anything else: true, with no check that the reference is alive</td></tr><tr><td><code>ByondValue_GetNum</code></td><td>the float for a number, NaN for anything else</td></tr><tr><td><code>ByondValue_GetRef</code></td><td>0 for null and numbers, the data word for everything else</td></tr><tr><td><code>ByondValue_SetNum</code></td><td>tag <code>0x2A</code> and the float</td></tr><tr><td><code>ByondValue_SetRef</code></td><td>the tag and id as given, no check, no reference</td></tr><tr><td><code>ByondValue_SetStrId</code></td><td>tag <code>0x06</code> and the id, with <code>0xFFFF</code> replaced by 0. No check, no reference</td></tr><tr><td><code>ByondValue_Equals</code></td><td>two numbers compare as floats, so NaN never equals NaN. Otherwise both the tag and the data word must match, which makes a hand-built null with nonzero data unequal to a real null</td></tr><tr><td><code>Byond_GetVersion</code></td><td>writes 516 and 1687. Either pointer may be null</td></tr><tr><td><code>Byond_GetDMBVersion</code></td><td>one global: in the header’s words the version the <code>.dmb</code> was built with. 0 with no world loaded</td></tr><tr><td><code>Byond_LastError</code>, <code>Byond_SetLastError</code></td><td>§ “Errors”</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>ByondValue_IsList</code> belongs here for every tag but one. It answers true for<br/>
+tags <code>0x0F</code>-<code>0x1C</code>, <code>0x2C</code>-<code>0x39</code>, <code>0x40</code>-<code>0x44</code>, <code>0x46</code>-<code>0x49</code>, <code>0x4B</code>-<code>0x52</code>,<br/>
+<code>0x54</code> and <code>0x55</code> without looking at the id, and false for everything else<br/>
+except <code>0x53</code>, where it has to ask the engine and so goes through the game<br/>
+thread.</p></div>
+<div class="el-h2"><h2 id="threads" data-heading="Threads"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Threads<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#threads" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="how-byond-knows-which-thread-it-is-on" data-heading="How BYOND knows which thread it is on"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How BYOND knows which thread it is on<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-byond-knows-which-thread-it-is-on" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>One global task-queue object (<code>0x10431FBC</code> W, <code>0x7FAD60</code> L) stores a thread id,<br/>
+recorded once when the server starts (<code>DungServer::InitServer</code>). Every export<br/>
+that needs the engine compares the current thread’s id against it. A match<br/>
+runs the work in place. Anything else is “another thread”.</p></div>
+<div class="el-h3"><h3 id="what-another-thread-gets" data-heading="What another thread gets"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What another thread gets<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-another-thread-gets" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Group</th><th>Exports</th><th>Off the game thread</th></tr></thead><tbody><tr><td>Never needs the engine</td><td>the table above</td><td>runs in place</td></tr><tr><td>Queue and return</td><td><code>ByondValue_IncRef</code>, <code>ByondValue_DecRef</code>, <code>Byond_CRASH</code>, <code>Byond_ThreadSync</code> with <code>block</code> false</td><td>puts a task in the queue and returns at once. For the first three BYOND copies the value or the message into the task, so yours can go away. <code>Byond_ThreadSync</code> keeps only your <code>data</code> pointer, which has to outlive the callback</td></tr><tr><td>Queue and wait</td><td>the other 39</td><td>puts a task in the queue and waits for the game thread to run it</td></tr></tbody></table></div></div>
+<div class="el-p"><p>A queue-and-wait task is just “call this same export with these same<br/>
+arguments” on the game thread, and the caller gets its return value. Two<br/>
+consequences:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Every pointer you passed must stay valid until the call returns</strong>, results<br/>
+included. That holds by itself, since the caller is blocked for exactly that<br/>
+long.</li>
+<li><span class="list-bullet"></span><strong><code>Byond_ReadListAssoc</code> queues the wrong export.</strong> Its task holds a pointer<br/>
+to <code>Byond_ReadList</code> (<code>0x102395AF</code> W, the same in the Linux build). Measured on<br/>
+a 2-pair list: 4 items on the game thread, 2 from a worker thread, keys only.<br/>
+Call it through <code>Byond_ThreadSync</code> to get the real one.</li>
+</ul></div>
+<div class="el-p"><p>Some checks run on the calling thread before anything is queued, so these<br/>
+return at once from any thread:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>a tag the export does not accept: <code>&quot;not an atom&quot;</code>, <code>&quot;bad list&quot;</code>,<br/>
+<code>&quot;bad pointer&quot;</code> (§ “Errors”);</li>
+<li><span class="list-bullet"></span><code>Byond_Length</code> of null or a number (answers 0), and <code>Byond_TestRef</code> of null<br/>
+or a number;</li>
+<li><span class="list-bullet"></span><code>Byond_Refcount</code> of null, a number, a string, a turf or one of a turf’s<br/>
+lists (answers 0);</li>
+<li><span class="list-bullet"></span><code>Byond_LocateXYZ</code> with <code>z</code> below 1 (answers null);</li>
+<li><span class="list-bullet"></span><code>Byond_CallProcByStrId</code> / <code>Byond_CallGlobalProcByStrId</code> with name id 0 or<br/>
+<code>0xFFFF</code> (answers true and null);</li>
+<li><span class="list-bullet"></span><code>ByondValue_Equiv</code> when the first value is null or a number, or both are the<br/>
+same value.</li>
+</ul></div>
+<div class="el-h3"><h3 id="when-queued-work-runs" data-heading="When queued work runs"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>When queued work runs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#when-queued-work-runs" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Adding a task (<code>DungThreadManager::AddTask</code>) links it onto a list under a<br/>
+mutex. <strong>It wakes nothing.</strong> The game thread empties the list<br/>
+(<code>DungThreadManager::ProcessCallbacks</code>) at four places:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>three times per server tick (<code>server_tick</code>): near the start, again before<br/>
+map updates go out, and at the end;</li>
+<li><span class="list-bullet"></span>once inside the map update itself (<code>send_maps</code>).</li>
+</ul></div>
+<div class="el-p"><p>Tasks run in the order they were queued, and each is deleted after it runs.<br/>
+They run between procs: every task the probe queued found no DM proc running<br/>
+(§ “With no proc running”).</p></div>
+<div class="el-p"><p>What that means in practice:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A blocking call costs up to one tick.</strong> Measured: a worker’s<br/>
+<code>Byond_GetStrId</code> took 84 to 118 ms at the default tick length of 100 ms.</li>
+<li><span class="list-bullet"></span><strong>If the game thread is inside your library waiting for a worker, and the<br/>
+worker makes a queue-and-wait call, neither moves.</strong> Measured: the probe held<br/>
+the game thread for 2 seconds, and the worker’s call finished 2 seconds<br/>
+later, right after the game thread got out.</li>
+<li><span class="list-bullet"></span><strong>A world that is not ticking never runs them.</strong> With nothing scheduled the<br/>
+server stops ticking, measured in <a href="../../tools/await_repro/readme" class="internal internal-link broken" data-slug="tools/await_repro/readme">README.md</a>.</li>
+<li><span class="list-bullet"></span><strong>The wait has no timeout.</strong> Read: the waiting thread sleeps on an event in<br/>
+60-second slices and loops until the task has run. The waiter does carry a<br/>
+second exit: if the event fires while the task is still marked not done, the<br/>
+export throws a C++ <code>ByondExtException</code> into your thread. Nothing that was<br/>
+read sets the event that way.</li>
+</ul></div>
+<div class="el-p"><p>Because the queue is in order, a worker can <code>ByondValue_IncRef</code> a value and<br/>
+then make a blocking call, and the <code>IncRef</code> will have run first.</p></div>
+<div class="el-h3"><h3 id="byond_threadsynccallback-data-block" data-heading="Byond_ThreadSync(callback, data, block)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>Byond_ThreadSync(callback, data, block)</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#byond_threadsynccallback-data-block" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Called from</th><th><code>block</code></th><th>What happens</th><th>Returns</th></tr></thead><tbody><tr><td>game thread</td><td>either</td><td><code>callback(data)</code> runs right there</td><td>the callback’s value</td></tr><tr><td>another thread</td><td>true</td><td>queued; the caller waits</td><td>the callback’s value</td></tr><tr><td>another thread</td><td>false</td><td>queued; the caller continues</td><td>null (tag 0, data 0) at once</td></tr></tbody></table></div></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>data</code> may be null. BYOND never looks at it.</li>
+<li><span class="list-bullet"></span>With <code>block</code> false the callback’s return value is thrown away. If it holds a<br/>
+reference, that reference leaks.</li>
+<li><span class="list-bullet"></span>Byondapi calls made inside the callback run in place, since the callback is<br/>
+on the game thread. That is the way to make several calls for the price of<br/>
+one wait.</li>
+<li><span class="list-bullet"></span>A callback that arrived through the queue runs with no DM proc running. See<br/>
+the next section for what <code>Byond_CRASH</code> does there.</li>
+<li><span class="list-bullet"></span>The callback returns a <code>CByondValue</code>, so it follows the platform rule in<br/>
+§ “The three native signatures”: registers on Windows, hidden pointer on<br/>
+Linux.</li>
+</ul></div>
+<div class="el-h2"><h2 id="byond_crash" data-heading="Byond_CRASH"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>Byond_CRASH</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#byond_crash" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>Byond_CRASH(message)</code> on the game thread is a direct call to BYOND’s own<br/>
+<code>runtime_error(message)</code>, the function behind every DM runtime error. The<br/>
+message is used as text, not as a format string.</p></div>
+<div class="el-h3"><h3 id="with-a-proc-running" data-heading="With a proc running"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>With a proc running<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#with-a-proc-running" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>This is the normal case: your <code>byond:</code> function called it. <code>runtime_error</code><br/>
+looks for a <code>try</code> in the calling proc or its callers.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>DM side</th><th>What BYOND does</th></tr></thead><tbody><tr><td>a DM <code>try</code> is open</td><td>builds an <code>/exception</code> with your message and throws it to that <code>catch</code></td></tr><tr><td>no <code>try</code></td><td>prints <code>runtime error: &lt;message></code> with the proc name and call stack, marks the proc as crashed, then throws</td></tr></tbody></table></div></div>
+<div class="el-p"><p>One more branch was read and not explored: with no <code>try</code>, a check at<br/>
+<code>0x101633D0</code> can send it down the <code>/exception</code>-building path anyway.</p></div>
+<div class="el-p"><p>Either way the last step is <strong>a C++ <code>throw</code> of a <code>DMException</code> from inside<br/>
+<code>byondcore</code>, up through your library’s stack frames, caught in BYOND’s<br/>
+interpreter loop.</strong> The code after your <code>Byond_CRASH</code> call never runs. What<br/>
+your own frames do on the way out depends on what your compiler believed about<br/>
+<code>Byond_CRASH</code>, which the header declares <code>extern &quot;C&quot;</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Library built with</th><th>Destructors of your locals</th><th>Your <code>catch (...)</code></th></tr></thead><tbody><tr><td>MSVC <code>/EHsc</code>, the Visual Studio default: C functions assumed not to throw</td><td>skipped</td><td><strong>runs</strong></td></tr><tr><td>MSVC <code>/EHs</code></td><td>run</td><td>runs</td></tr><tr><td><code>g++</code> on Linux</td><td>run</td><td>runs</td></tr></tbody></table></div></div>
+<div class="el-p"><p>All three measured. The header’s promise only holds for destructors, and only<br/>
+under <code>/EHsc</code>. On Linux a normal C++ library unwinds fully. The <code>catch (...)</code><br/>
+that ran had another call that can throw inside the same <code>try</code>; a <code>try</code> around<br/>
+nothing but C calls is something <code>/EHsc</code> is allowed to drop, and that was not<br/>
+measured.</p></div>
+<div class="el-p"><p><strong>If your <code>catch (...)</code> swallows it</strong>, your function returns normally and BYOND<br/>
+uses its return value. What DM sees then depends on the same split as above:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>a DM <code>try</code> was open: its <code>catch</code> does not fire, and the proc carries on with<br/>
+your return value;</li>
+<li><span class="list-bullet"></span>no <code>try</code>: the proc was already marked as crashed before the throw, so it<br/>
+still dies, and the error was already printed.</li>
+</ul></div>
+<div class="el-h3"><h3 id="from-a-byondawait-function" data-heading="From a byond,await: function"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>From a <code>byond,await:</code> function<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#from-a-byondawait-function" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The caller never hears about it. With a DM <code>try</code> open around the call, the<br/>
+<code>catch</code> never fires, no runtime error is printed, and the proc stays asleep<br/>
+(watched for 10 seconds). Measured on 516.1688 and 516.1689, Windows, from the<br/>
+game thread, before any <code>Byond_Return</code>; the no-<code>try</code> case was not run. So an<br/>
+await function that fails should still call <code>Byond_Return</code>, with a value the<br/>
+DM side can recognize as an error.</p></div>
+<div class="el-h3"><h3 id="in-a-rust-library" data-heading="In a Rust library"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>In a Rust library<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#in-a-rust-library" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>To Rust the throw is a foreign exception. What happens depends on two<br/>
+declarations, the one on <code>Byond_CRASH</code> and the one on your exported function,<br/>
+and on the crate’s <code>panic</code> setting. Measured with rustc 1.99.0<br/>
+(<code>tools/byondapi_probe/rust_crash/</code>), same result on Windows and Linux:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th><code>Byond_CRASH</code> declared</th><th>Your export declared</th><th><code>panic = &quot;unwind&quot;</code></th><th><code>panic = &quot;abort&quot;</code></th></tr></thead><tbody><tr><td><code>extern &quot;C-unwind&quot;</code></td><td><code>extern &quot;C-unwind&quot;</code></td><td><code>Drop</code> runs, the DM error arrives normally</td><td><strong>DreamDaemon dies</strong></td></tr><tr><td><code>extern &quot;C-unwind&quot;</code></td><td><code>extern &quot;C&quot;</code></td><td><strong>DreamDaemon dies</strong></td><td><strong>DreamDaemon dies</strong></td></tr><tr><td><code>extern &quot;C&quot;</code></td><td>either</td><td><code>Drop</code> skipped, the DM error arrives normally</td><td>same</td></tr></tbody></table></div></div>
+<div class="el-p"><p>“DreamDaemon dies” is Rust ending the process on purpose: it prints<br/>
+<code>panic in a function that cannot unwind</code> and aborts (exit code 134 on Linux).<br/>
+It happens after BYOND printed the runtime error.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The first row under <code>panic = &quot;unwind&quot;</code> is the only combination that both<br/>
+works and is allowed. A local with a <code>Drop</code> still alive at the call is<br/>
+dropped, a DM <code>try</code> catches the message, and with no <code>try</code> the proc dies.</li>
+<li><span class="list-bullet"></span>The <code>extern &quot;C&quot;</code> declaration is what a binding generator writes by default.<br/>
+It tells Rust the call cannot unwind, so the exception passing through is<br/>
+undefined behavior. With this compiler it went through cleanly and skipped<br/>
+every <code>Drop</code>. Nothing promises that.</li>
+<li><span class="list-bullet"></span><strong><code>std::panic::catch_unwind</code> around the call kills DreamDaemon</strong> under both<br/>
+settings. With <code>panic = &quot;unwind&quot;</code> the message is<br/>
+<code>fatal runtime error: Rust cannot catch foreign exceptions, aborting</code>. Rust<br/>
+has no way to swallow the exception the way a C++ <code>catch (...)</code> does.</li>
+<li><span class="list-bullet"></span>Under <code>panic = &quot;abort&quot;</code>, a library that declares things correctly cannot<br/>
+call <code>Byond_CRASH</code> with a proc running at all.</li>
+</ul></div>
+<div class="el-p"><p>The <code>meowtonin</code> crate takes the first row: both sides are <code>extern &quot;C-unwind&quot;</code>,<br/>
+it calls <code>Byond_CRASH</code> outside its <code>catch_unwind</code>, and it has nothing with a<br/>
+<code>Drop</code> alive at that point. A library built on it at commit <code>271e49a</code>,<br/>
+Windows: an <code>Err</code> return and a <code>panic!</code> both become DM runtime errors under<br/>
+<code>panic = &quot;unwind&quot;</code>, and both kill DreamDaemon under <code>panic = &quot;abort&quot;</code>.</p></div>
+<div class="el-h3"><h3 id="with-no-proc-running" data-heading="With no proc running"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>With no proc running<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#with-no-proc-running" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>runtime_error</code> prints <code>runtime error: &lt;message></code> and <strong>returns</strong>. So<br/>
+<code>Byond_CRASH</code> returns to its caller when it is reached from a task the game<br/>
+thread took off the queue:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>inside a <code>Byond_ThreadSync</code> callback that a worker thread queued. Measured:<br/>
+the line was printed, the callback kept going and returned its value.</li>
+<li><span class="list-bullet"></span>from another thread directly. <code>Byond_CRASH</code> copies the message, queues it,<br/>
+and returns immediately (measured: 0.007 ms). The game thread logs the line<br/>
+on a later tick. No proc is affected, the one that started your worker<br/>
+included.</li>
+</ul></div>
+<div class="el-p"><p>It also returns, without printing, if the running proc is already marked as<br/>
+crashed. Measured: a failed <code>Byond_NewArglist</code> marks the proc, and a<br/>
+<code>Byond_CRASH</code> right after it came back to the library and logged nothing. So a<br/>
+function that never returns is the wrong type for <code>Byond_CRASH</code>, and code that<br/>
+tells the compiler the line after it is unreachable is wrong in this case.</p></div>
+<div class="el-h2"><h2 id="errors" data-heading="Errors"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Errors<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#errors" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="the-last-error-string" data-heading="The last-error string"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The last-error string<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-last-error-string" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>There is <strong>one</strong> last-error string for the whole process, behind a mutex<br/>
+(<code>0x104320CC</code> W). It is not per thread.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A successful call does not clear it.</strong> Only a failure writes it, so read it<br/>
+only after a call answered false.</li>
+<li><span class="list-bullet"></span><code>Byond_SetLastError(str)</code> copies your string in. Null means empty.</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>Byond_LastError(buf, buflen)</code>: let <code>need</code> be the text length plus 1.
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>*buflen >= need</code>: copies <code>need</code> bytes, sets <code>*buflen = need</code>, answers true.</li>
+<li><span class="list-bullet"></span>otherwise: if <code>buf</code> is not null and <code>*buflen</code> is not 0, copies<br/>
+<code>*buflen - 1</code> bytes, backs up so a UTF-8 character is not cut in half, and<br/>
+terminates. Sets <code>*buflen = need</code>, answers false.</li>
+<li><span class="list-bullet"></span><code>buf</code> may only be null when <code>*buflen</code> is smaller than <code>need</code>. With a large<br/>
+<code>*buflen</code> and a null <code>buf</code> it copies to null. Pass <code>*buflen = 0</code> to ask for<br/>
+the size. <code>buflen</code> itself must never be null.</li>
+</ul>
+</li>
+</ul></div>
+<div class="el-h3"><h3 id="what-gets-written" data-heading="What gets written"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What gets written<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-gets-written" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Text</th><th>Written by</th></tr></thead><tbody><tr><td><code>not an atom</code></td><td><code>Byond_XYZ</code>, <code>Byond_PixLoc</code>, <code>Byond_BoundPixLoc</code> for a tag other than turf, obj, mob or area</td></tr><tr><td><code>bad list</code></td><td>the list exports for a tag or reference that is not a list; <code>Byond_LocateIn</code> for a dead list reference</td></tr><tr><td><code>bad pointer</code></td><td><code>Byond_ReadPointer</code>, <code>Byond_WritePointer</code> for anything but a live <code>0x3C</code></td></tr><tr><td><code>bad var name</code></td><td><code>Byond_ReadVar*</code> / <code>Byond_WriteVar*</code> when the name id is 0 or <code>0xFFFF</code>. For the by-name forms that means the text does not exist as a string anywhere in the world</td></tr><tr><td><code>bad string</code></td><td><code>Byond_ToString</code> for a dead string id. This one write skips the mutex</td></tr><tr><td><code>this list does not support associatied values</code></td><td><code>Byond_ReadListAssoc</code>, spelled that way in the binary</td></tr><tr><td><code>Out of memory!</code></td><td>the exports that allocate an argument or item array</td></tr><tr><td><code>null</code></td><td>any BYOND runtime error raised inside a call (next section)</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="a-byond-runtime-error-inside-a-call" data-heading="A BYOND runtime error inside a call"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>A BYOND runtime error inside a call<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#a-byond-runtime-error-inside-a-call" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Most engine-facing exports wrap their work two ways: a C++ <code>try</code>, and a marker<br/>
+on the running proc that says “native code is catching here” (a native catch<br/>
+frame, <a href="../../reference/structs/iterator_and_catch" class="internal internal-link" data-slug="reference/structs/iterator_and_catch">iterator_and_catch.md</a> § “Native code pushes catch<br/>
+frames too”). With the marker in place, <code>runtime_error</code> throws immediately and<br/>
+<strong>drops the message</strong>: nothing is printed, no <code>/exception</code> is built. The<br/>
+export’s <code>catch</code> then writes a description of the thrown value into the<br/>
+last-error string, and the thrown value is null.</p></div>
+<div class="el-p"><p>So after “undefined variable”, “index out of bounds”, “Cannot create objects of<br/>
+type null” and the rest, <code>Byond_LastError</code> gives the four letters <code>null</code><br/>
+(measured for <code>ReadVar</code>, <code>WriteVar</code>, <code>ReadListIndex</code> and <code>New</code>). The real text<br/>
+is gone.</p></div>
+<div class="el-p"><p>What each export does once it has caught one:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Export</th><th>Answers</th><th>Result argument</th></tr></thead><tbody><tr><td><code>Byond_CallProcByStrId</code>, <code>Byond_CallGlobalProcByStrId</code> and their by-name forms</td><td><strong>true</strong></td><td>null</td></tr><tr><td><code>Byond_ReadVarByStrId</code>, <code>Byond_ReadListIndex</code>, <code>Byond_ReadPointer</code>, <code>Byond_CreateListLen</code>, <code>Byond_CreateDimensionalList</code></td><td>false</td><td>not written</td></tr><tr><td><code>Byond_New</code>, <code>Byond_NewArglist</code></td><td>false</td><td>null</td></tr><tr><td><code>Byond_Length</code></td><td>false</td><td>number 0</td></tr><tr><td><code>Byond_Refcount</code></td><td>false</td><td>0</td></tr><tr><td><code>Byond_ReadList</code>, <code>Byond_ReadListAssoc</code>, <code>Byond_ToString</code></td><td>false</td><td><code>*len</code> / <code>*buflen</code> set to 0</td></tr><tr><td>the <code>Write*</code> exports</td><td>false</td><td>-</td></tr><tr><td><code>ByondValue_Equiv</code></td><td>false</td><td>- (last error not written)</td></tr><tr><td><code>Byond_ListRemove</code></td><td>a count, not traced further</td><td>- (last error not written)</td></tr><tr><td><code>ByondValue_DecRef</code></td><td>-</td><td>the error is swallowed</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Since a failed call often leaves the result untouched, set it to null before<br/>
+the call</strong> if anything will <code>DecRef</code> it afterwards. That is what the header’s<br/>
+”result MUST be initialized first!” comments are about. No export reads the old<br/>
+contents.</p></div>
+<div class="el-h3"><h3 id="the-exports-with-no-marker" data-heading="The exports with no marker"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The exports with no marker<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-exports-with-no-marker" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Eighteen exports set the native-catch marker: everything in the table above<br/>
+except <code>Byond_NewArglist</code>, <code>Byond_Refcount</code> and <code>ByondValue_DecRef</code>, counting<br/>
+each by-name form with its by-id form. The rest of the engine-facing exports<br/>
+do not. Of those, three run DM-level work that can raise: <code>Byond_NewArglist</code>,<br/>
+<code>Byond_LocateIn</code> and <code>ByondValue_IsType</code>. A runtime error inside them takes<br/>
+the ordinary path, the same one as <code>Byond_CRASH</code> with a proc running: printed<br/>
+with a call stack, <strong>the calling DM proc marked as crashed</strong>, then thrown.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>Byond_NewArglist</code> still has its C++ <code>catch</code>, so the library gets false and<br/>
+carries on. But the DM proc that called the library is dead the moment the<br/>
+library returns. Measured with a null type: <code>Byond_New</code> answers false and DM<br/>
+carries on, <code>Byond_NewArglist</code> answers false and the proc never reaches its<br/>
+next line. With a DM <code>try</code> open the error disappears: the <code>catch</code> inside<br/>
+<code>Byond_NewArglist</code> swallows the exception before it reaches the DM <code>catch</code>.<br/>
+Measured: nothing was printed, control came back to the library, and a<br/>
+<code>Byond_CRASH</code> right after it threw to the DM <code>catch</code> as usual, so the proc<br/>
+was not marked.</li>
+<li><span class="list-bullet"></span><code>Byond_LocateIn</code> and <code>ByondValue_IsType</code> have no <code>catch</code> either, so the<br/>
+exception would travel through the library exactly like <code>Byond_CRASH</code>. Read,<br/>
+not measured: no input was found that makes them raise.</li>
+</ul></div>
+<div class="el-h3"><h3 id="an-error-inside-a-dm-proc-you-called" data-heading="An error inside a DM proc you called"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>An error inside a DM proc you called<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#an-error-inside-a-dm-proc-you-called" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>A runtime error in a proc reached through <code>Byond_CallProc*</code>, or in a <code>New()</code><br/>
+run by <code>Byond_New</code>, is handled inside that proc’s own interpreter frame. The<br/>
+library sees nothing: the call answers true, the last error is not written, and<br/>
+<strong>nothing is printed to the world log</strong> (measured: a proc that does<br/>
+<code>CRASH(&quot;boom&quot;)</code> left no trace). Details in<br/>
+<a href="../../reference/structs/iterator_and_catch" class="internal internal-link" data-slug="reference/structs/iterator_and_catch">iterator_and_catch.md</a>.</p></div>
+<div class="el-h2"><h2 id="the-exports-group-by-group" data-heading="The exports, group by group"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The exports, group by group<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-exports-group-by-group" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>“Game thread” below describes the work once it is on the game thread. From<br/>
+another thread each one queues and waits unless § “Threads” says otherwise.</p></div>
+<div class="el-h3"><h3 id="strings" data-heading="Strings"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Strings<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#strings" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Export</th><th>Game thread</th></tr></thead><tbody><tr><td><code>Byond_GetStrId(str)</code></td><td>looks the text up without adding it. <code>0xFFFF</code> if it is not a string yet. <strong>Null and the empty string both answer <code>0xFFFF</code></strong>, though the empty string is id 0. It compares the bytes as given, without the conversion <code>Byond_AddGetStrId</code> does, so text that is not valid UTF-8 is never found, see below</td></tr><tr><td><code>Byond_AddGetStrId(str)</code></td><td>finds or creates the string and takes one reference. A null pointer is treated as the empty string, id 0. Text that is not valid UTF-8 is converted first, see below</td></tr><tr><td><code>ByondValue_SetStr(v, str)</code></td><td><code>Byond_AddGetStrId</code>, then tag <code>0x06</code> and the id. No second reference. When <code>Byond_AddGetStrId</code> fails and answers <code>0xFFFF</code>, that id is stored under tag <code>0x06</code> all the same: it does not set null</td></tr><tr><td><code>Byond_ToString(src, buf, buflen)</code></td><td>a string is copied out as is. Anything else is turned into text the way <code>&quot;[x]&quot;</code> would. Same buffer rules as <code>Byond_LastError</code>, except a null <code>buf</code> is always safe here because it forces <code>*buflen</code> to 0 first</td></tr></tbody></table></div></div>
+<div class="el-h4"><h4 id="what-happens-to-the-bytes" data-heading="What happens to the bytes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What happens to the bytes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-happens-to-the-bytes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h4></div>
+<div class="el-p"><p>Valid UTF-8 is stored and read back byte for byte. Text that is not valid UTF-8 is converted<br/>
+before it is stored, so <code>Byond_ToString</code> can return different bytes than <code>Byond_AddGetStrId</code> was<br/>
+given. Read statically on 516.1687, Windows and Linux alike. There was no live run.</p></div>
+<div class="el-p"><p><code>Byond_AddGetStrId</code> calls <code>intern_c_string</code>, which is <code>get_string_id</code> with the encoding argument<br/>
+<code>0xFF</code> (“detect”) and the normalize flag 0. <code>get_string_id</code> does the following:</p></div>
+<div class="el-ol"><ol>
+<li>It runs <code>DetectEncoding(s, true)</code>. That check answers “not UTF-8” for a stray continuation byte<br/>
+(<code>0x80</code>..<code>0xBF</code> where a character starts), an overlong form (lead <code>0xC0</code>/<code>0xC1</code>, <code>0xE0</code> followed<br/>
+by a byte below <code>0xA0</code>, <code>0xF0</code> followed by a byte below <code>0x90</code>), a lead byte of <code>0xF8</code> or<br/>
+higher, or a truncated sequence. It does not reject encoded surrogates (<code>ED A0</code>..<code>ED BF</code>) or<br/>
+code points above U+10FFFF (<code>F4 90</code> and up, <code>F5</code>..<code>F7</code>). Those are stored unchanged.</li>
+<li>A <code>0xFF</code> byte is a DM text macro escape. <code>0xFF</code> followed by another <code>0xFF</code> or by a byte below<br/>
+<code>0x2E</code> is skipped as a pair. A <code>0xFF</code> at the end of the text, or followed by <code>0x2E</code> or higher,<br/>
+makes the whole text count as not UTF-8.</li>
+<li>Text that is not UTF-8 goes through <code>Ansi2Utf8</code>, which treats it as the host’s locale encoding<br/>
+and converts it to UTF-8. The escape pairs pass through unchanged. On Windows the locale comes<br/>
+from <code>setlocale(LC_ALL, &quot;&quot;)</code> with any <code>.UTF-8</code> suffix removed, so a 1252 host stores a Latin-1<br/>
+<code>E9</code> as <code>C3 A9</code>. A byte the locale cannot convert becomes the code point with the same value.<br/>
+The result therefore depends on the host’s locale. Linux uses <code>mbstowcs</code> and has its own<br/>
+fallback when that fails. That fallback has not been read.</li>
+<li><code>string_normalize</code> does not run, because the flag is 0. Nothing trims whitespace, folds case,<br/>
+or normalizes Unicode.</li>
+<li>The lookup compares bytes exactly, with an unsigned <code>strcmp</code> (<code>string_bst_compare</code>), on the<br/>
+text after any conversion. Length comes from <code>strlen</code>, so text ends at its first NUL. There is<br/>
+no length limit.</li>
+</ol></div>
+<div class="el-p"><p><code>Byond_ToString</code> copies the stored bytes with <code>memcpy</code>. It does not expand text macros.</p></div>
+<div class="el-p"><p><code>Byond_GetStrId</code> does not convert. Its find-only lookup (unnamed, a separate function on both<br/>
+platforms) walks the same tree with the same byte compare and calls neither <code>DetectEncoding</code> nor<br/>
+<code>Ansi2Utf8</code>. So for text that is not valid UTF-8, <code>Byond_GetStrId</code> answers <code>0xFFFF</code> even right<br/>
+after <code>Byond_AddGetStrId</code> stored the same input. <code>Byond_ReadVar</code>, <code>Byond_WriteVar</code> and<br/>
+<code>Byond_CallProc</code> look the name up through <code>Byond_GetStrId</code>, so a name that is not valid UTF-8<br/>
+fails the same way.</p></div>
+<div class="el-p"><p>Every call that converts leaks one heap copy of the converted text, about its length plus 1 bytes,<br/>
+whether the string was already stored or not. After <code>Ansi2Utf8</code>, <code>get_string_id</code> sets its “caller<br/>
+owns the buffer” flag on its own converted copy. On a hit that flag skips the <code>free</code>. On a miss it<br/>
+copies the text again for the new entry and drops the first copy. Read from the disassembly on both<br/>
+platforms. This applies to every <code>intern_c_string(s, -1)</code> caller, not only byondapi. Valid UTF-8<br/>
+does not leak.</p></div>
+<div class="el-h3"><h3 id="vars" data-heading="Vars"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Vars<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#vars" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Export</th><th>Game thread</th></tr></thead><tbody><tr><td><code>Byond_ReadVarByStrId(loc, name, result)</code></td><td>name id 0 or <code>0xFFFF</code>: <code>bad var name</code>. Otherwise reads the var and takes a reference on a counted result. A dead <code>loc</code> reads as null, which then fails like <code>null.var</code> does</td></tr><tr><td><code>Byond_ReadVar</code></td><td><code>Byond_GetStrId</code> on the name, then the above</td></tr><tr><td><code>Byond_WriteVarByStrId(loc, name, val)</code>, <code>Byond_WriteVar</code></td><td>the same name rule, then an ordinary var write</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="lists" data-heading="Lists"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Lists<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#lists" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Export</th><th>Game thread</th></tr></thead><tbody><tr><td><code>Byond_CreateListLen(result, len)</code></td><td><code>new /list(len)</code>, one reference. <code>Byond_CreateList</code> is this with 0</td></tr><tr><td><code>Byond_CreateDimensionalList(result, sizes, n)</code></td><td>nested lists. <code>n</code> of 0 gives an empty list</td></tr><tr><td><code>Byond_ReadList(loc, list, len)</code></td><td>below</td></tr><tr><td><code>Byond_ReadListAssoc(loc, list, len)</code></td><td>below</td></tr><tr><td><code>Byond_WriteList(loc, list, len)</code></td><td>replaces the whole contents. Items that are dead references go in as null</td></tr><tr><td><code>Byond_ReadListIndex(loc, idx, result)</code></td><td><code>loc[idx]</code>, with a reference on a counted result</td></tr><tr><td><code>Byond_WriteListIndex(loc, idx, val)</code></td><td><code>loc[idx] = val</code></td></tr><tr><td><code>Byond_ListRemove(loc, items, count)</code></td><td>removes each item once and answers how many were found. A tag that is not a list answers 0 with no error</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Which tags count as a list: the <code>ByondValue_IsList</code> set plus <code>0x53</code>.<br/>
+<code>Byond_ReadListIndex</code>, <code>Byond_WriteListIndex</code> and <code>Byond_ListRemove</code> also take a<br/>
+pointer (<code>0x3C</code>) and follow it to the list.</p></div>
+<div class="el-p"><p><strong>The buffer rules for <code>Byond_ReadList</code>:</strong></p></div>
+<div class="el-ol"><ol>
+<li><code>list</code> null: <code>*len</code> is set to 0 first, on the calling thread.</li>
+<li>Not a list: <code>bad list</code>, <code>*len = 0</code>, false.</li>
+<li>The list is longer than <code>*len</code>: <code>*len</code> is set to the length, false. <strong>The<br/>
+last error is not written</strong>, so false with a nonzero <code>*len</code> means “too<br/>
+small”, and false with <code>*len</code> of 0 means “failed”.</li>
+<li>Otherwise the items are copied and <code>*len</code> is set to the count. True. An<br/>
+empty list with a null <code>list</code> lands here.</li>
+</ol></div>
+<div class="el-p"><p><strong>Which items come with a reference:</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>List</th><th>Each counted item</th></tr></thead><tbody><tr><td>a <code>/list</code> (tag <code>0x0F</code>)</td><td><strong>no reference.</strong> The items are copied straight out of the list’s storage (<code>0x1023939E</code> W)</td></tr><tr><td>an <code>/alist</code> (tag <code>0x55</code>)</td><td>one reference</td></tr><tr><td>every other kind (<code>contents</code>, <code>vars</code>, <code>args</code>, …)</td><td>one reference</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Measured: reading <code>list(D)</code> left <code>refcount(D)</code> at 2, reading <code>contents</code> with<br/>
+one obj in it took it from 2 to 3. So the right number of <code>DecRef</code>s after<br/>
+<code>Byond_ReadList</code> depends on the tag of the list you read. Releasing an item you<br/>
+were never given is not a crash, but it spends a reference something else may<br/>
+be relying on (<a href="../../reference/vm/byondapi_refcounting" class="internal internal-link" data-slug="reference/vm/byondapi_refcounting">byondapi_refcounting.md</a> § “The mechanism”).<br/>
+And an item read from a <code>/list</code> is only alive while something else holds it:<br/>
+<code>ByondValue_IncRef</code> any you keep past the point where the list can change.</p></div>
+<div class="el-p"><p>For the third row only, the walk can turn up more items than the length that<br/>
+was checked. It then stops, answers false, and sets <code>*len</code> to a guess at a<br/>
+larger size, <code>((n + n/4) | 3) + 1</code>. The <code>n</code> items already written keep their<br/>
+references.</p></div>
+<div class="el-p"><p><strong><code>Byond_ReadListAssoc</code></strong> writes key, value, key, value and needs <code>2 * length</code><br/>
+slots. Same rules 1 to 4, with two differences:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>It only accepts a <code>/list</code> or an <code>/alist</code>. Every other list tag fails with<br/>
+<code>this list does not support associatied values</code> and <code>*len = 0</code>. Measured on<br/>
+<code>datum.vars</code>.</li>
+<li><span class="list-bullet"></span>Both keys and values of a <code>/list</code> <strong>do</strong> get a reference here, unlike<br/>
+<code>Byond_ReadList</code>. A key with no associated value gets a null value.</li>
+</ul></div>
+<div class="el-h3"><h3 id="pointers" data-heading="Pointers"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Pointers<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#pointers" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>Byond_ReadPointer(ptr, result)</code> and <code>Byond_WritePointer(ptr, val)</code> take a DM<br/>
+pointer (tag <code>0x3C</code>, what <code>&amp;x</code> makes). Any other tag fails with <code>bad pointer</code><br/>
+before the thread check, a dead pointer after it.</p></div>
+<div class="el-h3"><h3 id="procs" data-heading="Procs"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Procs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#procs" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Export</th><th>Game thread</th></tr></thead><tbody><tr><td><code>Byond_CallProcByStrId(src, name, args, n, result)</code></td><td>calls <code>src</code>’s proc of that name, the way DM’s <code>call(src, &quot;name&quot;)(...)</code> does. <code>usr</code> is null</td></tr><tr><td><code>Byond_CallProc</code></td><td><code>Byond_GetStrId</code> on the name, then the above</td></tr><tr><td><code>Byond_CallGlobalProcByStrId(name, args, n, result)</code></td><td>looks the name up among global procs and calls it. <code>usr</code> and <code>src</code> are null</td></tr><tr><td><code>Byond_CallGlobalProc</code></td><td>the same lookup by text</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>These four answer false only when they run out of memory.</strong> Every other<br/>
+outcome is true:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Situation</th><th>Answer</th><th><code>result</code></th><th>Last error</th></tr></thead><tbody><tr><td>the name is not a string anywhere in the world</td><td>true</td><td>null</td><td>untouched</td></tr><tr><td>no global proc of that name</td><td>true</td><td>null</td><td>untouched</td></tr><tr><td><code>src</code> has no proc of that name</td><td>true</td><td>null</td><td><code>null</code></td></tr><tr><td>the proc runtime-errors</td><td>true</td><td>null</td><td>untouched</td></tr><tr><td>the proc sleeps</td><td>true, at once</td><td>null</td><td>untouched</td></tr><tr><td>the proc returns</td><td>true</td><td>its value, with a reference if counted</td><td>untouched</td></tr></tbody></table></div></div>
+<div class="el-p"><p>All but the last row measured. A proc that sleeps finishes later on its own,<br/>
+and its return value goes nowhere. There is no way to tell these rows apart<br/>
+from the answer alone.</p></div>
+<div class="el-h3"><h3 id="builtins" data-heading="Builtins"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Builtins<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#builtins" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Export</th><th>Game thread</th></tr></thead><tbody><tr><td><code>Byond_New(type, args, n, result)</code></td><td><code>new type(args)</code>. One reference on the result</td></tr><tr><td><code>Byond_NewArglist(type, arglist, result)</code></td><td><code>new type(arglist(L))</code>. See § “The exports with no marker”</td></tr><tr><td><code>Byond_Length(src, result)</code></td><td><code>length(src)</code> as a value. Null and numbers answer 0 without the game thread</td></tr><tr><td><code>Byond_LocateIn(type, list, result)</code></td><td><code>locate(type) in list</code>. A null <code>list</code> pointer, or a <code>list</code> that is the null value, means <code>locate(type)</code>. A dead list reference is <code>bad list</code>. Finding nothing is true with a null result</td></tr><tr><td><code>Byond_LocateXYZ(xyz, result)</code></td><td>the turf, or null. Always true. No reference: turfs are not counted</td></tr><tr><td><code>Byond_Block(c1, c2, list, len)</code></td><td><code>block()</code>. Turfs, no references. Buffer rules as <code>Byond_ReadList</code>, except it cannot fail: an empty block is true with <code>*len</code> of 0</td></tr><tr><td><code>ByondValue_IsType(src, typestr)</code></td><td><code>istype(src, text2path(typestr))</code></td></tr><tr><td><code>ByondValue_Equiv(a, b)</code></td><td>DM’s <code>~=</code></td></tr><tr><td><code>Byond_Refcount(src, result)</code></td><td>DM’s <code>refcount()</code>. Always 0 for null, a number, a string, a turf and a turf’s lists</td></tr><tr><td><code>Byond_XYZ(src, xyz)</code></td><td>1-based <code>x</code>, <code>y</code>, <code>z</code> of a turf, obj, mob or area, or all 0 if it is not on the map. Still true then</td></tr><tr><td><code>Byond_PixLoc(src, pixloc)</code></td><td>pixel position: tile times icon size, plus the step offset, plus 1</td></tr><tr><td><code>Byond_BoundPixLoc(src, dir, pixloc)</code></td><td>a point on the bounding box. <code>dir</code> bit 4 (EAST) picks the right edge, bit 8 (WEST) the left, neither the middle. Bit 1 (NORTH) picks the top, bit 2 (SOUTH) the bottom, neither the middle</td></tr></tbody></table></div></div>
+<div class="el-p"><p>None of the three coordinate exports writes the struct’s <code>junk</code> field.</p></div>
+<div class="el-h2"><h2 id="traps-in-the-shipped-header-and-wrappers" data-heading="Traps in the shipped header and wrappers"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Traps in the shipped header and wrappers<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#traps-in-the-shipped-header-and-wrappers" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>byondapi.h</code> and <code>byondapi_cpp_wrappers.{h,cpp}</code> as shipped with 516.1687,<br/>
+“BYOND public API version 516.1674”.</p></div>
+<div class="el-p"><p><strong>The header:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>It is not C.</strong> <code>Byond_ThreadSync</code> has a default argument, <code>bool</code> is used<br/>
+with no include, and the structs are named without <code>struct</code>. A <code>.c</code> file<br/>
+that includes it does not compile (checked with MSVC and <code>gcc</code>). Generate<br/>
+bindings from it in C++ mode.</li>
+<li><span class="list-bullet"></span><strong>It tests <code>WIN32</code>, not <code>_WIN32</code>.</strong> MSVC only defines <code>_WIN32</code> by itself;<br/>
+<code>WIN32</code> comes from a Visual Studio project or from <code>&lt;windows.h></code>. Without<br/>
+it the header takes its Linux branch and <code>BYOND_EXPORT</code> becomes a GCC<br/>
+attribute, which does not compile. Pass <code>-DWIN32</code>.</li>
+<li><span class="list-bullet"></span>Its REFERENCE COUNTING section and the <code>IncRef</code> / <code>DecRef</code> comments describe<br/>
+temporary references that the binary does not have<br/>
+(<a href="../../reference/vm/byondapi_refcounting" class="internal internal-link" data-slug="reference/vm/byondapi_refcounting">byondapi_refcounting.md</a>).</li>
+<li><span class="list-bullet"></span>The comments this doc contradicts are listed in § “What the header does not<br/>
+tell you”. Two smaller ones: <code>ByondValue_IncRef</code> and <code>ByondValue_DecRef</code> do<br/>
+not block, and <code>Byond_TestRef</code> does check strings.</li>
+</ul></div>
+<div class="el-p"><p><strong>The C++ wrappers:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>CatchingByondExceptions</code> cannot be used. Its constructor and destructor are<br/>
+private (the class has no <code>public:</code>), so declaring one does not compile.<br/>
+Set <code>byondExceptionHandler</code> by hand.</li>
+<li><span class="list-bullet"></span>The pointer form of the wrapped <code>Byond_ReadListAssoc</code> calls <code>Byond_ReadList</code>.</li>
+<li><span class="list-bullet"></span>The <code>std::vector</code> form of <code>Byond_ReadList</code> hands the vector’s address to a<br/>
+callback that expects a two-pointer struct, and never uses <code>loc</code>.</li>
+<li><span class="list-bullet"></span>Every <code>std::vector</code> and <code>std::string</code> helper calls <code>Byond_ThreadSync</code><br/>
+without <code>block</code>, so it defaults to false. On the game thread that is fine.<br/>
+From another thread the helper returns before the callback has run, with<br/>
+nothing filled in, and the callback later writes through pointers into a<br/>
+stack frame that is gone. The failure check does not fire either: it tests<br/>
+<code>!ByondValue_GetNum(null)</code>, and that is <code>!NaN</code>, which is false.</li>
+<li><span class="list-bullet"></span><code>ByondValue(char const *)</code>, <code>ByondValue(std::string &amp;)</code> and<br/>
+<code>operator=(char const *)</code> take two references and the destructor releases<br/>
+one, so each use leaks a string reference. <code>ByondValue::SetStr</code> is correct.<br/>
+Read, not measured: <code>refcount()</code> cannot see strings.</li>
+<li><span class="list-bullet"></span>The wrapped <code>Byond_LastError()</code> keeps its buffer in a plain global, so two<br/>
+threads can free each other’s copy.</li>
+<li><span class="list-bullet"></span>A <code>ByondValue</code> array filled by <code>Byond_ReadList</code> from a <code>/list</code> releases, in<br/>
+its destructors, references it was never given (§ “Lists”).</li>
+</ul></div>
+<div class="el-h2"><h2 data-heading="OpenDream's implementation, for comparison" id="opendreams-implementation-for-comparison"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>OpenDream’s implementation, for comparison<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#opendreams-implementation-for-comparison" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>OpenDream ships its own byondapi: a native shim named <code>byondcore</code> that exports<br/>
+the <code>Byond_*</code> names and forwards most of them to the C# runtime. Read at<br/>
+OpenDream <code>9095889d</code> (<code>OpenDreamRuntime/ByondApi/</code>) and OpenDreamByondApi<br/>
+<code>947b3f3</code>. It follows the 516.1651 header, and where the header and the real<br/>
+binary disagree it follows the header. A library that works on one can break on<br/>
+the other in these ways:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th>BYOND 516.1687</th><th>OpenDream</th></tr></thead><tbody><tr><td>Exports</td><td>58</td><td>51 of them, plus <code>ByondValue_DecTempRef</code>. Missing: <code>Byond_SetLastError</code>, <code>Byond_Return</code>, <code>Byond_ListRemove</code>, <code>Byond_CreateListLen</code>, <code>Byond_CreateDimensionalList</code>, <code>ByondValue_Equiv</code>, <code>ByondValue_IsType</code></td></tr><tr><td><code>Byond_LastError</code></td><td><code>bool (char *buf, u4c *buflen)</code></td><td>the 1651 form, <code>char const *(void)</code></td></tr><tr><td><code>Byond_CRASH</code></td><td>C++ throw through the library</td><td><code>longjmp</code> back to the call site: nothing in the library unwinds, which is what the header describes</td></tr><tr><td>Call forms</td><td><code>byond:</code>, <code>@byond:</code>, <code>byond,await:</code></td><td><code>byond:</code> only</td></tr><tr><td>References</td><td>every result persistent until <code>DecRef</code>, tracked in a table so a spare <code>DecRef</code> does nothing</td><td>1651 rules: none on the game thread, a temporary one from other threads. <code>DecRef</code> decrements the object directly</td></tr><tr><td><code>Byond_ThreadSync</code> with null <code>data</code></td><td>runs the callback</td><td>returns null without running it</td></tr><tr><td><code>Byond_CallProc*</code> on a missing proc</td><td>true, null</td><td>false, with a message</td></tr><tr><td><code>ByondValue_GetNum</code> of a non-number</td><td>NaN</td><td>0</td></tr><tr><td><code>ByondValue_IsList</code></td><td>every list tag</td><td>tag <code>0x0F</code> only</td></tr><tr><td><code>ByondValue_GetRef</code></td><td>the id for every tag but null and number</td><td>the id for 16 listed tags, else 0</td></tr><tr><td>String references</td><td>counted like any other</td><td>not counted: <code>IncRef</code> and <code>DecRef</code> only act on objects</td></tr><tr><td><code>Byond_Refcount</code></td><td>writes <code>*result</code>, answers true</td><td>answers the count as the return value and never writes <code>*result</code></td></tr><tr><td><code>Byond_GetVersion</code> / <code>Byond_GetDMBVersion</code></td><td>516, 1687 / the world’s version</td><td>300, 5 / 9001</td></tr><tr><td>Not implemented</td><td>-</td><td><code>Byond_ReadPointer</code>, <code>Byond_WritePointer</code>, <code>Byond_LocateIn</code>, <code>Byond_PixLoc</code>, <code>Byond_BoundPixLoc</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two things in its design are worth copying. Libraries on Windows import from a<br/>
+DLL literally named <code>byondcore.dll</code> (that is the name inside <code>byondapi.lib</code>),<br/>
+so the exports have to live in a module of that name. On Linux a library just<br/>
+has undefined <code>Byond_*</code> symbols, so whatever provides them must be loaded<br/>
+globally before the library is.</p></div>
+<div class="el-h2"><h2 id="checklist-for-a-compatible-implementation" data-heading="Checklist for a compatible implementation"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Checklist for a compatible implementation<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#checklist-for-a-compatible-implementation" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Must match, or existing libraries break:</p></div>
+<div class="el-ol"><ol>
+<li>The 58 export names, from a module named <code>byondcore.dll</code> on Windows and<br/>
+visible globally on Linux.</li>
+<li>The <code>CByondValue</code> layout and BYOND’s tag numbers. Libraries hard-code them.</li>
+<li>The struct-return rule per platform, for the library’s function, for<br/>
+<code>Byond_ThreadSync</code>, and for its callback. <code>@</code> means <code>__stdcall</code> on Windows.</li>
+<li>The argument and return-value reference rules, including that a spare<br/>
+<code>DecRef</code> is harmless (<a href="../../reference/vm/byondapi_refcounting" class="internal internal-link" data-slug="reference/vm/byondapi_refcounting">byondapi_refcounting.md</a>).</li>
+<li>The buffer protocol of <code>Byond_LastError</code>, <code>Byond_ToString</code>,<br/>
+<code>Byond_ReadList</code>, <code>Byond_ReadListAssoc</code> and <code>Byond_Block</code>: false plus a<br/>
+nonzero size means “too small”.</li>
+<li><code>Byond_CRASH</code> not returning when a live proc is running, and returning when<br/>
+none is or the running one has already crashed.</li>
+<li>Calls from other threads being run on the game thread in the order they<br/>
+were queued.</li>
+</ol></div>
+<div class="el-p"><p>Worth deciding on purpose, because libraries may already lean on them:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>Byond_CallProc*</code> answering true for a missing proc.</li>
+<li><span class="list-bullet"></span>A dead reference turning into null without an error.</li>
+<li><span class="list-bullet"></span><code>Byond_GetStrId(&quot;&quot;)</code> answering <code>0xFFFF</code>.</li>
+</ul></div>
+<div class="el-p"><p>BYOND bugs, safe not to copy:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>Byond_ReadList</code> skipping the reference for a <code>/list</code>.</li>
+<li><span class="list-bullet"></span><code>Byond_ReadListAssoc</code> running <code>Byond_ReadList</code> from another thread.</li>
+<li><span class="list-bullet"></span>The error text <code>null</code>, and <code>Byond_NewArglist</code> killing the caller.</li>
+<li><span class="list-bullet"></span>The leaked reference on uncheckable tags.</li>
+</ul></div>
+<div class="el-h2"><h2 id="what-was-checked" data-heading="What was checked"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What was checked<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-was-checked" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Read in IDA, 516.1687 Windows</strong> (image base <code>0x10000000</code>): all 58 exports,<br/>
+and these.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Role</th><th>Address</th></tr></thead><tbody><tr><td>task queue object; its <code>IsCurrent</code>, <code>AddTask</code>, <code>ProcessCallbacks</code></td><td><code>0x10431FBC</code>; <code>0x10297A80</code>, <code>0x10294B60</code>, <code>0x102984A0</code></td></tr><tr><td>where the queue is emptied</td><td><code>server_tick</code> <code>0x10229A9D</code>, <code>0x10229B0E</code>, <code>0x10229E34</code>; <code>send_maps</code> <code>0x101DBEDB</code></td></tr><tr><td>wait for a queued task (<code>u4c</code> result / <code>bool</code> result)</td><td><code>0x10236210</code> / <code>0x10236260</code></td></tr><tr><td>task bodies: store the result and signal; non-blocking <code>ThreadSync</code></td><td><code>0x10234C90</code>, <code>0x10234CF0</code>, <code>0x10234CB0</code>; <code>0x10234D70</code></td></tr><tr><td>argument copy</td><td><code>0x10236130</code></td></tr><tr><td><code>CByondValue</code> to engine value, with a reference / without</td><td><code>0x102352E0</code> / <code>0x10235350</code></td></tr><tr><td>counted-tag test and its table</td><td><code>0x102353B0</code>, <code>0x10430A60</code></td></tr><tr><td><code>test_ref</code></td><td><code>0x10179C90</code></td></tr><tr><td>last-error mutex; string object</td><td><code>0x104320CC</code>; <code>0x104320EC</code></td></tr><tr><td><code>runtime_error</code>; set / clear the native-catch marker</td><td><code>0x10134D90</code>; <code>0x1012E540</code> / <code>0x1012E6C0</code></td></tr><tr><td>native call sites in <code>call_ext_invoke</code>: <code>byond:</code> / <code>@byond:</code> / the two await arms</td><td><code>0x10133722</code> / <code>0x101336BA</code> / <code>0x10133910</code>, <code>0x10133970</code></td></tr><tr><td><code>Byond_ReadList</code>, the <code>/list</code> copy loop</td><td><code>0x1023939E</code></td></tr><tr><td><code>Byond_ReadListAssoc</code>, the task that points at <code>Byond_ReadList</code></td><td><code>0x102395AF</code></td></tr><tr><td><code>Byond_CallProcByStrId</code>, catch handler and its <code>mov al, 1</code></td><td><code>0x10237961</code>, <code>0x10237A6E</code></td></tr><tr><td><code>Byond_Return</code> to the parked proc</td><td><code>0x10133AC0</code> -> <code>0x10131A00</code></td></tr><tr><td>library unload loop</td><td><code>0x10158F50</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Read in IDA, 516.1687 Linux:</strong> the 58 exports exist with the same names.<br/>
+Read: <code>Byond_ThreadSync</code> (<code>0x53E800</code>), <code>Byond_CRASH</code> (<code>0x53ED70</code>),<br/>
+<code>ByondValue_SetStr</code> (<code>0x53FD40</code>), <code>Byond_LastError</code> (<code>0x53D440</code>), the <code>/list</code><br/>
+branch of <code>Byond_ReadList</code> (<code>0x544730</code>), the queued task in<br/>
+<code>Byond_ReadListAssoc</code> (<code>0x545560</code>), and the native call sites in<br/>
+<code>ext_func_invoke</code> (<code>0x3D61B0</code>, <code>0x3D65E0</code> for <code>byond:</code>; <code>0x3D6108</code>, <code>0x3D6438</code><br/>
+for await). Those agree with Windows except for the struct return. The<br/>
+native-catch marker was checked in four more: present in <code>ByondValue_Equiv</code><br/>
+and <code>Byond_ToString</code>, absent in <code>Byond_NewArglist</code> and <code>Byond_LocateIn</code>. The<br/>
+rest of the Linux exports were not read; the probe is what covers them.</p></div>
+<div class="el-p"><p><strong>Measured, 516.1687 Windows and Linux</strong> (<code>tools/byondapi_probe/</code>): every row<br/>
+marked “measured” above. Three one-off checks were Windows only and are not in<br/>
+the probe: the dump of the counted-tag table, the <code>world.Reboot()</code> unload, and<br/>
+the MSVC listing of how each struct is returned.</p></div>
+<div class="el-p"><p><strong>Not checked:</strong></p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Any build but 516.1687. <a href="../../reference/vm/byondapi_refcounting" class="internal internal-link" data-slug="reference/vm/byondapi_refcounting">byondapi_refcounting.md</a> was read on<br/>
+516.1688 and agrees where the two overlap.</li>
+<li><span class="list-bullet"></span>Library loading and unloading on Linux.</li>
+<li><span class="list-bullet"></span><code>Byond_PixLoc</code>, <code>Byond_BoundPixLoc</code>, <code>Byond_Block</code> and the pointer exports<br/>
+were read, not run.</li>
+<li><span class="list-bullet"></span>A Rust compiler other than 1.99.0. The <code>extern &quot;C&quot;</code> rows are undefined<br/>
+behavior, so another version may do something else with them.</li>
+<li><span class="list-bullet"></span>A Rust panic leaving a <code>Byond_ThreadSync</code> callback into BYOND’s frames.</li>
+</ul></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#what-the-header-does-not-tell-you" data-for="what-the-header-does-not-tell-you">What the header does not tell you</a></li><li class="depth-0"><a href="#how-a-call-reaches-your-function" data-for="how-a-call-reaches-your-function">How a call reaches your function</a></li><li class="depth-1"><a href="#finding-the-library" data-for="finding-the-library">Finding the library</a></li><li class="depth-1"><a href="#the-three-native-signatures" data-for="the-three-native-signatures">The three native signatures</a></li><li class="depth-1"><a href="#what-byond-does-around-the-call" data-for="what-byond-does-around-the-call">What BYOND does around the call</a></li><li class="depth-0"><a href="#cbyondvalue" data-for="cbyondvalue">CByondValue</a></li><li class="depth-1"><a href="#what-happens-to-a-value-you-pass-in" data-for="what-happens-to-a-value-you-pass-in">What happens to a value you pass in</a></li><li class="depth-1"><a href="#which-tags-are-counted" data-for="which-tags-are-counted">Which tags are counted</a></li><li class="depth-0"><a href="#exports-that-never-touch-the-engine" data-for="exports-that-never-touch-the-engine">Exports that never touch the engine</a></li><li class="depth-0"><a href="#threads" data-for="threads">Threads</a></li><li class="depth-1"><a href="#how-byond-knows-which-thread-it-is-on" data-for="how-byond-knows-which-thread-it-is-on">How BYOND knows which thread it is on</a></li><li class="depth-1"><a href="#what-another-thread-gets" data-for="what-another-thread-gets">What another thread gets</a></li><li class="depth-1"><a href="#when-queued-work-runs" data-for="when-queued-work-runs">When queued work runs</a></li><li class="depth-1"><a href="#byond_threadsynccallback-data-block" data-for="byond_threadsynccallback-data-block">Byond_ThreadSync(callback, data, block)</a></li><li class="depth-0"><a href="#byond_crash" data-for="byond_crash">Byond_CRASH</a></li><li class="depth-1"><a href="#with-a-proc-running" data-for="with-a-proc-running">With a proc running</a></li><li class="depth-1"><a href="#from-a-byondawait-function" data-for="from-a-byondawait-function">From a byond,await: function</a></li><li class="depth-1"><a href="#in-a-rust-library" data-for="in-a-rust-library">In a Rust library</a></li><li class="depth-1"><a href="#with-no-proc-running" data-for="with-no-proc-running">With no proc running</a></li><li class="depth-0"><a href="#errors" data-for="errors">Errors</a></li><li class="depth-1"><a href="#the-last-error-string" data-for="the-last-error-string">The last-error string</a></li><li class="depth-1"><a href="#what-gets-written" data-for="what-gets-written">What gets written</a></li><li class="depth-1"><a href="#a-byond-runtime-error-inside-a-call" data-for="a-byond-runtime-error-inside-a-call">A BYOND runtime error inside a call</a></li><li class="depth-1"><a href="#the-exports-with-no-marker" data-for="the-exports-with-no-marker">The exports with no marker</a></li><li class="depth-1"><a href="#an-error-inside-a-dm-proc-you-called" data-for="an-error-inside-a-dm-proc-you-called">An error inside a DM proc you called</a></li><li class="depth-0"><a href="#the-exports-group-by-group" data-for="the-exports-group-by-group">The exports, group by group</a></li><li class="depth-1"><a href="#strings" data-for="strings">Strings</a></li><li class="depth-1"><a href="#vars" data-for="vars">Vars</a></li><li class="depth-1"><a href="#lists" data-for="lists">Lists</a></li><li class="depth-1"><a href="#pointers" data-for="pointers">Pointers</a></li><li class="depth-1"><a href="#procs" data-for="procs">Procs</a></li><li class="depth-1"><a href="#builtins" data-for="builtins">Builtins</a></li><li class="depth-0"><a href="#traps-in-the-shipped-header-and-wrappers" data-for="traps-in-the-shipped-header-and-wrappers">Traps in the shipped header and wrappers</a></li><li class="depth-0"><a href="#opendreams-implementation-for-comparison" data-for="opendreams-implementation-for-comparison">OpenDream’s implementation, for comparison</a></li><li class="depth-0"><a href="#checklist-for-a-compatible-implementation" data-for="checklist-for-a-compatible-implementation">Checklist for a compatible implementation</a></li><li class="depth-0"><a href="#what-was-checked" data-for="what-was-checked">What was checked</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/vm/byondapi_refcounting" class="internal">Byondapi reference counting</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

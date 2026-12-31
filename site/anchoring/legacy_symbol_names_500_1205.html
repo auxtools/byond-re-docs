@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Legacy symbol names - BYOND 500.1205 (2013 Linux build)</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Legacy symbol names - BYOND 500.1205 (2013 Linux build)"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-10-10T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Legacy symbol names - BYOND 500.1205 (2013 Linux build)"/><meta name="twitter:description" content="C:\Users\Lucy\Tools\RE\BYOND\1205-linux-symbols\libbyond.so is a 2013 Linux build that, unlike every build we normally work with, was never stripped."/><meta property="og:description" content="C:\Users\Lucy\Tools\RE\BYOND\1205-linux-symbols\libbyond.so is a 2013 Linux build that, unlike every build we normally work with, was never stripped."/><meta property="og:image:alt" content="C:\Users\Lucy\Tools\RE\BYOND\1205-linux-symbols\libbyond.so is a 2013 Linux build that, unlike every build we normally work with, was never stripped."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/anchoring/legacy_symbol_names_500_1205"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/anchoring/legacy_symbol_names_500_1205"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/anchoring/legacy_symbol_names_500_1205"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="C:\Users\Lucy\Tools\RE\BYOND\1205-linux-symbols\libbyond.so is a 2013 Linux build that, unlike every build we normally work with, was never stripped."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="anchoring/legacy_symbol_names_500_1205" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-4" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-4" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../anchoring/">anchoring</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Legacy symbol names - BYOND 500.1205 (2013 Linux build)</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Legacy symbol names - BYOND 500.1205 (2013 Linux build)</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-10-10</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/symbols/globals" class="internal internal-link note-properties-link">reference/symbols/globals.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../memory/gc_erasure_analysis" class="internal internal-link note-properties-link">memory/gc_erasure_analysis.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../anchoring/semantic_function_patterns" class="internal internal-link note-properties-link">anchoring/semantic_function_patterns.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../vm/engine_overview_500_1205" class="internal internal-link note-properties-link">vm/engine_overview_500_1205.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-10-10T00:00:00.000Z">Oct 10, 2026</time><span>13 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p><code>C:\Users\Lucy\Tools\RE\BYOND\1205-linux-symbols\libbyond.so</code> is a 2013 Linux<br/>
+build that, unlike every build we normally work with, was never stripped. Its<br/>
+dynamic symbol table carries <strong>6518 real, C++-mangled function names</strong> and<br/>
+<strong>387 named globals</strong>, across <strong>330 classes</strong>. Nothing else in this repo’s<br/>
+build collection has real names - every other binary is stripped, so every<br/>
+name we use for a BYOND-internal function or table is a guess we made from<br/>
+its behavior.</p></div>
+<div class="el-p"><p>For what the named functions actually do - the server tick, sleeping procs,<br/>
+type tables, var lookup, lists, the reference scan - read<br/>
+<a href="../vm/engine_overview_500_1205" class="internal internal-link" data-slug="vm/engine_overview_500_1205">engine_overview_500_1205.md</a>.</p></div>
+<div class="el-p"><p>This doc is a vocabulary and cross-check reference, not a source of new<br/>
+addresses. Use it to sanity-check a guessed name against BYOND’s own naming,<br/>
+and to browse the class/function list when hunting for what a struct or<br/>
+table might really be called. It does <strong>not</strong> replace IDA confirmation - see<br/>
+”What this can’t tell you” below.</p></div>
+<div class="el-h2"><h2 id="how-to-reproduce" data-heading="How to reproduce"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How to reproduce<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-to-reproduce" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="bash" data-theme="github-light github-dark"><code data-language="bash" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">llvm-nm</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> -D</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> --defined-only</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;" data-token-type="value"> --demangle</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;" data-token-type="string"> &quot;C:/Users/Lucy/Tools/RE/BYOND/1205-linux-symbols/libbyond.so&quot;</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>-D</code> reads the dynamic symbol table (the only one present - there’s no<br/>
+<code>.symtab</code> and no DWARF, so static/inlined functions stay anonymous). Don’t<br/>
+commit the raw dump to the repo; it’s 8256 lines and regenerates in under a<br/>
+second from the binary already on disk.</p></div>
+<div class="el-p"><p>A ready-built IDA database also exists at<br/>
+<code>1205-linux-symbols/libbyond.so.i64</code> (98 MB) if a name below needs to be<br/>
+chased into its actual disassembly.</p></div>
+<div class="el-h2"><h2 id="the-compiler-is-in-there-too" data-heading="The compiler is in there too"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The compiler is in there too<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-compiler-is-in-there-too" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>libbyond.so</code> 500.1205 holds the DM compiler’s code generator with its names<br/>
+intact, so it can answer “which DM statement emits opcode N, and in what order<br/>
+does it push the values”. Every opcode number compared so far means the same<br/>
+thing in 500 and 516 (<code>0x07</code> to <code>0x0A</code>, <code>0x25</code>, <code>0x26</code>, <code>0xCE</code>, <code>0xD5</code>), so the<br/>
+answer still describes the slot, even where the current compiler stopped<br/>
+emitting it. Used on 2026-10-04 for <code>OutputKey</code> (<code>0x0A</code>), for the instructions<br/>
+a list gets as the left side of <code>&lt;&lt;</code> (<a href="../reference/vm/dmasm_spec" class="internal internal-link" data-slug="reference/vm/dmasm_spec">dmasm_spec.md</a> § “The<br/>
+shared scratch list”), and for three slots in that file’s § “Opcode slots<br/>
+dmasm does not decode”.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>What</th><th>Where (500.1205 Linux)</th></tr></thead><tbody><tr><td>Emit one bytecode word</td><td><code>ProcCode::Add(ushort)</code> @ <code>0x1587A0</code>. Look for <code>mov dword ptr [esp+4], &lt;opcode></code> just before a call</td></tr><tr><td>Emit a call instruction</td><td><code>ProcCode::CallInst(Node*, ushort, Node*, Node*, ushort)</code> @ <code>0x172660</code>. The opcode is the second argument, and it swaps in the <code>arglist()</code> variant by itself</td></tr><tr><td>Statement and builtin dispatch</td><td><code>ProcCode::EvalProcBlockInternal(Node*, ulong)</code> @ <code>0x15B220</code>, a switch on the node’s token id at <code>0x15B423</code>. 73 KB, too big for Hex-Rays, so read the disassembly</td></tr><tr><td>Token names</td><td>An array of <code>char*</code> at <code>0x48D7C0</code>. Token id = index + 1: <code>spawn</code> is index <code>0x175</code> and token <code>0x176</code></td></tr><tr><td>The interpreter</td><td><code>sub_294840</code>, with a 299-case jump at <code>0x294C60</code>. <code>idaapi.calc_switch_cases</code> gives the handler for an opcode</td></tr></tbody></table></div></div>
+<div class="el-p"><p>A constant that matches an opcode number is not always an opcode. <code>Add(6)</code><br/>
+after <code>Add(0xDF)</code> is the mode operand of <code>TurnOrFlipIcon</code>, not opcode <code>0x06</code>.</p></div>
+<div class="el-p"><p><code>DreamMaker</code> and <code>DreamDaemon</code> from the same folder still run under WSL. Copy<br/>
+them with <code>libbyond.so</code> and <code>libext.so</code> into a native WSL folder, set<br/>
+<code>LD_LIBRARY_PATH</code> to it, and compile a <code>.dme</code> from there. <code>dmb-dump</code> cannot<br/>
+read the result (<code>world bin v500</code>), but DreamDaemon 516.1687 runs it, which is<br/>
+a way to run an old-compiler instruction on the current interpreter.</p></div>
+<div class="el-h2"><h2 data-heading="What this can't tell you" id="what-this-cant-tell-you"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What this can’t tell you<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-this-cant-tell-you" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>No addresses carry over.</strong> 500.1205 is from 2013; every RVA in it is<br/>
+unrelated to 516.x. Don’t anchor anything off a <code>1205-linux-symbols</code><br/>
+address.</li>
+<li><span class="list-bullet"></span><strong>No field offsets.</strong> C++ mangling encodes a function’s parameter types,<br/>
+never a struct’s layout. A matching function name says nothing about where<br/>
+its arguments’ fields sit.</li>
+<li><span class="list-bullet"></span><strong><code>DMList</code> is not the DM <code>/list</code>.</strong> <code>DMList</code>/<code>DMListItem</code> is a small<br/>
+separate class: <code>DMList::Append(Value, Value)</code> has two callers in the whole<br/>
+binary. The DM <code>/list</code> at 500.1205 is <code>UserList</code>, reached through<br/>
+<code>user_listA</code> and <code>GetUserList</code>, and its first five fields match the current<br/>
+<code>RawList</code> (<a href="../reference/structs/lists" class="internal internal-link" data-slug="reference/structs/lists">lists.md</a>) - see<br/>
+<a href="../vm/engine_overview_500_1205#lists" class="internal internal-link alias" data-slug="vm/engine_overview_500_1205">vm/engine_overview_500_1205.md > Lists</a>. So don’t treat a <code>DMList</code><br/>
+method as an ancestor of a modern list primitive just because the verb<br/>
+matches. Look for a <code>UserList</code> or ass-tree function instead.</li>
+<li><span class="list-bullet"></span><strong>A name can be stale even where the concept survived.</strong> 500 predates the<br/>
+512-516 rewrites of appearances and the VM. The correspondences under<br/>
+”Confirmed correspondences” were checked in IDA against 516.1669 Linux;<br/>
+everything outside that section is still just a name that looks right.</li>
+</ul></div>
+<div class="el-h2"><h2 id="confirmed-correspondences-ida" data-heading="Confirmed correspondences (IDA)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Confirmed correspondences (IDA)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#confirmed-correspondences-ida" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Checked by opening the 1205 database alongside 516.1669 Linux and comparing<br/>
+directly. Both databases were closed afterwards; nothing was renamed or saved.</p></div>
+<div class="el-h3"><h3 data-heading="erase_ref is BYOND's EraseRef - confirmed" id="erase_ref-is-byonds-eraseref---confirmed"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>erase_ref</code> <strong>is</strong> BYOND’s <code>EraseRef</code> - confirmed<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#erase_ref-is-byonds-eraseref---confirmed" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The diagnostic string <code>Finished erasure with refcount=</code> exists in both<br/>
+binaries, near-identical (<code>%lu</code> at 500.1205, <code>%u</code> at 516.1669). In <strong>each</strong><br/>
+build it has exactly one referencing function:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Build</th><th>Sole referencing function</th></tr></thead><tbody><tr><td>500.1205</td><td><code>EraseRef(Value, unsigned long)</code> @ <code>0x282AC0</code>, 2675 bytes</td></tr><tr><td>516.1669 Linux</td><td><code>erase_ref</code> @ <code>0x3E5380</code>, 2028 bytes</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Decompiling 1205’s <code>EraseRef</code> reproduces the step sequence<br/>
+<a href="../memory/gc_erasure_analysis" class="internal internal-link" data-slug="memory/gc_erasure_analysis">gc_erasure_analysis.md</a> documents for <code>erase_ref</code>, in order: save six<br/>
+globals, notify the active proc through a vtable slot, type-dispatched<br/>
+pre-erase, the suspended-proc requeue, the execution-context chain walk, the<br/>
+client-wait-table pass, the client scan, the leak report, restore, then drain<br/>
+the deferred queues. The two are the same function, 13 years apart.</p></div>
+<div class="el-p"><p><strong>Honest caveat on the naming:</strong> our old name for it, <code>erasure</code>, was almost<br/>
+certainly taken <em>from that string</em> by an earlier session, so the string match<br/>
+is lineage evidence, not an independent naming hit. What is genuinely new is<br/>
+that BYOND’s own name for it is <code>EraseRef</code>; the current name <code>erase_ref</code> is<br/>
+that name in snake_case.</p></div>
+<div class="el-p"><p><strong>One difference worth recording:</strong> 1205 does its early-exit with<br/>
+<code>setjmp</code>/<code>longjmp</code> through a saved global <code>jmp_buf</code>; 516 uses a C++<br/>
+exception. Our doc already describes the modern one as a “fast non-local<br/>
+exit” - same design, different mechanism.</p></div>
+<div class="el-h3"><h3 id="guessed-names-that-turn-out-to-have-real-byond-names" data-heading="Guessed names that turn out to have real BYOND names"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Guessed names that turn out to have real BYOND names<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#guessed-names-that-turn-out-to-have-real-byond-names" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>All confirmed as genuine exports, and all read off <code>EraseRef</code>’s own body:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Our guessed name</th><th>BYOND’s real name</th><th>Note</th></tr></thead><tbody><tr><td><code>erasure_callback_a</code> / <code>_b</code> (now <code>scan_ref_func_ptr</code> / <code>scan_str_func_ptr</code>)</td><td><strong><code>ScanRefFuncPtr</code></strong> / <strong><code>ScanStrFuncPtr</code></strong></td><td>Saved, set to <code>EraseScanRef</code> and <code>sub_27D120</code> for the duration, restored at exit. They are the ref-scan and string-scan callbacks of a general <code>ScanMem(refFn, strFn, n)</code> facility - not erasure-specific, which is why treating them as “erasure hooks” undersold them.</td></tr><tr><td><code>erase_image_ref</code> (formerly <code>datum_list_pre_erase</code>)</td><td><strong><code>EraseImageRef</code></strong></td><td>Our old name described the caller’s tag test; BYOND’s describes what it does, and our own doc already said it scans the <strong>image</strong> table. BYOND’s name was the better one, so this doc adopted it (snake_case). 1205 calls it for tags 1..4, modern for tags 1 and 4.</td></tr><tr><td><code>datum_dec_ref_and_del</code></td><td><strong><code>DelDatum</code></strong></td><td>Same one-argument datum-id signature, indexes <code>datumA</code> bounds-checked against <code>datumS</code>, and sets the refcount guard to <code>1879048192</code> = <strong><code>0x70000000</code></strong> - the exact constant our GC doc documents for blocking re-entry through <code>/Del()</code>.</td></tr><tr><td>erasure step 2’s <code>vtable[2](tag, data)</code></td><td><strong><code>EraseRef(Value)</code></strong>, a virtual method</td><td>Proven from the vtable, not inferred: <code>HardCodedProcState</code>’s vtable is <code>[0]=~D1, [1]=~D0, [2]=EraseRef(Value)</code>, and the call site invokes <code>vptr+8</code>, which is that third slot. Same method exists on <code>HardCodedDelProcState</code>, <code>HardCodedMoveProcState</code>, <code>HardCodedNewProc</code>, <code>ClientNewProc</code>, and <code>Walking</code>.</td></tr><tr><td>our “client connection array / client object”</td><td>BYOND calls a client connection a <strong><code>Link</code></strong></td><td><code>linkA</code>/<code>linkS</code>, <code>GetLink</code>, <code>SetLinkEye</code>, <code>SetLinkStatObj</code>, <code>Link_IncRefCount</code>. Our <code>client_world_var_erased</code> flag is 1205’s <code>dword_52918C</code>, driving the same second fix-up pass.</td></tr><tr><td><code>CallByNameWithCallback_copy_args</code></td><td><strong><code>CallByNameWithCallback</code></strong></td><td>Our name is right - it’s a real export, matching almost exactly. No repo doc mentions this build, so how our copy was derived isn’t recorded.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The modern call is also the third virtual slot (<code>vtable[2]</code>, not<br/>
+<code>vtable[1]</code>); both builds agree.</p></div>
+<div class="el-h3"><h3 id="still-unconfirmed--no-match" data-heading="Still unconfirmed / no match"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Still unconfirmed / no match<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#still-unconfirmed--no-match" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Our name</th><th>Result</th></tr></thead><tbody><tr><td><code>Value_IncRefCount</code> / <code>Value_DecRefCount</code></td><td>Corroboration only, not new - <code>resources/byondapi.h</code> already names <code>IncRefCount()</code>/<code>DecRefCount()</code> as BYOND’s internal functions. 1205 confirms that’s literal, with per-type siblings (<code>Str_</code>, <code>Area_</code>, <code>Link_</code>, <code>Image_</code>, <code>Appearance_</code>, <code>Savefile_</code>, <code>SavefileBuf_</code>, <code>FlashIcon_</code>, <code>sIdArray_</code>).</td></tr><tr><td><code>get_client</code></td><td>No direct export match; 1205 wraps client state in <code>DungClient</code> and reaches connections through <code>GetLink</code>.</td></tr><tr><td><code>list_toggle</code> / <code>list_intersect</code> / <code>remove_from_list</code></td><td>No export with a matching name. The named list functions at 1205 are <code>NewUserList</code>, <code>SetUserListLen</code>, <code>GetListItem</code>, <code>GetListLen</code>, <code>GetAssListValue</code>, <code>SetAssListValue</code> and the ass-tree helpers; none was compared against these three.</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 data-heading="The ExecProc name trap - read this before citing BYOND's own name" id="the-execproc-name-trap---read-this-before-citing-byonds-own-name"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The <code>ExecProc</code> name trap - read this before citing BYOND’s own name<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-execproc-name-trap---read-this-before-citing-byonds-own-name" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>BYOND’s exported <code>ExecProc</code> is the function this repo calls<br/>
+<code>call_proc_by_id</code>. It is <em>not</em> what this repo calls <code>exec_proc</code>.</strong></p></div>
+<div class="el-p"><p>Anyone mapping a BYOND-era name onto our vocabulary will get this backwards<br/>
+by default, and the mistake is silent - both names are real, both refer to<br/>
+proc execution, and they sit one call apart.</p></div>
+<div class="el-p"><p>The evidence is an exact 11-slot argument match. 1205’s<br/>
+<code>ExecProc(Value, u8, unsigned long, u8, Value, Value*, unsigned long, void (*)(Value, void*), void*)</code> against 516.1669’s <code>call_proc_by_id</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Slot</th><th>500.1205 <code>ExecProc</code></th><th>516.1669 <code>call_proc_by_id</code></th></tr></thead><tbody><tr><td>(hidden)</td><td><code>Value</code> returned through an out pointer</td><td>same, <code>*a1</code>/<code>a1[1]</code>, <code>ret 4</code></td></tr><tr><td>1-2</td><td><code>Value</code></td><td><code>__int64 a2</code></td></tr><tr><td><strong>3</strong></td><td><strong><code>unsigned char</code></strong></td><td><strong><code>char a3</code></strong></td></tr><tr><td>4</td><td><code>unsigned long</code> (proc id)</td><td><code>int a4</code>, early-out on <code>0xFFFF</code></td></tr><tr><td><strong>5</strong></td><td><strong><code>unsigned char</code></strong></td><td><strong><code>char a5</code></strong></td></tr><tr><td>6-7</td><td><code>Value</code></td><td><code>int a6, a7</code>, reloaded as one 8-byte value</td></tr><tr><td>8</td><td><code>Value*</code> (args)</td><td><code>void *src</code></td></tr><tr><td>9</td><td><code>unsigned long</code> (argc)</td><td><code>int a9</code></td></tr><tr><td>10</td><td><code>void (*)(Value, void*)</code></td><td><code>void (__cdecl *a10)(_DWORD, _DWORD, int)</code></td></tr><tr><td>11</td><td><code>void*</code></td><td><code>int a11</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two byte-width arguments at exactly positions 3 and 5, a callback at 10 and<br/>
+its user data at 11, and a Value returned through a hidden out pointer in<br/>
+both. Behavior agrees too: both refcount-increment the incoming Values, then<br/>
+delegate - 1205 to <code>ExecProc_Attach</code>, 516 to <code>exec_proc</code>.</p></div>
+<div class="el-p"><p>The byte at slot 3 and the byte at slot 5 are the two our<br/>
+<a href="../reference/structs/proc_instance" class="internal internal-link" data-slug="reference/structs/proc_instance">proc_instance.md</a> records as landing at <code>ProcInstance+0x04</code><br/>
+and <code>+0x05</code>.</p></div>
+<div class="el-p"><p><code>ExecProc</code> itself is only 316 bytes: it allocates <code>8 * argc</code>, copies the<br/>
+argument array with <code>Value_IncRefCount</code> on each, calls <code>ExecProc_Attach</code>,<br/>
+frees the copy. (That <code>8 * argc</code> also confirms <code>Value</code> was already 8 bytes in<br/>
+500-era.)</p></div>
+<div class="el-p"><p><strong>What BYOND called our <code>exec_proc</code> is still unknown.</strong> <code>ExecProc_Attach</code><br/>
+holds the same <em>position</em> in the chain but carries 11 argument slots where<br/>
+modern <code>exec_proc</code> takes 8, so it is not a one-to-one match - that boundary<br/>
+was restructured. No exported symbol in 1205 is shaped like the inner<br/>
+interpreter loop, which fits: it was static then, as it is now.</p></div>
+<div class="el-p"><p><strong>This is a provenance note, not a rename.</strong> <code>exec_proc</code> is an <code>AGENTS.md</code><br/>
+hot fact, a <code>byond_scan</code> recipe name, a <code>JIT_CATALOG</code> entry <code>dmeow</code> resolves<br/>
+at runtime, and the name of <a href="../vm/exec_proc_architecture" class="internal internal-link" data-slug="vm/exec_proc_architecture">exec_proc_architecture.md</a>. Renaming ripples<br/>
+into shipping code and buys nothing behavioral.</p></div>
+<div class="el-h2"><h2 id="table-pair-naming-convention" data-heading="Table-pair naming convention"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Table-pair naming convention<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#table-pair-naming-convention" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>BYOND names its growable object tables <code>&lt;name>A</code> (array pointer) /<br/>
+<code>&lt;name>S</code> (slot count), consistently, in its own exported symbols. This is<br/>
+useful independent of any specific table: an unnamed pair of adjacent<br/>
+globals shaped like “a pointer, then a small count 4 bytes later” is exactly<br/>
+what this convention predicts, and it’s evidence for treating our own<br/>
+<code>_table_ptr</code>/<code>_table_count</code> pairs (<code>datum_table_ptr</code>/<code>datum_table_count</code>,<br/>
+<code>obj_type_table</code>, …) as reasonable modern renames of the same idea, not an<br/>
+invented naming scheme.</p></div>
+<div class="el-p"><p>39 pairs are present in 500.1205’s globals:</p></div>
+<div class="el-p"><p><code>animation, area, argproc, cappearance, carea, ccache, cell, cidarray, cimage, cmap_ex, cmob, cmovie, cobj, cspell, cvideo, datum, defvar, friend_key, idarray, image, init_idarray, init_pstr, inv_mob, inv_obj, link, mob, movecache, mpop, obj, pmob, pobj, pproc, proto_mem, pstr, repop, room_mob, room_obj, savefilebuf, user_list</code></p></div>
+<div class="el-p"><p>The ones most relevant to current work:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Prefix</th><th>Likely table</th><th>Modern equivalent</th></tr></thead><tbody><tr><td><code>datum</code></td><td>Datum instance table</td><td><code>datum_table_ptr</code> / <code>datum_table_count</code></td></tr><tr><td><code>obj</code> / <code>mob</code></td><td>Obj / mob instance tables, arrays of pointers</td><td>the instance tables, not <code>obj_type_table</code> / <code>mob_type_table</code> - those are the type tables, see <code>pobj</code> / <code>pmob</code> below</td></tr><tr><td><code>pproc</code></td><td>Proc definition table</td><td>the modern proc-def table backing <a href="../reference/structs/proc_instance" class="internal internal-link" data-slug="reference/structs/proc_instance">proc_instance.md</a></td></tr><tr><td><code>pstr</code></td><td>String table</td><td>the string intern table <code>get_string_id</code> writes into</td></tr><tr><td><code>image</code> / <code>cappearance</code></td><td>Image and appearance tables</td><td><code>reference/structs/</code> appearance-related docs</td></tr><tr><td><code>pobj</code> / <code>pmob</code></td><td>Type tables. The <code>p</code> is “proto”, BYOND’s word for a type as compiled: <code>sGetProtoObj(id)</code> returns <code>pobjA + 104 * id</code> and <code>sGetProtoMob(id)</code> returns <code>pmobA + 16 * id</code> (IDA, 2026-10-04)</td><td><code>pobj</code> is <code>obj_type_table</code>: the parent type id is at <code>+4</code> in a 1205 <code>pobj</code> record and in the current <a href="../reference/structs/obj_type" class="internal internal-link" data-slug="reference/structs/obj_type">obj_type.md</a>. <code>pmob</code> against <code>mob_type_table</code> was not compared</td></tr><tr><td><code>user_list</code></td><td>The DM <code>/list</code> table, an array of pointers to 20-byte <code>UserList</code> records</td><td><code>list_table_ptr</code> and <code>RawList</code> in <a href="../reference/structs/lists" class="internal internal-link" data-slug="reference/structs/lists">lists.md</a></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="class-catalog-330-names" data-heading="Class catalog (330 names)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Class catalog (330 names)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#class-catalog-330-names" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Browsable list of every C++ class with an exported method in 500.1205.<br/>
+Mostly web/pager/CGI/DB infrastructure that has no bearing on the VM or<br/>
+object model, but it’s the fastest way to check “did BYOND ever have a real<br/>
+name for a <code>&lt;thing></code> class” before guessing one:</p></div>
+<div class="el-pre"><pre><code>AStarHeap, AStarNode, AliasArg, AllBans, Animation, Appearance, Bag, BagItem,
+ByondLib, ByondLibZipFile, CAnimation, CDantomClient, CGI, CGICertifier,
+COverhang, CRCMap, Cache, CacheEntry, CacheFile, CacheIconSize,
+CacheImportWalkFileTree, CfgItems, CgiCertCallback, CgiCertRecord, CgiCertStr,
+CgiLink, Cid, CidBag, CidList, ClassyCallback, ClientMapCell,
+ClientMapCellEx, ClientMapView, ClientNet, ClientNewProc, ClientScript,
+ClientSocket, CmdParser, CommandAlias, ConfigCallback, ConfigLine,
+ConnectionContents, ConnectionContentsItem, DBCDotPathString, DBConnection,
+DBDate, DBDriver, DBFile, DBQuery, DBRecord, DDEngine, DMB, DMBBagItem, DMDB,
+DMEngine, DMFrame, DMGraphic, DMIcon, DMLexer, DMList, DMListItem,
+DMPreProcessor, DMSCodeTree, DMSDefData, DMSExecutorData, DMSExpressionData,
+DMSKernelData, DMSLexer, DMSNumberData, DMSObjectData, DMSParser,
+DMSParserData, DMSPath, DMSPathData, DMSProcData, DMSPrototype, DMSString,
+DMSStringData, DMSValue, DMSValueArray, DMSValueData, DMSVarDef, DMSVariable,
+DMScriptParser, DMScriptTextPrinter, DMTag, DMTagBag, DMTagIndex,
+DMTextPrinter, DM_CObject, DM_ZipFile, DSConnection, DSEngine, DSGlobalCon,
+DSHttpRequest, DSKey, DSStat, DSStatLine, DS_Screen, DS_ScreenTile,
+DS_Subscreen, DantomClient, DantomPager, DebugIO, DungAddress, DungBuilder,
+DungBuilderLexer, DungCGI, DungClient, DungConfig, DungPager,
+DungPagerEngine, DungPagerServerSocket, DungServer, Expression, FMem,
+FMemBlock, FileNode, FileNodeChild, FileSender, FlashArg, FlashCacheInfo,
+FlashCommand, FlashGlider, FlashGliderBag, FlashGrid, FlashGridCell,
+FlashIcon, FlashIconFallbackInfo, FlashMacro, FlashMapIcon, FlashMapIconSet,
+FlashMapInfo, FlashMissile, FlashPrompt, FlashStats, FlashValue,
+FlashValueBag, FreeBlock, GenVal, GlobalTimer, GoodbyeServer,
+HardCodedDelProcState, HardCodedMoveProcState, HardCodedNewProc,
+HardCodedProcState, HardCodedProcWithArgs, HeapedValueArray, HtmlAttribute,
+HtmlParser, HtmlStyleParser, HtmlTag, HttpAgentRequest, HttpClassyCallback,
+HttpClient, HttpDownloader, HttpHeader, HttpPortRequest, HttpRequest,
+HttpValue, HttpZipFile, HubInstallationContents, HubInstallationContentsItem,
+HubInstaller, HubPackage, HubProxyPager, HubSearchInfo, HubZipFile, IBarElem,
+IBool, IBrowserElem, IButtonElem, IChildElem, IColor, IElem, IEnum, IFace,
+IGridElem, IInfoElem, IInputElem, ILabelElem, IMacro, IMacroElem, IMainElem,
+IMapElem, IMenu, IMenuElem, IOutputElem, IParam, IParamWrapper, IPosition,
+ISize, IString, ITabElem, IValue, IWindow, IWindowElem, IconContext,
+IconContextCallback, IconElement, IconMapper, IconMapperPoint, IconMath,
+IconOpStack, IconOpString, InternalDMTextPrinter, IrcClient, LexBuf, LexFile,
+Link, Linker, LoadedDMIcon, LocalDB, LocalDBQuery, LoginCertCallback,
+LoginKeyContents, MTRand, MacroTable, MapCoords, MapObject, MapObjectBag,
+MapValue, MapValueBag, MapView, MoveCache, MoveCacheItem, MsgQueue,
+MySqlResultSetWrapper, MySql_DBDriver, NetMsg, NodTable, Node,
+NonInteractiveHubClient, NullBagItem, PageRec, PagerChat, PagerContents,
+PagerContentsItem, PagerInfo, ParseArgDef, ParseDef, Path, PixBits,
+PortList, PortRange, ProcCode, ProxyPagerCClient, ProxyPagerSClient,
+ProxyPagerServer, PublishedAtomList, QueryParams, ReadPixelsCallback,
+RscBatch, SDantomClient, SavefileIO, SavefilePath, SavefileTextParser,
+ScreenCoords, ScriptLexer, ScriptParser, Scrypt, SentPage, SentenceBag,
+ServerMapView, ServerRscRequest, ServerSideLink, ServerSocket,
+ServerToServerSocket, SlaveCallback, SlaveToMasterSocket, SocketLib,
+SocketProfileInfo, SocketProfileStats, Sound, StackPP, StartupParams, StrBag,
+StrBagItem, StrParser, StringBag, StringEditor, StringTable,
+StringTableEntry, StringTableEntryCanon, StringToFile, StyleElement,
+StyleInfo, StyleParser, StyleRule, StyleSelector, StyleToken,
+SupplementalCache, TelnetClient, TelnetDialogue, TelnetLink,
+TelnetScriptParser, TelnetTextPrinter, TelnetTrigger, TextMap, Tfm,
+ThreadedNetMsg, TimeLib, TimelibCallbackInfo, TimerEnt, TmovieMaker, Token,
+TurfInSet, UrlRscRequest, ValList, ValStack, VarPath, WalkFileTree, Walker,
+Walking, WorldExportHttpRequest, WorldSettings, ZipFile, ZipFileEntry,
+ciconInfoBag, floatBag, s1cBag, s2cBag, s2cCountList, u2cBag, u4cArray,
+u4cBag, u4cExBag, u4cExBagItem, var_u4cArray, zStream
+</code></pre></div>
+<div class="el-p"><p>Of these, <code>Appearance</code>, <code>Cache</code>, <code>CacheEntry</code>, <code>CidList</code>, <code>ValList</code>,<br/>
+<code>StringBag</code>, <code>Bag</code>/<code>BagItem</code>, <code>Link</code>, <code>MoveCache</code>, <code>HardCodedProcState</code>, and<br/>
+<code>ClientNewProc</code> are the ones closest to structures this repo already tracks<br/>
+(<code>reference/structs/</code>) - worth a direct comparison if any of those docs<br/>
+needs a name for an as-yet-unnamed internal type.</p></div>
+<div class="el-h2"><h2 id="follow-up-left-open" data-heading="Follow-up left open"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Follow-up left open<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#follow-up-left-open" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>What BYOND called our <code>exec_proc</code>.</strong> <code>ExecProc_Attach</code> is the positional<br/>
+candidate but the argument counts disagree (11 vs 8). Needs a real comparison<br/>
+of <code>ExecProc_Attach</code>’s body against modern <code>exec_proc</code>. It is the demanding<br/>
+kind: an open comparison across two builds where a wrong answer is hard to<br/>
+notice.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#how-to-reproduce" data-for="how-to-reproduce">How to reproduce</a></li><li class="depth-0"><a href="#the-compiler-is-in-there-too" data-for="the-compiler-is-in-there-too">The compiler is in there too</a></li><li class="depth-0"><a href="#what-this-cant-tell-you" data-for="what-this-cant-tell-you">What this can’t tell you</a></li><li class="depth-0"><a href="#confirmed-correspondences-ida" data-for="confirmed-correspondences-ida">Confirmed correspondences (IDA)</a></li><li class="depth-1"><a href="#erase_ref-is-byonds-eraseref---confirmed" data-for="erase_ref-is-byonds-eraseref---confirmed">erase_ref is BYOND’s EraseRef - confirmed</a></li><li class="depth-1"><a href="#guessed-names-that-turn-out-to-have-real-byond-names" data-for="guessed-names-that-turn-out-to-have-real-byond-names">Guessed names that turn out to have real BYOND names</a></li><li class="depth-1"><a href="#still-unconfirmed--no-match" data-for="still-unconfirmed--no-match">Still unconfirmed / no match</a></li><li class="depth-0"><a href="#the-execproc-name-trap---read-this-before-citing-byonds-own-name" data-for="the-execproc-name-trap---read-this-before-citing-byonds-own-name">The ExecProc name trap - read this before citing BYOND’s own name</a></li><li class="depth-0"><a href="#table-pair-naming-convention" data-for="table-pair-naming-convention">Table-pair naming convention</a></li><li class="depth-0"><a href="#class-catalog-330-names" data-for="class-catalog-330-names">Class catalog (330 names)</a></li><li class="depth-0"><a href="#follow-up-left-open" data-for="follow-up-left-open">Follow-up left open</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../anchoring/readme" class="internal">Anchoring - Cross-Build Analysis</a></li><li><a href="../memory/gc_erasure_analysis" class="internal">GC / Erasure / Hard Delete - BYOND 516.1669 Analysis</a></li><li><a href="../reference/structs/atom_instances" class="internal">Atom Instance Structs (obj / mob / turf / area / image / client)</a></li><li><a href="../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../vm/engine_overview_500_1205" class="internal">How the BYOND server works, read from the 2013 build with names</a></li><li><a href="../vm/sleep_and_suspend" class="internal">How BYOND Parks and Restarts a Proc</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

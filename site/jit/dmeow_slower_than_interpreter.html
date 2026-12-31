@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Which procs the JIT actually loses on, and why</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Which procs the JIT actually loses on, and why"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-05T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Which procs the JIT actually loses on, and why"/><meta name="twitter:description" content="Every number here predates 2026-09-06 Except § “A call costs more after a lot of other compiled code ran”, measured 2026-11-20."/><meta property="og:description" content="Every number here predates 2026-09-06 Except § “A call costs more after a lot of other compiled code ran”, measured 2026-11-20."/><meta property="og:image:alt" content="Every number here predates 2026-09-06 Except § “A call costs more after a lot of other compiled code ran”, measured 2026-11-20."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/jit/dmeow_slower_than_interpreter"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/jit/dmeow_slower_than_interpreter"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/jit/dmeow_slower_than_interpreter"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="Every number here predates 2026-09-06 Except § “A call costs more after a lot of other compiled code ran”, measured 2026-11-20."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="jit/dmeow_slower_than_interpreter" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-21" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-21" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../jit/">jit</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Which procs the JIT actually loses on, and why</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Which procs the JIT actually loses on, and why</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">working</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-05</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../jit/dmeow_footprint_bench" class="internal internal-link note-properties-link">jit/dmeow_footprint_bench.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../jit/dmeow_dmir_lowering" class="internal internal-link note-properties-link">jit/dmeow_dmir_lowering.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../jit/dmeow_runtime_surface" class="internal internal-link note-properties-link">jit/dmeow_runtime_surface.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../jit/dmeow_oculis_burn_automation" class="internal internal-link note-properties-link">jit/dmeow_oculis_burn_automation.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-05T00:00:00.000Z">Dec 05, 2026</time><span>13 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Every number here predates 2026-09-06</div></div><div class="callout-content">
+<p>Except § “A call costs more after a lot of other compiled code ran”, measured<br/>
+2026-11-20. 2026-09-06 is when the machine-code half of LLVM<br/>
+was turned on and given the right processor - 4.68x on the benchmark fixture<br/>
+(<a href="../history/dmeow_codegen_opt_level_2026_09_06" class="internal internal-link broken" data-slug="history/dmeow_codegen_opt_level_2026_09_06">dmeow_codegen_opt_level_2026_09_06.md</a>). The reading-mistake section<br/>
+below is about how to read a report and still holds. The <em>ranking</em> of which<br/>
+procs lose does not: it was taken against compiled code that no longer exists,<br/>
+and the procs it identifies are ones where the wrapper dominates, which is<br/>
+exactly the population a faster backend cannot help. Re-take the comparison<br/>
+before acting on the ranking. One row has been re-taken:<br/>
+<code>/datum/pathfind/jps/search_step</code>, listed below at 0.91x, ran 1.52x faster on<br/>
+its own body and 2.18x including its callees on 2026-09-30<br/>
+(<a href="../history/dmeow_pathfinding_2026_09_30" class="internal internal-link broken" data-slug="history/dmeow_pathfinding_2026_09_30">dmeow_pathfinding_2026_09_30.md</a>).</p>
+</div></div></div>
+<div class="el-p"><p>Measured on the Oculis burn round 242 A/B report, which lives in the game<br/>
+checkout rather than here:<br/>
+<code>&lt;OculisStation-jit>/data/logs/2026/09/02/round-242/dmeow/perf/1788386955.818796.json</code><br/>
+(817 compiled procs, 16 alternating windows, sample rate 1-in-10, health block<br/>
+clean: no clamps, no bad clock reads, no compiles inside the measured windows).</p></div>
+<div class="el-p"><p>The round predates the auto-tier filter it argues for - its census reads<br/>
+<code>0 field query</code>, so every proc discussed here was compiled and timed.</p></div>
+<div class="el-p"><p>Two separate things get called “the JIT is slower”. Only one of them is real.</p></div>
+<div class="el-h2"><h2 data-heading="Most &quot;JIT slower&quot; rows are a reading mistake" id="most-jit-slower-rows-are-a-reading-mistake"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Most “JIT slower” rows are a reading mistake<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#most-jit-slower-rows-are-a-reading-mistake" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The in-game results panel ranks on <strong>inclusive</strong> time - the proc plus every<br/>
+proc it calls. A controller’s <code>fire()</code> is almost entirely its children, so that<br/>
+column says nothing about the code the JIT compiled.</p></div>
+<div class="el-p"><p>Rank on <strong>self</strong> time instead and the picture inverts. Across every compiled<br/>
+proc in the round, self time per sampled call:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th>ns per sampled call</th></tr></thead><tbody><tr><td>JIT arm</td><td>2029</td></tr><tr><td>interpreter arm</td><td>2641</td></tr><tr><td>ratio</td><td><strong>1.30x for the JIT</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Of the rows with more than 50 sampled calls in each arm, <strong>465 are faster on<br/>
+their own body and 19 are slower</strong>.</p></div>
+<div class="el-p"><p>The eight rows the panel listed as “JIT slower than the interpreter”, scored on<br/>
+self time (ns per sampled call):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>proc</th><th>self JIT</th><th>self interp</th><th>what it really is</th></tr></thead><tbody><tr><td><code>/datum/controller/subsystem/movement/fire</code></td><td>4572</td><td>4828</td><td>JIT faster</td></tr><tr><td><code>/datum/controller/subsystem/verb_manager/input/fire</code></td><td>8101</td><td>10651</td><td>JIT faster</td></tr><tr><td><code>/datum/controller/subsystem/movement/remove_loop</code></td><td>1912</td><td>2539</td><td>JIT faster</td></tr><tr><td><code>/datum/controller/subsystem/fluids/foam/fire</code></td><td>886</td><td>1507</td><td>JIT faster</td></tr><tr><td><code>/datum/component/overlay_lighting/set_color</code></td><td>4032</td><td>4032</td><td>even</td></tr><tr><td><code>/datum/pathfind/jps/search_step</code></td><td>29330</td><td>26563</td><td>slower, but 2% self and no paired cycles</td></tr><tr><td><code>/datum/controller/subsystem/fluids/fire</code></td><td>6489</td><td>6012</td><td>slower, 0.93x</td></tr><tr><td><code>/datum/controller/subsystem/explosions/is_exploding</code></td><td>4787</td><td>4072</td><td>slower, 0.85x, lost 8 of 8 cycles</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>python scripts/dmeow_perf.py &lt;report> --sort self_ratio --min-samples 50</code><br/>
+prints this ranking. Its <code>spairs</code>/<code>smed</code> columns run the per-cycle sign test on<br/>
+the proc’s own body; the plain <code>pairs</code> column is the inclusive one and carries<br/>
+the same trap.</p></div>
+<div class="el-h2"><h2 id="read-the-self-column-before-believing-a-self-time-loss" data-heading="Read the self% column before believing a self-time loss"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Read the <code>self%</code> column before believing a self-time loss<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#read-the-self-column-before-believing-a-self-time-loss" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Self time is not measured directly. The trampoline takes the frame’s wall delta<br/>
+and subtracts what its children spent<br/>
+(<code>ProfileSample</code> in <code>auxtools/src/hooks.cpp</code> of the <code>tooling/auxtools</code> checkout). On a proc that is mostly its own<br/>
+body that leaves a solid number. On a proc that is mostly children it leaves a<br/>
+residue, and everything the subtraction gets wrong lands in that residue - which<br/>
+matters here specifically, because § “Not established: the inclusive-time gap”<br/>
+shows the JIT arm’s children <em>are</em> slower.</p></div>
+<div class="el-p"><p>Two rows in the loser table below disagree with themselves about which arm won:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>proc</th><th>self%</th><th>inclusive</th><th>self</th></tr></thead><tbody><tr><td><code>/datum/controller/subsystem/pathfinder/fire</code></td><td>0</td><td>1.18x JIT</td><td>0.95x</td></tr><tr><td><code>/datum/ai_movement/stop_moving_towards</code></td><td>5</td><td>1.07x JIT</td><td>0.91x</td></tr></tbody></table></div></div>
+<div class="el-p"><p>A proc that is 18% faster overall, and appears in a “JIT is slower” table<br/>
+because under 1% of its measurement moved, is not evidence of anything. Ten of<br/>
+the nineteen rows below sit at 19% self or less. <code>dmeow_perf.py</code> prints<br/>
+<code>&lt;calls-out</code> on every row under 80% for this reason.</p></div>
+<div class="el-p"><p>Eight rows are at <code>self%</code> 100. Six of those also lose by more than the<br/>
+harness’s 2-6% run-to-run spread, and those six are the whole of what this doc<br/>
+argues from.</p></div>
+<div class="el-h2"><h2 id="a-call-costs-more-after-a-lot-of-other-compiled-code-ran" data-heading="A call costs more after a lot of other compiled code ran"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>A call costs more after a lot of other compiled code ran<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#a-call-costs-more-after-a-lot-of-other-compiled-code-ran" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>A proc’s cost depends on what ran since it last ran. Many different compiled<br/>
+procs push other code and its branch history out of the CPU’s caches, and the<br/>
+next call of anything else runs the same instructions more slowly. That is<br/>
+measured with hardware counters on a Linux bench, and it is the reading that<br/>
+fits the timing of three live rounds, which have no counters<br/>
+(<a href="../history/dmeow_code_footprint_cost_2026_11_20" class="internal internal-link broken" data-slug="history/dmeow_code_footprint_cost_2026_11_20">dmeow_code_footprint_cost_2026_11_20.md</a>). The bench is<br/>
+<code>crates/dmeow/footprint/run.sh</code> (<a href="../jit/dmeow_footprint_bench" class="internal internal-link broken" data-slug="jit/dmeow_footprint_bench" data-filtered="ExplicitPublish">dmeow_footprint_bench.md</a>). Three<br/>
+things follow for reading a report:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A proc that never compiles reads slower with the JIT on</strong>, 3.7% to 13.5%<br/>
+a call over six live rounds, 5.5% on crimson-grid round 1017 with the<br/>
+smaller compiled code<br/>
+(<a href="../history/dmeow_crimson_grid_round_1017_2026_11_23#interpreted-code-in-on-windows" class="internal internal-link alias broken" data-slug="history/dmeow_crimson_grid_round_1017_2026_11_23">history/dmeow_crimson_grid_round_1017_2026_11_23.md > Interpreted code in on windows</a>).<br/>
+That is not dmeow code inside it. For calls<br/>
+that make no calls themselves, 74% to 85% of the extra time over three<br/>
+rounds is in calls made after compiled code ran for 10 microseconds or more<br/>
+without the interpreter.</li>
+<li><span class="list-bullet"></span><strong>A compiled proc pays the same way on the bench.</strong> A compiled 6-line proc<br/>
+costs 498 cycles warm and 2,008 after 256 different compiled procs<br/>
+(<a href="../history/dmeow_shared_refcount_2026_11_20#footprint-bench" class="internal internal-link alias broken" data-slug="history/dmeow_shared_refcount_2026_11_20">history/dmeow_shared_refcount_2026_11_20.md > Footprint bench</a>). That<br/>
+lands in its self time, and in a live round nothing separates it from the<br/>
+proc’s own code.</li>
+<li><span class="list-bullet"></span><strong>A fixture with a few compiled procs keeps all of them in the caches.</strong> On<br/>
+the bench, compiled code is 10.2 times as fast as the interpreter with one<br/>
+proc repeating and 3.7 times with 1,024 different ones taking turns. Where a<br/>
+live round sits between those is not measured.</li>
+</ul></div>
+<div class="el-h2"><h2 id="the-real-losers-share-one-shape" data-heading="The real losers share one shape"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The real losers share one shape<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-real-losers-share-one-shape" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Six rows below are both trustworthy (100% self) and above the harness’s 2-6%<br/>
+run-to-run spread. Five of them have the same body: <strong>nothing but BYOND runtime<br/>
+operations</strong> - field reads, list indexing, list appends, list length - with no<br/>
+arithmetic, no local math, and no control flow worth compiling. The sixth is a<br/>
+partial fit, noted at the end. Every other row in the table went unread, and<br/>
+most of them have no self measurement worth reading anyway (previous section).</p></div>
+<div class="el-p"><p><code>/datum/controller/subsystem/explosions/is_exploding</code> is the clean case. The<br/>
+whole proc is a chain of nine <code>list.len</code> reads joined by <code>||</code>, and its bytecode<br/>
+is nine <code>GetVar</code> chains separated by <code>JmpOr</code> - 18 field reads and a <code>Ret</code>,<br/>
+nothing else. Dumped from the round’s own <code>.dmb</code>:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="dm" data-theme="github-light github-dark"><code data-language="dm" data-theme="github-light github-dark" style="display:grid;"><span data-line>cargo run <span data-token-type="operator">-</span>p byond<span data-token-type="operator">-</span>dmb <span data-token-type="operator">--</span>bin dmb<span data-token-type="operator">-</span>dump <span data-token-type="operator">--</span> tgstation<span data-token-type="punctuation">.</span>dmb \</span>
+<span data-line>  <span data-token-type="punctuation">/</span><span data-token-type="typepath">datum</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">controller</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">subsystem</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">explosions</span><span data-token-type="punctuation">/</span><span data-token-type="keyword">proc</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">is_exploding</span></span></code></pre></figure></div>
+<div class="el-pre"><pre><code>0004: GetVar cache = src; cache = cache[&quot;lowturf&quot;]; cache[&quot;len&quot;]
+000A: JmpOr LAB_004A
+000C: GetVar cache = src; cache = cache[&quot;medturf&quot;]; cache[&quot;len&quot;]
+...
+004A: Ret
+</code></pre></div>
+<div class="el-p"><p>Note the nine fields are all different, so there is no repeated read for<br/>
+anything to reuse.</p></div>
+<div class="el-p"><p>When this was measured, dmeow lowered every field read to an out-of-line call.<br/>
+A <code>/datum</code> stored var is read inline<br/>
+(<a href="../history/dmeow_inline_field_read_2026_09_13" class="internal internal-link broken" data-slug="history/dmeow_inline_field_read_2026_09_13">dmeow_inline_field_read_2026_09_13.md</a>), and a turf<br/>
+one too (<a href="../history/dmeow_inline_turf_read_2026_09_14" class="internal internal-link broken" data-slug="history/dmeow_inline_turf_read_2026_09_14">dmeow_inline_turf_read_2026_09_14.md</a>), and on either a var<br/>
+the instance never wrote reads its type’s default inline<br/>
+(<a href="../history/dmeow_inline_type_default_2026_10_22" class="internal internal-link broken" data-slug="history/dmeow_inline_type_default_2026_10_22">dmeow_inline_type_default_2026_10_22.md</a>). The read half of a<br/>
+compound assignment (<code>x.f += y</code>, <code>x.f++</code>) takes the same path<br/>
+(<a href="../history/dmeow_inline_aug_field_read_2026_10_22" class="internal internal-link broken" data-slug="history/dmeow_inline_aug_field_read_2026_10_22">dmeow_inline_aug_field_read_2026_10_22.md</a>). Every other receiver, a<br/>
+static or undeclared name, and a bad id still<br/>
+goes through <code>emit_field_read</code> in <code>crates/dmeow/src/codegen/emit/vars.rs</code>: store null into a<br/>
+stack slot, call <code>dmeow_get_variable</code>, branch on its status for the deopt edge,<br/>
+load the result back. And <code>dmeow_get_variable</code><br/>
+(<code>crates/dmeow/src/runtime/types.rs</code>) re-validates the tag/data pair and then<br/>
+calls <strong>BYOND’s own <code>get_variable</code></strong> - exactly what the interpreter’s <code>GetVar</code><br/>
+opcode calls.</p></div>
+<div class="el-p"><p>So on this proc the JIT does the identical expensive work, 18 times, plus a<br/>
+wrapper, a spill and a branch each time. There is no arithmetic left for it to<br/>
+win the overhead back on. The whole gap is 715ns per call; divided over 18<br/>
+reads that is under 40ns each, which is an upper bound on the wrapper rather<br/>
+than a measurement of it - the prologue, the eight <code>JmpOr</code>s and the hook<br/>
+trampoline are in that 715ns too.</p></div>
+<div class="el-p"><p>The other four bodies, read in the game checkout:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>/proc/typecache_filter_list</code> (0.75x, 33% slower,<br/>
+<code>code/__HELPERS/_lists.dm:326</code>) is a for-in over a list, an assoc-list index,<br/>
+a <code>.type</code> read and a <code>+=</code> append.</li>
+<li><span class="list-bullet"></span><code>/datum/dmeow_perf_session/record_turf_row</code> (0.79x, 27% slower,<br/>
+<code>code/modules/dmeow/perf_session.dm:179</code>) builds one assoc list out of<br/>
+fifteen field reads off <code>SSair</code> and three <code>length()</code> calls. Also the burn<br/>
+harness measuring itself, so it is not a game workload - do not tune for it.</li>
+<li><span class="list-bullet"></span><code>/datum/ai_controller/change_ai_movement_type</code> (0.85x, 18% slower,<br/>
+<code>code/datums/ai/_ai_controller.dm:92</code>) is one line:<br/>
+<code>ai_movement = SSai_movement.movement_types[new_movement]</code>. A global read, a<br/>
+field read, a list index, a field write.</li>
+<li><span class="list-bullet"></span><code>/datum/controller/subsystem/sound_tokens/fire</code> (0.91x, 10% slower,<br/>
+<code>code/controllers/subsystem/sound_tokens.dm:10</code>) is a <code>while</code> over a list -<br/>
+index by <code>.len</code>, <code>.len--</code>, a field read, a for-in over another field, a call.</li>
+</ul></div>
+<div class="el-p"><p>The partial fit is <code>/datum/controller/subsystem/fluids/fire</code> (0.93x, 8% slower,<br/>
+<code>code/controllers/subsystem/fluids.dm:117</code>). It is mostly the same list churn,<br/>
+but it does carry two <code>/ (1 SECONDS)</code> divisions and the <code>WRAP_UP</code> index math,<br/>
+so “no arithmetic at all” is not true of it. It is also the<br/>
+smallest loss of the six and the closest to the spread, so it carries the least<br/>
+weight.</p></div>
+<div class="el-h3"><h3 id="why-the-optimizer-cannot-rescue-these" data-heading="Why the optimizer cannot rescue these"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Why the optimizer cannot rescue these<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#why-the-optimizer-cannot-rescue-these" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>This is not a missing optimization. There is no annotation that would help.</p></div>
+<div class="el-p"><p>The runtime externs carry no LLVM attributes, and<br/>
+<code>crates/dmeow/src/codegen/runtime.rs</code> records both candidates and why each came<br/>
+back off on 2026-08-09:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>
+<p><code>nounwind</code> is <strong>unsound</strong>. A DM runtime error is a real C++ exception -<br/>
+BYOND’s <code>runtime_error</code> does <code>_CxxThrowException</code>, auxtools’ <code>runtime_hook</code><br/>
+throws <code>AuxtoolsException</code>. One raised inside a called DM proc was measured<br/>
+<em>not</em> to cross the compiled frame (516.1687 Windows,<br/>
+<code>crates/dmeow/test/procs/callee_runtime.dm</code>), and every helper known to raise<br/>
+directly - <code>new_dispatcher</code> on a bad type, an out-of-bounds list index, a<br/>
+by-name call to a missing proc - is caught inside its auxtools C++ shim and<br/>
+deopts instead (<a href="../vm/dmeow_runtime_semantics" class="internal internal-link" data-slug="vm/dmeow_runtime_semantics">dmeow_runtime_semantics.md</a> § “BYOND errors raised under<br/>
+a compiled frame”). That is a list of functions someone found, not a proof no<br/>
+other extern can raise, which is what <code>nounwind</code> would need.<br/>
+A Rust panic cannot leave an <code>extern &quot;C&quot;</code> helper, but that only rules out<br/>
+Rust panics.</p>
+</li>
+<li><span class="list-bullet"></span>
+<p><code>memory(inaccessiblemem: readwrite)</code> on the two refcount helpers <em>is</em> sound,<br/>
+and measured as no win: ten runs at ITERS=50 WORK=8 gave a 2544ns median<br/>
+with it against 2505ns without, inside a 2456-2604 spread.</p>
+<p><strong>That experiment could not have shown a win, and the reason is worth<br/>
+keeping.</strong> The bench counters report the <code>jit_full</code> phase<br/>
+making <strong>zero</strong> calls to either helper. Its fixture is numeric, and<br/>
+<code>emit_ref_count_call</code>’s inline guard skips the call outright for every kind<br/>
+BYOND ignores, so no annotation on a function nobody calls can move anything.<br/>
+The result is not wrong - it is untested. A real workload does call them:<br/>
+112,137,544 times in one gradient round, 20.7 per native call<br/>
+(<a href="../history/dmeow_guard_and_refcount_cost_2026_09_09" class="internal internal-link broken" data-slug="history/dmeow_guard_and_refcount_cost_2026_09_09">dmeow_guard_and_refcount_cost_2026_09_09.md</a>). Re-run the annotation<br/>
+against a fixture that holds datums or lists before believing either way;<br/>
+<code>DMEOW_RC_BENCH=1</code> has one (<a href="../jit/dmeow_commands" class="internal internal-link broken" data-slug="jit/dmeow_commands" data-filtered="ExplicitPublish">dmeow_commands.md</a>).</p>
+</li>
+</ul></div>
+<div class="el-p"><p>Neither would rescue a field read anyway, and the read-only annotations that<br/>
+<em>would</em> let LLVM cache or reuse a result are wrong on it by construction:<br/>
+<code>dmeow_get_variable</code> calls BYOND’s <code>get_variable</code>, which can raise a DM runtime<br/>
+error and touches refcounts. So the call stays opaque, LLVM treats each one as<br/>
+writing all of memory, and every value in a stack slot is reloaded across it.</p></div>
+<div class="el-p"><p>So the wrapper cost is intrinsic. The JIT does the interpreter’s work, pays for<br/>
+a wrapper on top, and a proc that is 100% runtime calls has no arithmetic in it<br/>
+to amortize the wrapper against.</p></div>
+<div class="el-h3"><h3 id="the-full-loser-list" data-heading="The full loser list"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The full loser list<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-full-loser-list" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Self time, ns per sampled call, rows with more than 50 samples per arm. Zero<br/>
+deopts on every one of these, so deopt cost explains none of it. <code>self%</code> is how<br/>
+much of the row’s measured time is its own body; anything under 80 is a residue<br/>
+and <code>dmeow_perf.py</code> flags it <code>&lt;calls-out</code>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>ratio</th><th>self JIT</th><th>self interp</th><th>self%</th><th>proc</th></tr></thead><tbody><tr><td>0.75x</td><td>31675</td><td>23893</td><td>100</td><td><code>/proc/typecache_filter_list</code></td></tr><tr><td>0.79x</td><td>23595</td><td>18730</td><td>100</td><td><code>/datum/dmeow_perf_session/record_turf_row</code></td></tr><tr><td>0.85x</td><td>2039</td><td>1724</td><td>100</td><td><code>/datum/ai_controller/change_ai_movement_type</code></td></tr><tr><td>0.85x</td><td>4787</td><td>4072</td><td>100</td><td><code>/datum/controller/subsystem/explosions/is_exploding</code></td></tr><tr><td>0.89x</td><td>513503</td><td>457880</td><td>2</td><td><code>/datum/controller/subsystem/air/process_active_turfs</code></td></tr><tr><td>0.91x</td><td>4815</td><td>4357</td><td>5</td><td><code>/datum/ai_movement/stop_moving_towards</code></td></tr><tr><td>0.91x</td><td>2847</td><td>2578</td><td>100</td><td><code>/datum/controller/subsystem/sound_tokens/fire</code></td></tr><tr><td>0.91x</td><td>29330</td><td>26563</td><td>2</td><td><code>/datum/pathfind/jps/search_step</code></td></tr><tr><td>0.92x</td><td>5724</td><td>5273</td><td>9</td><td><code>/obj/projectile/set_angle_centered</code></td></tr><tr><td>0.92x</td><td>3619</td><td>3347</td><td>76</td><td><code>/mob/DirectAccess</code></td></tr><tr><td>0.93x</td><td>6489</td><td>6012</td><td>100</td><td><code>/datum/controller/subsystem/fluids/fire</code></td></tr><tr><td>0.95x</td><td>6881</td><td>6533</td><td>0</td><td><code>/datum/controller/subsystem/pathfinder/fire</code></td></tr><tr><td>0.96x</td><td>6676</td><td>6378</td><td>9</td><td><code>/datum/component/overlay_lighting/RegisterWithParent</code></td></tr><tr><td>0.96x</td><td>2063</td><td>1981</td><td>4</td><td><code>/datum/ai_controller/update_grid</code></td></tr><tr><td>0.96x</td><td>16279</td><td>15656</td><td>2</td><td><code>/datum/controller/subsystem/movement/pour_bucket</code></td></tr><tr><td>0.97x</td><td>7540</td><td>7286</td><td>100</td><td><code>/atom/movable/lighting_object/update</code></td></tr><tr><td>0.98x</td><td>6990</td><td>6846</td><td>11</td><td><code>/datum/controller/subsystem/pathfinder/pathfind</code></td></tr><tr><td>0.99x</td><td>2954</td><td>2916</td><td>100</td><td><code>/mob/living/carbon/human/get_heat_protection_flags</code></td></tr><tr><td>0.99x</td><td>3121</td><td>3090</td><td>19</td><td><code>/datum/component/overlay_lighting/add_dynamic_lumi</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The <code>ratio</code> column is interpreter over JIT, so read the JIT’s slowdown as<br/>
+<code>1/ratio - 1</code>: 0.95x is 5% slower, 0.93x is 8%, 0.89x is 12%, 0.75x is 33%.<br/>
+Against this harness’s measured run-to-run spread of 2-6%<br/>
+(<a href="../history/dmeow_auto_tier_widening" class="internal internal-link broken" data-slug="history/dmeow_auto_tier_widening">dmeow_auto_tier_widening.md</a>), that puts the rows in three bands:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>0.75x-0.85x</strong>, 18% to 33% slower, all at 100% self. Real, and the ones this<br/>
+doc is about.</li>
+<li><span class="list-bullet"></span><strong>0.89x-0.93x</strong>, 8% to 12% slower, above the spread but mixed: five of the<br/>
+seven are residue rows, including <code>process_active_turfs</code>, whose 12% is a<br/>
+difference measured across 2% of the row.</li>
+<li><span class="list-bullet"></span><strong>0.95x and below</strong>, 5% slower or less, inside the spread. Treat as “no<br/>
+effect” rather than as regressions.</li>
+</ul></div>
+<div class="el-p"><p>The rows under 80% self are not really measured at all, whichever band they<br/>
+land in.</p></div>
+<div class="el-p"><p>The 2-6% spread is a <strong>wall-clock</strong> figure, and a row parked in the bottom band<br/>
+is not proven to have no effect - it is only unresolvable by this clock. The<br/>
+retired-instruction counter resolves changes about 285x smaller on Linux<br/>
+(<a href="../jit/dmeow_benchmarking" class="internal internal-link broken" data-slug="jit/dmeow_benchmarking" data-filtered="ExplicitPublish">dmeow_benchmarking.md</a> § 3 step 2) and about 150x smaller on Windows<br/>
+under <code>run_tests.ps1 -Pmc</code> (same doc, step 6 § “Windows”), so a bottom-band row<br/>
+worth settling can be re-measured there instead of written off.</p></div>
+<div class="el-h2"><h2 id="not-established-the-inclusive-time-gap" data-heading="Not established: the inclusive-time gap"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Not established: the inclusive-time gap<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#not-established-the-inclusive-time-gap" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>/datum/controller/subsystem/movement/fire</code> fires the same number of times in<br/>
+both arms (1200 sampled calls against 1199), its own body is 5% faster, and its<br/>
+inclusive time is 5% worse. So its children really are slower in the JIT arm.<br/>
+Which children, and why, is unmeasured.</p></div>
+<div class="el-p"><p>One structural candidate, documented but not measured against these rows:<br/>
+dmeow has no inliner, so every DM call out of compiled code goes through<br/>
+<code>call_proc_by_id</code>, which builds a whole proc execution record before reaching<br/>
+<code>exec_proc</code> (<a href="../jit/dmeow_native_hooks" class="internal internal-link" data-slug="jit/dmeow_native_hooks">dmeow_native_hooks.md</a>,<br/>
+<a href="../anchoring/semantic_function_patterns" class="internal internal-link" data-slug="anchoring/semantic_function_patterns">semantic_function_patterns.md</a>). Whether that is what costs these<br/>
+rows is a guess. Settling it needs per-child attribution, not another whole-round<br/>
+report.</p></div>
+<div class="el-h2"><h2 id="what-this-suggests-doing" data-heading="What this suggests doing"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What this suggests doing<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-this-suggests-doing" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ol"><ol>
+<li><strong>Implemented, and do not widen it: leave read-only field queries<br/>
+interpreted in the auto-tier.</strong> <code>is_field_query</code><br/>
+(<code>crates/dmeow/src/runtime/profiling/eligibility.rs</code>) recognizes field reads plus local<br/>
+stack/cache work and simple branches, which covers <code>is_exploding</code>. It<br/>
+deliberately does not reject every proc with no arithmetic:<br/>
+<code>typecache_filter_list</code> has list reads and <code>+=</code>, whose native paths can<br/>
+still win. The round settles the question rather than leaving it open - 465<br/>
+procs win on their own body against 19 that lose, ten of the nineteen are<br/>
+measurement residue, and one more is the harness itself. There is nothing<br/>
+there to buy a wider filter. <code>dmeow_compile()</code> remains an explicit override<br/>
+for an experiment or a targeted benchmark.</li>
+<li><strong>Flip the results panel’s default ranking to self time.</strong> The panel already<br/>
+computes both and labels them correctly (“Rows are ranked by inclusive<br/>
+median time, including child procs”, with a “Show self time” toggle); it<br/>
+just opens on the inclusive one, at<br/>
+<code>tgui/packages/tgui/interfaces/DmeowPanel.tsx:468</code><br/>
+(<code>useState(RankingMode.Inclusive)</code>). Six of the eight rows it flagged were<br/>
+the default, not the JIT.</li>
+<li>Only then chase the inclusive gap, with per-child attribution.</li>
+</ol></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#most-jit-slower-rows-are-a-reading-mistake" data-for="most-jit-slower-rows-are-a-reading-mistake">Most “JIT slower” rows are a reading mistake</a></li><li class="depth-0"><a href="#read-the-self-column-before-believing-a-self-time-loss" data-for="read-the-self-column-before-believing-a-self-time-loss">Read the self% column before believing a self-time loss</a></li><li class="depth-0"><a href="#a-call-costs-more-after-a-lot-of-other-compiled-code-ran" data-for="a-call-costs-more-after-a-lot-of-other-compiled-code-ran">A call costs more after a lot of other compiled code ran</a></li><li class="depth-0"><a href="#the-real-losers-share-one-shape" data-for="the-real-losers-share-one-shape">The real losers share one shape</a></li><li class="depth-1"><a href="#why-the-optimizer-cannot-rescue-these" data-for="why-the-optimizer-cannot-rescue-these">Why the optimizer cannot rescue these</a></li><li class="depth-1"><a href="#the-full-loser-list" data-for="the-full-loser-list">The full loser list</a></li><li class="depth-0"><a href="#not-established-the-inclusive-time-gap" data-for="not-established-the-inclusive-time-gap">Not established: the inclusive-time gap</a></li><li class="depth-0"><a href="#what-this-suggests-doing" data-for="what-this-suggests-doing">What this suggests doing</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../jit/readme" class="internal">JIT - dmeow Compiler</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

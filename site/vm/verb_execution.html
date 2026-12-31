@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>BYOND 516.1669 Verb Execution Investigation</title><meta charset="utf-8"/><link rel="preload" href="../index-87dd3132.css" as="style"/><link rel="preload" href="../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="BYOND 516.1669 Verb Execution Investigation"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-07T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="BYOND 516.1669 Verb Execution Investigation"/><meta name="twitter:description" content="Target: Windows byondcore.dll from BYOND 516.1669."/><meta property="og:description" content="Target: Windows byondcore.dll from BYOND 516.1669."/><meta property="og:image:alt" content="Target: Windows byondcore.dll from BYOND 516.1669."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/vm/verb_execution"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/vm/verb_execution"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/vm/verb_execution"/><link rel="icon" href="../static/icon.png"/><meta name="description" content="Target: Windows byondcore.dll from BYOND 516.1669."/><meta name="generator" content="Quartz"/><link href="../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../static/", location.href).href</script></head><body data-slug="vm/verb_execution" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-94" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-94" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>BYOND 516.1669 Verb Execution Investigation</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">BYOND 516.1669 Verb Execution Investigation</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">analysis</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">working</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-07</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-07T00:00:00.000Z">Dec 07, 2026</time><span>23 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Target: Windows <code>byondcore.dll</code> from BYOND 516.1669.</p></div>
+<div class="el-p"><p>IDA database: <code>C:\Users\Lucy\Tools\RE\BYOND\1669-win\bin\byondcore.dll.i64</code></p></div>
+<div class="el-p"><p>All addresses below are BYOND 516.1669 Windows in-process linear addresses with image base <code>0x10000000</code>, unless a section says otherwise. Treat them as version-bound.</p></div>
+<div class="el-h2"><h2 id="context" data-heading="Context"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Context<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#context" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>This investigation was started to find server-side verb execution timing, especially whether verb handling happens near <code>server_tick</code> and why verb effects are observed after map tick/send maps.</p></div>
+<div class="el-p"><p>Project references checked before/during the investigation:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><a href="../anchoring/semantic_function_patterns" class="internal internal-link" data-slug="anchoring/semantic_function_patterns">semantic_function_patterns.md</a></li>
+<li><span class="list-bullet"></span><a href="../history/raw_types_verified" class="internal internal-link broken" data-slug="history/raw_types_verified">raw_types_verified.md</a> (then under <code>structs/</code>; now split into <code>reference/structs/</code>)</li>
+<li><span class="list-bullet"></span><a href="../resources/smooth_movement_5_4" class="internal internal-link broken" data-slug="resources/smooth_movement_5_4">smooth_movement_5_4.md</a></li>
+<li><span class="list-bullet"></span><code>/ida-reverse-engineering</code> (at the time: <code>/re-mcp</code> + <code>/reverse-engineering-x86-32</code>, since merged)</li>
+</ul></div>
+<div class="el-p"><p>The main RE target is the 32-bit MSVC PE <code>byondcore.dll</code>. Hex-Rays was useful for local functions, but raw x86 disassembly was used as the tiebreaker for switch dispatch, vtable calls, calling convention, and <code>exec_proc</code> call evidence.</p></div>
+<div class="el-h2"><h2 id="main-conclusion" data-heading="Main Conclusion"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Main Conclusion<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#main-conclusion" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-div"><div class="callout warning" data-callout="warning"><div class="callout-title"><div class="callout-icon"></div><div class="callout-title-inner">Warning</div></div><div class="callout-content">
+<p>This list was read on 516.1669 from <code>byondcore.dll</code> alone, and none of it<br/>
+holds on 516.1687 Windows under <code>dd.exe</code>. There the socket event arrives as a<br/>
+window message on the game thread, <code>server_link_handle_msg</code> handles the<br/>
+message inline instead of queueing it, and <code>server_tick</code> drains its queues<br/>
+both before and after <code>send_maps</code>. See<br/>
+<a href="../vm/verb_execution#when-worldtopic-runs-5161687-windows" class="internal internal-link alias" data-slug="vm/verb_execution">vm/verb_execution.md > When world.Topic runs (516.1687 Windows)</a>. 516.1669<br/>
+was not checked under <code>dd.exe</code>, so whether the queue path is ever taken there<br/>
+is unverified, and so is the “verbs fire after maptick” explanation below.</p>
+</div></div></div>
+<div class="el-p"><p>The network packet path for client messages is now mapped from socket read through main-thread dispatch. The key timing result is:</p></div>
+<div class="el-ol"><ol>
+<li>Socket read events parse packets on the socket/event thread.</li>
+<li>The connection’s message handler, <code>server_link_handle_msg</code>, queues non-main-thread messages as <code>DungThreadTaskHandleNetMsg</code>.</li>
+<li><code>server_tick</code> calls <code>send_maps</code> first.</li>
+<li>After <code>send_maps</code>, <code>server_tick</code> drains <code>DungThreadManager</code> callbacks three times.</li>
+<li>Those queued message tasks then re-enter <code>server_link_handle_msg</code> on the main thread.</li>
+<li>Main-thread message handling calls <code>server_dispatch_client_msg_by_state</code>.</li>
+</ol></div>
+<div class="el-p"><p>The browser client has its own connection class, <code>FlashLink</code>, whose handler<br/>
+queues in exactly the same way, so the timing below holds for it too. Until<br/>
+2026-10-04 this doc named <code>FlashLink</code>’s handler as the one every client goes<br/>
+through; see “Class Identification”.</p></div>
+<div class="el-p"><p>This explains the observed “verbs fire after maptick” timing: client messages queued from socket handling are executed by the callback drain that happens after map sending in <code>server_tick</code>.</p></div>
+<div class="el-p"><p>Later analysis refined this further: <code>server_tick</code> also drains two callback managers before <code>send_maps</code>, but the CPU/map-CPU samples are taken before the final post-map callback drains. The strongest timing hook window for verb-like post-map work is therefore around:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>0x22939E: ecx = main_thread_net_task_manager</span></span>
+<span data-line><span>0x2293A3: byte_42EE99 = 0</span></span>
+<span data-line><span>0x2293AA: DungThreadManager_ProcessCallbacks(main_thread_net_task_manager)</span></span>
+<span data-line><span>0x2293B4: DungThreadManager_ProcessCallbacks(0x42EF04)</span></span>
+<span data-line><span>0x2293BE: DungThreadManager_ProcessCallbacks(0x42EEF0)</span></span></code></pre></figure></div>
+<div class="el-p"><p>Hooking <code>DungThreadManager_ProcessCallbacks</code> and filtering <code>ecx == main_thread_net_task_manager</code> plus the cleared <code>byte_42EE99</code> phase flag should isolate the main/network post-map drain. Hooking the call site at <code>0x2293AA</code> is even narrower if patching a fixed BYOND build.</p></div>
+<div class="el-p"><p>Packet type <code>0x73</code> in <code>FlashLink_translate_net_message</code> is not prompt or verb-argument plumbing. It is the browser client’s list of appearances it has thrown away, and a normal client never goes through that function at all. See “Packet type 0x73”.</p></div>
+<div class="el-p"><p>The high-confidence direct proc invocation route found so far is:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>CallByNameWithCallback_copy_args (0x132500)</span></span>
+<span data-line><span>	-> CallByNameWithCallback_resolve_and_call (0x1325C0)</span></span>
+<span data-line><span>		-> call_proc_by_id (0x156990)</span></span>
+<span data-line><span>			-> exec_proc (0x13DDB0)</span></span></code></pre></figure></div>
+<div class="el-p"><p>This is confirmed as a named proc/verb execution route. It now has two concrete upstream client-action routes:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>message <code>0x3A</code> in <code>server_dispatch_active_client_message</code>, which parses text command input and calls <code>CallByNameWithCallback_copy_args</code> directly;</li>
+<li><span class="list-bullet"></span>resolved action descriptors passed through <code>server_dispatch_client_action_proc</code>, which covers command/verb candidates, mouse/click-style actions, and prompt-completed argument lists.</li>
+</ul></div>
+<div class="el-h2"><h2 id="network-to-message-path" data-heading="Network-To-Message Path"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Network-To-Message Path<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#network-to-message-path" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="socket-event-dispatch" data-heading="Socket event dispatch"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Socket event dispatch<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#socket-event-dispatch" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>SocketLib::Event_io</code> handles Windows async socket events. For FD_READ (<code>event == 1</code>), it dispatches through the registered per-socket callback:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>callback(fd, 1, extra_data)</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>SocketLib::RegisterSocketCallback</code> (<code>0x2B8160</code>) registers callback table entries:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>+0x00 fd</span></span>
+<span data-line><span>+0x04 callback function pointer</span></span>
+<span data-line><span>+0x08 name</span></span>
+<span data-line><span>+0x0C extra data</span></span>
+<span data-line><span>+0x10 event flags</span></span>
+<span data-line><span>+0x14 WSA mask</span></span></code></pre></figure></div>
+<div class="el-h3"><h3 id="accept-and-socket-setup" data-heading="Accept and socket setup"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Accept and socket setup<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#accept-and-socket-setup" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>srvsock_open_listen</code> (<code>0x2B6E80</code>) opens the server listen socket and registers <code>srvsock_accept_callback</code>.</p></div>
+<div class="el-p"><p><code>srvsock_accept_callback</code> (<code>0x2B6EE0</code>) accepts a client socket and calls <code>srvsock_accept_new_connection</code>.</p></div>
+<div class="el-p"><p><code>srvsock_accept_new_connection</code> (<code>0x2B6A20</code>) rate-limits by IP, creates the connection object through a factory vtable call, and registers <code>socket_fd_read_callback</code>.</p></div>
+<div class="el-h3"><h3 id="read-callback" data-heading="Read callback"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Read callback<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#read-callback" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>socket_fd_read_callback</code> (<code>0x2A3200</code>) is the FD_READ callback from <code>clisock.cpp</code>. It loops calling vtable slot 20 on the connection object:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>conn->vtable[20](conn)</span></span></code></pre></figure></div>
+<div class="el-p"><p>For a normal client’s <code>ServerSideLink</code> object, vtable slot 20 is <code>ClientSocket_recv_net_data</code>. <code>FlashLink</code>, the browser client’s class, replaces it with its own reader at <code>0x1BCFC0</code>, which was not read.</p></div>
+<div class="el-h3"><h3 id="packet-parser" data-heading="Packet parser"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Packet parser<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#packet-parser" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>ClientSocket_recv_net_data</code> (<code>0x2A4050</code>) is inherited from <code>ClientSocket</code> and implements a five-state BYOND packet parser. BYOND’s own name for it is <code>ClientSocket::ReadMsg</code>. When a full packet is ready, it calls vtable slot 3:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>conn->vtable[3](conn, conn + 244)</span></span></code></pre></figure></div>
+<div class="el-p"><p>For <code>ServerSideLink</code>, vtable slot 3 is <code>server_link_handle_msg</code> (<code>0x1BA800</code>).</p></div>
+<div class="el-h2"><h2 id="flashlink-and-main-thread-handoff" data-heading="FlashLink And Main-Thread Handoff"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>FlashLink And Main-Thread Handoff<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#flashlink-and-main-thread-handoff" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>server_link_handle_msg</code> is BYOND’s <code>ServerSideLink::HandleMsg</code>, the message handler for a normal client’s connection.</p></div>
+<div class="el-p"><p>Behavior:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Checks <code>DungThreadManager::IsCurrent(&amp;unk_42EEC8)</code>.</li>
+<li><span class="list-bullet"></span>If not on the main thread, allocates a <code>DungThreadTaskHandleNetMsg</code>, copies the message buffer, increments the <code>ClientSocket</code> refcount, and queues the task via <code>DungThreadManager::AddTask</code>.</li>
+<li><span class="list-bullet"></span>If already on the main thread, handles a few message types itself - the hello (<code>0x01</code>), the login certificate (<code>0x36</code>), file transfer (<code>0x1F</code>, <code>0x28</code>, <code>0x82</code>, <code>0x9E</code>, <code>0x9F</code>) - and passes everything else to <code>server_dispatch_client_msg_by_state(msg_buf, client_slot)</code>.</li>
+</ul></div>
+<div class="el-p"><p><code>FlashLink_handle_net_message</code> (<code>0x1BA420</code>) is the same thing for the browser client’s connection, and only for that:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Same main-thread check and the same queueing.</li>
+<li><span class="list-bullet"></span>Handles the browser client’s two upload messages, <code>0xD6</code> and <code>0xF6</code>, itself.</li>
+<li><span class="list-bullet"></span>Runs everything else through <code>FlashLink_translate_net_message</code>, which translates the browser client’s message numbers into the normal ones.</li>
+<li><span class="list-bullet"></span>When that returns nonzero, calls <code>server_link_handle_msg</code> with the message.</li>
+</ul></div>
+<div class="el-p"><p>Related task object functions:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Address</th><th>Name</th><th>Notes</th></tr></thead><tbody><tr><td><code>0x2A2380</code></td><td><code>DungThreadTaskHandleNetMsg_ctor</code></td><td>Stores <code>ClientSocket*</code>, copies message buffer, increments socket refcount.</td></tr><tr><td><code>0x2A3100</code></td><td><code>DungThreadTaskHandleNetMsg_execute</code></td><td>Calls <code>client_socket->vtable[3](client_socket, &amp;task_msg)</code>.</td></tr><tr><td><code>0x2A2950</code></td><td><code>DungThreadTaskHandleNetMsg_dtor</code></td><td>Resets vtable, decrements socket refcount, frees task.</td></tr><tr><td><code>0x2960F0</code></td><td><code>DungThreadManager_ProcessCallbacks</code></td><td>Drains queued tasks, calls task vtable execute then destroy.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>DungThreadManager_ProcessCallbacks</code> is called both before and after <code>send_maps</code> inside <code>server_tick</code>.</p></div>
+<div class="el-h2"><h2 id="class-identification" data-heading="Class Identification"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Class Identification<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#class-identification" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>ClientSocket</code> is abstract.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>RTTI type descriptor: <code>.?AUClientSocket@@</code> at <code>0x415D50</code></li>
+<li><span class="list-bullet"></span>Vtable: <code>0x3BEBCC</code></li>
+<li><span class="list-bullet"></span>Vtable slot 3: <code>_purecall</code></li>
+<li><span class="list-bullet"></span>Vtable slot 20: <code>ClientSocket_recv_net_data</code></li>
+</ul></div>
+<div class="el-p"><p><code>ServerSideLink</code> is the concrete class for a normal client’s connection.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>RTTI type descriptor: <code>.?AUServerSideLink@@</code></li>
+<li><span class="list-bullet"></span>Vtable: <code>0x3B695C</code></li>
+<li><span class="list-bullet"></span>Vtable slot 2: <code>0x1BC3F0</code>, allocates a new <code>ServerSideLink</code> (<code>0x570</code> bytes)</li>
+<li><span class="list-bullet"></span>Vtable slot 3: <code>server_link_handle_msg</code> (<code>0x1BA800</code>)</li>
+<li><span class="list-bullet"></span>Vtable slot 20: <code>ClientSocket_recv_net_data</code></li>
+<li><span class="list-bullet"></span>Vtable slot 21: <code>0x1C5F80</code>, its writer</li>
+</ul></div>
+<div class="el-p"><p><code>FlashLink</code> is a subclass of <code>ServerSideLink</code>, used only for BYOND’s browser client. Its RTTI base list reads <code>FlashLink</code>, <code>ServerSideLink</code>, <code>ClientSocket</code>, <code>ClassyCallbackCleanup</code>. The only code that builds one is <code>ServerSideLink</code>’s vtable slot 5 at <code>0x1C3900</code> (and <code>FlashLink</code>’s own slot 2), and slot 5 is the function that answers <code>&lt;policy-file-request/></code> - the 2013 build calls that slot <code>SwitchToFlashClient</code>. So a connection becomes a <code>FlashLink</code> only after the port has seen a browser-style opening.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Vtable: <code>0x3B7560</code></li>
+<li><span class="list-bullet"></span>COL: <code>??_R4FlashLink@@6B@</code> at <code>0x3B755C</code></li>
+<li><span class="list-bullet"></span>Vtable slot 3: <code>FlashLink_handle_net_message</code></li>
+<li><span class="list-bullet"></span>Vtable slot 20: <code>0x1BCFC0</code>, its own reader - <strong>not</strong> <code>ClientSocket_recv_net_data</code></li>
+<li><span class="list-bullet"></span>Vtable slot 21: <code>0x1C4DC0</code>, its own writer, which builds <code>:browser</code> and <code>.html</code> output</li>
+</ul></div>
+<div class="el-p"><p><code>FlashLink</code> is not the concrete server-side connection class for a normal client. The same vtable layout holds on 516.1687 Linux, where the binary also keeps both class names.</p></div>
+<div class="el-p"><p>Relevant <code>FlashLink</code> vtable entries observed:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Slot</th><th>Address</th><th>Notes</th></tr></thead><tbody><tr><td>0</td><td><code>0x1B36A0</code></td><td>Destructor-like / cleanup path, not fully named here.</td></tr><tr><td>1</td><td><code>0x00006C90</code></td><td><code>IPositionFloatBase::Validate</code></td></tr><tr><td>2</td><td><code>0x1BC2F0</code></td><td>Allocates a new <code>FlashLink</code> (<code>0xAB0</code> bytes).</td></tr><tr><td>3</td><td><code>0x1BA420</code></td><td><code>FlashLink_handle_net_message</code></td></tr><tr><td>4</td><td><code>0x1C3C90</code></td><td>Shared with <code>ServerSideLink</code>. Not fully named here.</td></tr><tr><td>14</td><td>named in IDA</td><td><code>DungServer::UIAction_SIO</code></td></tr><tr><td>20</td><td><code>0x1BCFC0</code></td><td><code>FlashLink</code>’s own reader.</td></tr><tr><td>21</td><td><code>0x1C4DC0</code></td><td><code>FlashLink</code>’s own writer.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Earlier candidate classes were rejected:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>ClientSocket</code> was rejected as concrete because vtable slot 3 is <code>_purecall</code>.</li>
+<li><span class="list-bullet"></span><code>DungClientServer</code> was rejected as concrete because its vtable slot 3 is also <code>_purecall</code>.</li>
+</ul></div>
+<div class="el-h2"><h2 id="server-message-dispatch" data-heading="Server Message Dispatch"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Server Message Dispatch<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#server-message-dispatch" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>FlashLink_translate_net_message</code> takes:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light github-dark"><code data-language="c" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">char</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> </span><span data-token-type="keyword">__cdecl</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">FlashLink_translate_net_message</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">unsigned</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> </span><span data-token-type="keyword">__int16</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important">client_slot</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">, </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">int</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important"> msg_buf</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)</span></span></code></pre></figure></div>
+<div class="el-p"><p>Formerly <code>server_dispatch_net_message</code>. It is not a general dispatcher: its only caller is <code>FlashLink_handle_net_message</code>, and it returns <code>1</code> straight away unless the client has the browser flag (<code>client+40</code> bit 2). What it does is translate the browser client’s messages into the normal ones. Most cases build a fresh message with a normal message number and pass that to <code>server_dispatch_client_msg_by_state</code>.</p></div>
+<div class="el-p"><p>It dispatches on <code>*(uint16_t *)msg_buf</code>. The numbers in this table are the browser client’s, not the normal client’s.</p></div>
+<div class="el-p"><p>Cases identified:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Message</th><th>Meaning / notes</th></tr></thead><tbody><tr><td><code>0x01</code></td><td>Login-ish initial handshake path.</td></tr><tr><td><code>0x6B</code></td><td>Small client state/update path; not fully named.</td></tr><tr><td><code>0x73</code></td><td>The browser client’s list of appearances it has thrown away. Rebuilt as normal message 115; see below.</td></tr><tr><td><code>0x8F</code></td><td>Falls through to simple success/return path.</td></tr><tr><td><code>0xCE</code></td><td>Clears or resets <code>client+0x2B8</code>, stores <code>-2</code> at <code>client+0x2D8</code>.</td></tr><tr><td><code>0xD2</code></td><td>Parses a small payload and calls <code>sub_1AF7E0</code>.</td></tr><tr><td><code>0xDE</code></td><td>TGUI/UI action style path; rebuilds escaped parameter string, then calls secondary dispatcher.</td></tr><tr><td><code>0xE1</code></td><td>Sends response message type <code>0xE1</code> with one byte.</td></tr><tr><td><code>0xF3</code></td><td>Reads one or two strings, maybe resolves a resource, sends response to client.</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="packet-type-0x73" data-heading="Packet type 0x73"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Packet type 0x73<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#packet-type-0x73" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Case <code>0x73</code> is the browser client’s version of normal message 115, which BYOND’s 2013 build names <code>ClientSendGarbageAppearances</code>: the client lists the appearances it has thrown away, and the server forgets that it ever sent them, so it will send them again when they are next needed.</p></div>
+<div class="el-ol"><ol>
+<li>Starts a new message buffer with the normal message number 115 (which is also <code>0x73</code>; the two numbering schemes agree here).</li>
+<li>Reads a count with <code>sub_2B58B0</code>.</li>
+<li>Ensures <code>client+0x288</code> contains a <code>FlashClientInfoEx</code> object, allocating one via <code>FlashClientInfoEx_new</code> if needed.</li>
+<li>Uses <code>client+0x288+0xB4</code> (<code>client+0x33C</code>) as the browser client’s set of appearances it already has.</li>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>For each id the client sent:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Reads the raw id with <code>sub_2B5910</code>.</li>
+<li><span class="list-bullet"></span>Wraps it as a value with tag 58 (<code>0x3A</code>), the appearance reference tag.</li>
+<li><span class="list-bullet"></span><strong>Removes</strong> that value from the set via <code>sub_10D4F0</code>, which finds the node, detaches it and frees it. It is the 516.1669 twin of <code>assoc_tree_erase_key</code>.</li>
+<li><span class="list-bullet"></span>Appends the id to the new message via <code>sub_2B6200</code>.</li>
+</ul>
+</li>
+<li>Calls <code>server_dispatch_client_msg_by_state(new_msg, client_slot)</code>.</li>
+<li>Destroys the new message buffer and returns <code>0</code>.</li>
+</ol></div>
+<div class="el-p"><p>No proc can run from this branch. It only edits a set.</p></div>
+<div class="el-p"><p>The tree call is a removal, not an insert, and none of this is prompt or verb-argument plumbing. The client-side sender on 516.1687 Linux fits: it walks the client’s appearance table, writes the id of each entry that passes a flag test, and marks that entry as reported. What the flag test checks was not read; “thrown away” comes from BYOND’s own function name.</p></div>
+<div class="el-p"><p>The set at <code>+33Ch</code> was cross-checked by searching for other references, which produced only a small number. Its readers fit a set of “appearances this client has”:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Address</th><th>Function</th><th>Notes</th></tr></thead><tbody><tr><td><code>0x1E3999</code> / <code>0x1E39D9</code></td><td><code>sub_1E38F0</code></td><td>Called from <code>send_maps</code>; handles two client-side lists around <code>client+0x33C</code> and <code>client+0x344</code>.</td></tr><tr><td><code>0x1E9E07</code></td><td><code>sub_1E9770</code></td><td>Large visibility/accessibility checker; reads several client lists including nearby verb/accessibility containers.</td></tr><tr><td><code>0x171C30</code></td><td><code>sub_170F40</code></td><td>Very large GC/erasure scan path, not verb execution.</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="secondary-client-dispatcher" data-heading="Secondary Client Dispatcher"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Secondary Client Dispatcher<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#secondary-client-dispatcher" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>server_dispatch_client_msg_by_state</code> (<code>0x1DEC70</code>) takes:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="c" data-theme="github-light github-dark"><code data-language="c" data-theme="github-light github-dark" style="display:grid;"><span data-line><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">int</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> </span><span data-token-type="keyword">__cdecl</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;" data-token-type="function">server_dispatch_client_msg_by_state</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">(</span><span data-token-type="property">_WORD</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation"> </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="operator">*</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important">msg</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">, </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;" data-token-type="keyword">int</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;" data-token-type="important"> client_slot</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;" data-token-type="punctuation">)</span></span></code></pre></figure></div>
+<div class="el-p"><p>It dispatches based on <code>client+0x54</code>, a client connection/message state:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>State</th><th>Behavior</th></tr></thead><tbody><tr><td>0</td><td>A fresh connection that has not said hello yet. Only the messages in the next table do anything.</td></tr><tr><td>1</td><td>Only message <code>0x1A</code> goes to <code>sub_1D3170</code>; anything else disconnects.</td></tr><tr><td>2</td><td>Calls <code>sub_1D8B20</code>.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>State 0 message handling:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Message</th><th>Target</th></tr></thead><tbody><tr><td><code>0x2E</code></td><td>Reads two u32s, calls <code>sub_1B5450</code>, then disconnect cleanup.</td></tr><tr><td><code>0x83</code></td><td>Calls <code>server_handle_topic_message</code>.</td></tr><tr><td><code>0x100</code></td><td>Calls <code>sub_1DE9D0</code>.</td></tr><tr><td>default</td><td>If <code>client+0x10 == 0</code>, calls <code>client_disconnect_and_cleanup</code>; otherwise returns.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>In state 0, only <code>0x2E</code>, <code>0x83</code>, and <code>0x100</code> get special handling here.</p></div>
+<div class="el-p"><p>In active/gameplay state 2, <code>server_dispatch_client_msg_by_state</code> calls <code>server_dispatch_active_client_message</code> for the message body. That function is now the main mapped dispatcher for active client input.</p></div>
+<div class="el-h2"><h2 id="topic-path" data-heading="Topic Path"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Topic Path<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#topic-path" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>server_handle_topic_message</code> (<code>0x1D4AC0</code>) handles message type <code>0x83</code>.</p></div>
+<div class="el-p"><p>It parses query parameters and calls:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>CallByNameWithCallback_copy_args(0, 0, 22, 35, 14, 0, args, 4, topic_reply_callback, client_slot)</span></span></code></pre></figure></div>
+<div class="el-p"><p>This appears to be the <code>world.Topic()</code> route.</p></div>
+<div class="el-p"><p><code>topic_reply_callback</code> (<code>0x1E9400</code>) encodes the returned value as a topic reply network message and sends it to the client.</p></div>
+<div class="el-p"><p>There is a second Topic-style route inside active client-message handling:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>active message <code>0x81</code> parses a string, strips leading <code>#</code>/<code>?</code>, interns it, and calls <code>server_call_topic_proc</code>;</li>
+<li><span class="list-bullet"></span><code>server_call_topic_proc</code> parses bracketed source/context prefixes, normalizes <code>/</code>, <code>?</code>, and <code>#</code> href text, optionally reads a <code>params</code> variable from the target, builds an argument vector, and calls <code>CallByNameWithCallback_copy_args</code>;</li>
+<li><span class="list-bullet"></span>this makes <code>server_call_topic_proc</code> a good hook point for browser-control/Topic-style actions when individual Topic timing is desired.</li>
+</ul></div>
+<div class="el-p"><p>The <code>server_call_topic_proc</code> call uses callback arguments, so it is likely intended to preserve the topic reply behavior.</p></div>
+<div class="el-h2"><h2 id="when-worldtopic-runs-5161687-windows" data-heading="When world.Topic runs (516.1687 Windows)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>When world.Topic runs (516.1687 Windows)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#when-worldtopic-runs-5161687-windows" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read 2026-10-16 on 516.1687 Windows under <code>dd.exe</code>. Addresses are in<br/>
+<code>byondcore.dll</code>, module-relative to image base <code>0x10000000</code>, except the ones in<br/>
+<code>dd.exe</code> itself, which are named as such. Not checked: the GUI host<br/>
+<code>dreamdaemon.exe</code>. The Linux loop is in § “The same loop on Linux (516.1687)“<br/>
+below.</p></div>
+<div class="el-p"><p><code>world.Topic()</code> runs as soon as its packet is read, on the game thread, between<br/>
+ticks. Nothing queues it, and it never interrupts a running proc: a proc that runs<br/>
+for two seconds without sleeping holds every waiting topic for those two seconds.</p></div>
+<div class="el-h3"><h3 id="call-chain" data-heading="Call chain"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Call chain<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#call-chain" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>ServerSideLink::HandleMsg (server_link_handle_msg, 0x1BAFD0)</span></span>
+<span data-line><span>	-> server_dispatch_client_msg_by_state (0x1DF460), case 0x83</span></span>
+<span data-line><span>		-> server_handle_topic_message (0x1D52C0)</span></span>
+<span data-line><span>			-> CallByNameWithCallback_copy_args (0x132F60)</span></span>
+<span data-line><span>				-> CallByNameWithCallback_resolve_and_call (0x133020)</span></span>
+<span data-line><span>					-> call_proc_by_id (0x157010)</span></span>
+<span data-line><span>						-> exec_proc</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>call_proc_by_id</code> builds the proc’s frame record on its own stack at <code>ebp-0x94</code>,<br/>
+stores the reply callback at frame <code>+0x24</code> (<code>0x1570F8</code>) and the client slot at<br/>
+<code>+0x28</code> (<code>0x1570F1</code>), and calls <code>exec_proc</code> at <code>0x15711F</code> (disassembly). The<br/>
+callback is <code>topic_reply_callback</code> (<code>0x1E9C60</code>), which sends the type 131 reply and<br/>
+is the only place that logs <code>Return value from world.Topic() must be a number, text, or null</code>.</p></div>
+<div class="el-h3"><h3 id="if-topic-sleeps" data-heading="If Topic() sleeps"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>If <code>Topic()</code> sleeps<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#if-topic-sleeps" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The sleep path at <code>0x1555E0</code> copies the callback and its data into the parked copy<br/>
+of the proc (<code>0x1555FF</code>..<code>0x155608</code>) and zeroes them on the original<br/>
+(<code>0x155612</code>, <code>0x155619</code>) (disassembly). So the call returns at the first sleep with<br/>
+no reply sent, and the reply goes out when the parked copy finishes, from<br/>
+<code>run_ready_procs</code> in a later tick. The sender’s <code>world.Export()</code> waits the whole<br/>
+time. The callback first checks that the client slot still exists (<code>0x1C9ED0</code>), so<br/>
+a connection that closed meanwhile gets nothing (pseudocode). That the callback<br/>
+fires at <code>exec_proc</code> exit was not re-read on this build.</p></div>
+<div class="el-h3"><h3 id="where-it-sits-in-the-server-loop" data-heading="Where it sits in the server loop"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Where it sits in the server loop<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#where-it-sits-in-the-server-loop" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The <code>dd.exe</code> host creates one message-only window (<code>dd.exe</code> <code>sub_401900</code>).<br/>
+Sockets post message <code>0x7E8</code> to it, name lookups <code>0x7E9</code> and timers <code>0x7EA</code>. Its<br/>
+window procedure (<code>dd.exe</code> <code>sub_404260</code>) sends <code>0x7E8</code> to <code>SocketLib::Event_io</code><br/>
+and <code>0x7EA</code> to <code>TimeLib::Event_io</code>, and <code>_main</code> runs a<br/>
+<code>GetMessageW</code>/<code>DispatchMessageW</code> loop (<code>dd.exe</code> <code>sub_403E00</code>) after <code>InitServer</code>. The only other thread <code>dd.exe</code> creates reads<br/>
+console input (pseudocode and imports).</p></div>
+<div class="el-p"><p><code>server_tick</code> is one of those timer events, so a topic is handled before or after a<br/>
+tick, never inside one. When a topic and a due tick are both waiting, which runs<br/>
+first depends on the kind of Windows timer (a <code>SetTimer</code> message only arrives when<br/>
+nothing else is queued), and that was not checked.</p></div>
+<div class="el-p"><p><code>server_link_handle_msg</code> queues a message only when <code>IsCurrent</code> on the thread<br/>
+manager at <code>0x431F80</code> fails. <code>IsCurrent</code> compares against a thread id cached in<br/>
+thread-local storage (<code>0x29F280</code>, disassembly). Under <code>dd.exe</code> the socket message<br/>
+already arrives on the game thread, so the check passes and the topic is handled<br/>
+inline. That the message window belongs to the game thread is inferred, not read.</p></div>
+<div class="el-p"><p>Nothing reads the network while a proc is running:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>byondcore.dll</code> imports only <code>PostMessageW</code>, <code>MessageBoxW</code>, <code>SetTimer</code> and<br/>
+<code>KillTimer</code> from <code>user32</code>, and its only <code>MessageBoxW</code> caller is <code>InitSearchPath</code><br/>
+at startup.</li>
+<li><span class="list-bullet"></span><code>WaitForSocketIO</code> has no internal callers. <code>ProcessLoopbacks</code> is called only from<br/>
+<code>client_tick</code> (the client side) and <code>WaitForSocketIO</code>.</li>
+<li><span class="list-bullet"></span>The “Infinite loop suspected” auto-sleep at <code>0x177500</code> only parks the proc and<br/>
+schedules it again.</li>
+</ul></div>
+<div class="el-p"><p><code>Topic()</code> runs with <code>SocketLib::Event_io</code>’s “already inside” flag<br/>
+(<code>dword_104347AC</code> in IDA) set, so a nested <code>Event_io</code> during it would be refused with<br/>
+<code>Event_io() double-called!</code> (inferred).</p></div>
+<div class="el-h3"><h3 id="the-same-loop-on-linux-5161687" data-heading="The same loop on Linux (516.1687)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The same loop on Linux (516.1687)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-same-loop-on-linux-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Read on 516.1687 Linux <code>libbyond.so</code>, from pseudocode. Addresses are<br/>
+module-relative.</p></div>
+<div class="el-p"><p><code>SocketLib::WaitForSocketIO</code> (<code>0x48E120</code>) is the loop. <code>SocketLib</code>’s constructor<br/>
+(<code>0x48CA90</code>) blocks <code>SIGALRM</code>, <code>SIGCHLD</code>, <code>SIGUSR1</code>, <code>SIGUSR2</code> and <code>SIGTERM</code>, and<br/>
+<code>WaitForSocketIO</code> unblocks them only around its <code>select</code> call. Two things follow:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A due tick waits for the sockets already found ready.</strong> After <code>select</code><br/>
+returns, <code>WaitForSocketIO</code> calls the callback of every ready socket before it<br/>
+reaches <code>select</code> again, with the timer signal blocked the whole time. A tick<br/>
+that comes due during that batch starts late by however long the batch takes.</li>
+<li><span class="list-bullet"></span><strong>Sockets are handled again right after a tick.</strong> When the timer arrives<br/>
+inside <code>select</code>, <code>system_alarm_handler</code> calls <code>SocketLib::InterruptWaitForIO</code><br/>
+(<code>0x48DB30</code>), which stores a callback and <code>siglongjmp</code>s back into<br/>
+<code>WaitForSocketIO</code>. That runs the stored callback, then <code>SocketLib::Event_io</code><br/>
+at once.</li>
+</ul></div>
+<div class="el-p"><p>Not read: which callback <code>system_alarm_handler</code> stores (it should be the one<br/>
+that reaches <code>server_tick</code>), <code>Event_io</code> itself, and the path from a socket’s<br/>
+callback to <code>server_link_handle_msg</code> on this platform.</p></div>
+<div class="el-h3"><h3 id="server_tick-order" data-heading="server_tick order"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>server_tick</code> order<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#server_tick-order" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>server_tick</code> (<code>0x229950</code>), from pseudocode:</p></div>
+<div class="el-ol"><ol>
+<li>Stamp the tick start and advance world time.</li>
+<li><code>proc_scheduler_tick</code> (<code>0x17A470</code>): sleeping procs resume.</li>
+<li>Drain the thread-manager queues at <code>0x431F80</code> and <code>0x431FBC</code>.</li>
+<li>Re-dispatch held per-client messages (<code>0x1C48A0</code>; whether topics can be held<br/>
+there was not checked).</li>
+<li><code>sub_1F50A0</code>, then the world proc with id 349 (probably <code>world.Tick()</code>,<br/>
+inferred).</li>
+<li>Drain both queues again.</li>
+<li><code>send_maps</code>, which also drains both queues inside.</li>
+<li>Clear the in-tick flag.</li>
+<li>Drain <code>0x431F80</code>, <code>0x431FBC</code> and <code>0x431FA8</code>.</li>
+<li>Schedule the next timer.</li>
+</ol></div>
+<div class="el-p"><p>Under <code>dd.exe</code> those drains carry no socket messages. They only matter for work<br/>
+posted from another thread.</p></div>
+<div class="el-h3"><h3 id="throttling" data-heading="Throttling"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Throttling<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#throttling" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>No per-tick cap. <code>DungThreadManager::ProcessCallbacks</code> (<code>0x2984A0</code>) loops until<br/>
+its list is empty, including tasks added while it runs, with no count or time<br/>
+check (pseudocode).</li>
+<li><span class="list-bullet"></span>Nothing on the topic path reads <code>world.tick_usage</code> or <code>world.cpu</code>.</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The one limit is per IP and on wall-clock time, in <code>topic_flood_check</code><br/>
+(<code>0x1C34A0</code>), called only from the topic handler at <code>0x1D534B</code> (disassembly):
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Exempt: <code>127.0.0.1</code>, the server’s own address, and one config string (world<br/>
+config <code>+144</code>, not identified).</li>
+<li><span class="list-bullet"></span>It counts the IP’s topics from the last 10 seconds.</li>
+<li><span class="list-bullet"></span>At exactly 20, with the oldest under 5 seconds old, it logs <code>Possible denial of service attempt</code>.</li>
+<li><span class="list-bullet"></span>At 100 or more within 5 seconds, or 200 or more within 10 seconds, it bans the<br/>
+IP for the rest of the session and drops the topic.</li>
+</ul>
+</li>
+</ul></div>
+<div class="el-p"><p><code>sub_1C3120</code>, the socket check just before the limiter, was not read.</p></div>
+<div class="el-h2"><h2 id="active-client-message-dispatcher" data-heading="Active Client Message Dispatcher"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Active Client Message Dispatcher<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#active-client-message-dispatcher" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>server_dispatch_active_client_message</code> is the state-2/gameplay client-message dispatcher. It is reached from <code>server_dispatch_client_msg_by_state</code>.</p></div>
+<div class="el-p"><p>Important cases for verb-like timing:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Message</th><th>Current interpretation</th></tr></thead><tbody><tr><td><code>0x02</code></td><td>Calls <code>sub_1D2C20</code>, then records <code>server_tick_counter</code> at <code>client+1064</code>. This path eventually reaches <code>server_dispatch_client_action_proc</code> through <code>sub_1D77D0</code> in some cases.</td></tr><tr><td><code>0x3A</code></td><td>Parses text command input, strips CR/LF, interns the command string, and directly calls <code>CallByNameWithCallback_copy_args</code>. Strong direct command/verb route.</td></tr><tr><td><code>0x62</code></td><td>Parses a BYOND value through <code>sub_1D7FC0</code>, then calls <code>sub_16E430</code>. Looks like argument/value plumbing rather than direct proc execution.</td></tr><tr><td><code>0x73</code></td><td>Normal message 115, <code>ClientSendGarbageAppearances</code>. For each appearance id in the message, removes it from the set at <code>client+380</code> of appearances this client already has (<code>sub_10D4F0</code> erases, it does not insert). The browser client keeps a second set of its own at <code>client+0x33C</code>. Not prompt or verb plumbing.</td></tr><tr><td><code>0x81</code></td><td>Topic/href-style route through <code>server_call_topic_proc</code>.</td></tr><tr><td><code>0xA9</code></td><td>Top-level <code>0xDE</code> is rewritten to this message id before state dispatch. It validates a type/id and calls <code>sub_181470</code>, which is just <code>sub_16BB30(7, id)</code> plus <code>client_wait_deliver(..., 1)</code>. No direct proc call found here.</td></tr><tr><td><code>0xD1</code></td><td>Parses command text lines into a command/action resolver object and runs it through <code>sub_1A7260</code>.</td></tr><tr><td><code>0xD7</code></td><td>Large mouse/action parser. Builds click/mouse parameters, command text, target values, and calls <code>sub_1AAC00</code> when it has an action descriptor.</td></tr><tr><td><code>0xF5</code></td><td>Similar command-text path to <code>0xD1</code>, with extra parsing fields and command object flags.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Several of these cases store <code>server_tick_counter</code> (<code>0x42EEA0</code>) into <code>client+1064</code> and clear <code>client+1060</code>, which looks like a per-client “last action/message tick” record. It may help correlate client-message dispatch with the tick timeline, but it is not itself a duration store.</p></div>
+<div class="el-p"><p>No <code>TimeLib::Ticks()</code> calls were found in the mapped verb-like dispatch functions:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>server_dispatch_active_client_message</code></li>
+<li><span class="list-bullet"></span><code>server_dispatch_client_action_proc</code></li>
+<li><span class="list-bullet"></span><code>server_call_topic_proc</code></li>
+<li><span class="list-bullet"></span><code>server_process_verb_arg_result</code></li>
+<li><span class="list-bullet"></span><code>sub_1A7260</code></li>
+</ul></div>
+<div class="el-p"><p>The nearby <code>TimeLib::Ticks()</code> uses at <code>0x1D6D60</code> and <code>0x1D8970</code> are called from <code>send_maps_client</code>, and update send-map profiling counters. They do not appear to store verb/client-action durations.</p></div>
+<div class="el-h2"><h2 id="resolved-action--verb-proc-dispatch" data-heading="Resolved Action / Verb Proc Dispatch"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Resolved Action / Verb Proc Dispatch<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#resolved-action--verb-proc-dispatch" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>server_dispatch_client_action_proc</code> is the tightest mapped helper for turning resolved client action descriptors into DM proc calls.</p></div>
+<div class="el-p"><p>Key behavior:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Gets the active client and checks the client mob/source value at <code>client+124/128</code>.</li>
+<li><span class="list-bullet"></span>For descriptor types <code>0</code> and <code>1</code>, calls <code>CallByNameWithCallback_copy_args(client_value, proc_name_or_id, client as usr, no args)</code>.</li>
+<li><span class="list-bullet"></span>For descriptor type <code>2</code>, treats <code>a2+4</code> as a proc id, fetches the proc entry, validates accessibility with <code>sub_1E9770</code>, converts supplied arguments, and calls <code>CallByNameWithCallback_copy_args</code> with proc type/name from the proc metadata.</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>For descriptor type <code>7</code>, dispatches mouse/click-style proc ids. Confirmed named-call ids include the base action id from the descriptor plus additional calls for cached mouse state changes:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>one branch calls proc id <code>172</code> after updating <code>client+1116</code> cached target/params;</li>
+<li><span class="list-bullet"></span>one branch calls proc id <code>173</code> when the cached target changes;</li>
+<li><span class="list-bullet"></span>build <code>>= 500</code> can route one action to proc id <code>243</code>.</li>
+</ul>
+</li>
+<li><span class="list-bullet"></span>For descriptor types <code>3</code>, <code>4</code>, <code>5</code>, <code>6</code>, and <code>8</code>, it builds argument arrays and then calls <code>CallByNameWithCallback_copy_args</code> with action ids such as <code>9</code>, <code>10</code>, <code>144</code>, <code>145</code>, <code>172</code>, or <code>243</code> depending on the descriptor.</li>
+</ul></div>
+<div class="el-p"><p>This helper is a strong hook candidate for individual verb/click/mouse-like proc timing, because it is downstream of command parsing and upstream of named proc resolution. It will miss direct <code>0x3A</code> command and <code>0x81</code> Topic calls unless those are hooked separately or measured at the broader message-dispatch level.</p></div>
+<div class="el-h2"><h2 id="callbyname-resolution" data-heading="CallByName Resolution"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>CallByName Resolution<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#callbyname-resolution" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>resolve_proc_by_name</code> (<code>0x160540</code>, formerly <code>CallByName_resolve_proc_id</code>) resolves the target value and proc-name string id used by <code>CallByNameWithCallback_resolve_and_call</code> and <code>call_datum_proc_by_name</code>. What it reads and answers: <a href="../reference/symbols/functions#proc--call-dispatch" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > Proc / call dispatch</a>.</p></div>
+<div class="el-p"><p>Important helpers:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Address</th><th>Name</th><th>Notes</th></tr></thead><tbody><tr><td><code>0x160540</code></td><td><code>resolve_proc_by_name</code></td><td>Switches on target value tag and picks an object/type/global proc list to search.</td></tr><tr><td><code>0x1609D0</code></td><td><code>find_proc_id_in_proc_list_by_name</code></td><td>Searches a proc-list misc entry for a ProcEntry whose name string id matches the requested string id; falls back to basename string comparison after <code>/</code> separators.</td></tr><tr><td><code>0x160D60</code></td><td><code>resolve_proc_id_on_type_hierarchy</code></td><td>Walks parent types and/or global proc list to find the proc id.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>This matters for timing because <code>CallByNameWithCallback_copy_args</code> is not the final proc executor; it resolves a name first, then <code>call_proc_by_id</code> performs the actual <code>exec_proc</code> call.</p></div>
+<div class="el-h2"><h2 id="direct-proc-execution-route" data-heading="Direct Proc Execution Route"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Direct Proc Execution Route<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#direct-proc-execution-route" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>CallByNameWithCallback_copy_args</code> copies argument <code>Value</code> pairs into a temporary buffer, increments references, and calls <code>CallByNameWithCallback_resolve_and_call</code>.</p></div>
+<div class="el-p"><p><code>CallByNameWithCallback_resolve_and_call</code> resolves a named proc/verb and calls <code>call_proc_by_id</code> if a proc id is found.</p></div>
+<div class="el-p"><p>Evidence:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>It references <code>&quot;Missing proc type in CallByNameWithCallback()\n&quot;</code>.</li>
+<li><span class="list-bullet"></span>It references <code>&quot;undefined proc or verb %s/%s().\n&quot;</code>.</li>
+<li><span class="list-bullet"></span>It references <code>&quot;Cannot execute &quot;</code>.</li>
+<li><span class="list-bullet"></span>It calls resolver-like helpers such as <code>sub_160540</code>.</li>
+<li><span class="list-bullet"></span>If resolution succeeds, it calls <code>call_proc_by_id</code>.</li>
+<li><span class="list-bullet"></span>If resolution fails with a candidate list/alternate path, it calls <code>sub_1371E0</code>.</li>
+</ul></div>
+<div class="el-p"><p><code>call_proc_by_id</code> builds an execution context-like stack record and calls <code>exec_proc</code>.</p></div>
+<div class="el-p"><p>Evidence:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Direct call to <code>exec_proc</code> at <code>0x156A9F</code>.</li>
+<li><span class="list-bullet"></span>Increments refcounts for target/source values with <code>inc_ref_count</code>.</li>
+<li><span class="list-bullet"></span>Packs proc id, proc type, caller/user values, callback pointer, callback data, and argument buffer before calling <code>exec_proc</code>.</li>
+</ul></div>
+<div class="el-p"><p>Known direct callers of <code>call_proc_by_id</code> include:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Caller</th><th>Notes</th></tr></thead><tbody><tr><td><code>CallByNameWithCallback_resolve_and_call</code></td><td>Named proc/verb resolution path.</td></tr><tr><td><code>0x132840</code></td><td><code>call_datum_proc_by_name</code>.</td></tr><tr><td><code>0x133210</code></td><td>Not fully named here.</td></tr><tr><td><code>0x13DDB0</code></td><td>Recursive/internal call from <code>exec_proc</code>.</td></tr><tr><td><code>spawn_proc_dispatcher</code></td><td>-</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="prompt--verb-argument-helpers" data-heading="Prompt / Verb Argument Helpers"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Prompt / Verb Argument Helpers<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#prompt--verb-argument-helpers" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>server_process_verb_arg_result</code> (<code>0x19CAA0</code>) processes a selected or entered argument result. It is called from:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Caller</th><th>Notes</th></tr></thead><tbody><tr><td><code>0x19D5F0</code></td><td>Prompt/session state machine path.</td></tr><tr><td><code>0x19D9F0</code></td><td>Chooses a candidate prompt entry, may complete immediately or ask again.</td></tr><tr><td><code>0x19E390</code></td><td>Builds client prompt messages such as “Please enter…” and “Please make a selection.”</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>server_process_verb_arg_result</code> behavior:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Initializes a local result/value holder with <code>sub_1C6810</code>.</li>
+<li><span class="list-bullet"></span>If no argument descriptor is provided, frees and returns.</li>
+<li><span class="list-bullet"></span>For numeric direction-like values, maps direction bits and applies screen/orientation transforms.</li>
+<li><span class="list-bullet"></span>For descriptor type <code>2</code>, calls <code>sub_1A0D30</code> to convert an argument list.</li>
+<li><span class="list-bullet"></span>Checks <code>get_proc_array_entry(proc_id)</code> and tests flag <code>0x200</code> on proc metadata in one path.</li>
+<li><span class="list-bullet"></span>For text/string descriptor type <code>4</code>, builds message type <code>58</code> and sends it back through <code>server_dispatch_client_msg_by_state</code>.</li>
+<li><span class="list-bullet"></span>Calls <code>sub_1AAC00</code> when a result was produced.</li>
+</ul></div>
+<div class="el-p"><p><code>sub_1AAC00</code> is a queued action runner:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Appends an action descriptor to the client queue at <code>client+688</code>.</li>
+<li><span class="list-bullet"></span>Drains queued actions when conditions allow.</li>
+<li><span class="list-bullet"></span>Converts stored argument values into a temporary list.</li>
+<li><span class="list-bullet"></span>Calls <code>server_dispatch_client_action_proc</code> for each ready descriptor.</li>
+</ul></div>
+<div class="el-p"><p>This is likely part of BYOND’s built-in verb/prompt queue machinery, including the “instant verbs” and argument-prompt behavior mentioned in historical changelogs.</p></div>
+<div class="el-p"><p><code>sub_19E390</code> is the best current candidate for “prompt builder”:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Emits prompt message type <code>0xD5</code>.</li>
+<li><span class="list-bullet"></span><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Contains user-visible strings:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>&quot;Please enter a color.&quot;</code></li>
+<li><span class="list-bullet"></span><code>&quot;Please enter a number.&quot;</code></li>
+<li><span class="list-bullet"></span><code>&quot;Please enter some text.&quot;</code></li>
+<li><span class="list-bullet"></span><code>&quot;Please enter a password.&quot;</code></li>
+<li><span class="list-bullet"></span><code>&quot;Please enter a message.&quot;</code></li>
+<li><span class="list-bullet"></span><code>&quot;Please choose a file.&quot;</code></li>
+<li><span class="list-bullet"></span><code>&quot;Please make a selection.&quot;</code></li>
+</ul>
+</li>
+<li><span class="list-bullet"></span>Calls <code>server_process_verb_arg_result</code> in at least one path after local prompt/list setup.</li>
+</ul></div>
+<div class="el-h2"><h2 id="built-in-proc-name-table-note" data-heading="Built-In Proc Name Table Note"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Built-In Proc Name Table Note<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#built-in-proc-name-table-note" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>A static pointer table at <code>0x40AE00</code> contains many built-in DM names:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Table index</th><th>String</th></tr></thead><tbody><tr><td>12</td><td><code>Click</code></td></tr><tr><td>13</td><td><code>DblClick</code></td></tr><tr><td>14</td><td><code>MouseUp</code></td></tr><tr><td>15</td><td><code>MouseDown</code></td></tr><tr><td>16</td><td><code>MouseDrop</code></td></tr><tr><td>17</td><td><code>MouseDrag</code></td></tr><tr><td>20</td><td><code>MouseMove</code></td></tr><tr><td>49</td><td><code>Topic</code></td></tr><tr><td>61</td><td><code>Command</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Do not assume these table indices are the same as every numeric id passed to <code>CallByNameWithCallback_copy_args</code>. Some call sites pass numeric ids such as <code>126</code>, <code>172</code>, <code>173</code>, and <code>243</code> that need separate confirmation against runtime string/proc metadata.</p></div>
+<div class="el-h2"><h2 id="client-disconnectcleanup" data-heading="Client Disconnect/Cleanup"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Client Disconnect/Cleanup<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#client-disconnectcleanup" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>client_disconnect_and_cleanup</code> (<code>0x1C9250</code>) was confirmed not to be the verb executor.</p></div>
+<div class="el-p"><p>Behavior observed in decompilation:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Marks the client disconnected.</li>
+<li><span class="list-bullet"></span>Reports user disconnect.</li>
+<li><span class="list-bullet"></span>Frees client resources.</li>
+<li><span class="list-bullet"></span>Calls <code>erase_ref</code>.</li>
+<li><span class="list-bullet"></span>Decrements player count (<code>word_42C414</code>).</li>
+<li><span class="list-bullet"></span>May call <code>ShutdownWorld</code> depending on world/server conditions.</li>
+</ul></div>
+<div class="el-p"><p>It is reached from <code>server_dispatch_client_msg_by_state</code> when an unexpected message arrives for a state, or when normal-state default handling sees <code>client+0x10 == 0</code>.</p></div>
+<div class="el-h2"><h2 id="other-useful-findings" data-heading="Other Useful Findings"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Other Useful Findings<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#other-useful-findings" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>sub_161E80</code> references <code>&quot;/verb&quot;</code> and <code>&quot;/verb/&quot;</code>. It walks list-like values, detects <code>/verb</code> and <code>/proc</code> paths, iterates <code>byond_procdefs_len</code>, compares procdef paths, and appends matching proc ids to a list. This looks like proc/verb path expansion or discovery, not immediate execution.</p></div>
+<div class="el-p"><p><code>sub_100AD0</code> references <code>&quot;verbs not allowed here&quot;</code> and appears compiler/build-time oriented rather than live verb execution. It walks AST-like nodes and emits diagnostics such as <code>&quot;undefined proc&quot;</code> and <code>&quot;procs not allowed here&quot;</code>.</p></div>
+<div class="el-p"><p><code>sub_68ED0</code> references <code>&quot;Unrecognized or inaccessible verb: &quot;</code>, but the call graph and source breadcrumb context point to client-side verb command/UI handling, not the server-side execution path.</p></div>
+<div class="el-p"><p><code>sub_4DD50</code> references <code>&quot;command queue: irq_com=%p, verb=%hu\n&quot;</code> and source breadcrumb <code>libdung/client/Cmsg.cpp</code>; this is client-side command queue processing, not the server-side tick path.</p></div>
+<div class="el-h2"><h2 id="ida-names-applied" data-heading="IDA Names Applied"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>IDA Names Applied<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#ida-names-applied" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The following high-confidence names were applied and the database was saved:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Address</th><th>New name</th></tr></thead><tbody><tr><td>-</td><td><code>FlashLink_handle_net_message</code></td></tr><tr><td><code>0x1A0EC0</code></td><td><code>FlashLink_translate_net_message</code> (formerly <code>server_dispatch_net_message</code>)</td></tr><tr><td><code>0x1DEC70</code></td><td><code>server_dispatch_client_msg_by_state</code></td></tr><tr><td><code>0x1BA800</code></td><td><code>server_link_handle_msg</code></td></tr><tr><td><code>0x1D4AC0</code></td><td><code>server_handle_topic_message</code></td></tr><tr><td><code>0x2A4050</code></td><td><code>ClientSocket_recv_net_data</code></td></tr><tr><td><code>0x2A3200</code></td><td><code>socket_fd_read_callback</code></td></tr><tr><td><code>0x2B6A20</code></td><td><code>srvsock_accept_new_connection</code></td></tr><tr><td><code>0x2B6EE0</code></td><td><code>srvsock_accept_callback</code></td></tr><tr><td><code>0x2B6E80</code></td><td><code>srvsock_open_listen</code></td></tr><tr><td><code>0x2A2380</code></td><td><code>DungThreadTaskHandleNetMsg_ctor</code></td></tr><tr><td><code>0x2A3100</code></td><td><code>DungThreadTaskHandleNetMsg_execute</code></td></tr><tr><td><code>0x2A2950</code></td><td><code>DungThreadTaskHandleNetMsg_dtor</code></td></tr><tr><td><code>0x2960F0</code></td><td><code>DungThreadManager_ProcessCallbacks</code></td></tr><tr><td><code>0x1E9400</code></td><td><code>topic_reply_callback</code></td></tr><tr><td><code>0x1C9250</code></td><td><code>client_disconnect_and_cleanup</code></td></tr><tr><td><code>0x19CAA0</code></td><td><code>server_process_verb_arg_result</code></td></tr><tr><td>-</td><td><code>CallByNameWithCallback_copy_args</code></td></tr><tr><td>-</td><td><code>CallByNameWithCallback_resolve_and_call</code></td></tr><tr><td><code>0x19C030</code></td><td><code>FlashClientInfoEx_new</code></td></tr><tr><td>-</td><td><code>server_dispatch_active_client_message</code></td></tr><tr><td>-</td><td><code>server_call_topic_proc</code></td></tr><tr><td>-</td><td><code>server_dispatch_client_action_proc</code></td></tr><tr><td><code>0x42EEA0</code></td><td><code>server_tick_counter</code></td></tr><tr><td><code>0x42EE88</code></td><td><code>server_tick_start_ticks</code></td></tr><tr><td><code>0x42EEC8</code></td><td><code>main_thread_net_task_manager</code></td></tr><tr><td><code>0x160540</code></td><td><code>resolve_proc_by_name</code></td></tr><tr><td><code>0x1609D0</code></td><td><code>find_proc_id_in_proc_list_by_name</code></td></tr><tr><td><code>0x160D60</code></td><td><code>resolve_proc_id_on_type_hierarchy</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Function comments were also added for:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>FlashLink_translate_net_message</code></li>
+<li><span class="list-bullet"></span><code>CallByNameWithCallback_resolve_and_call</code></li>
+<li><span class="list-bullet"></span><code>call_proc_by_id</code></li>
+<li><span class="list-bullet"></span><code>server_dispatch_active_client_message</code></li>
+<li><span class="list-bullet"></span><code>server_call_topic_proc</code></li>
+<li><span class="list-bullet"></span><code>server_dispatch_client_action_proc</code></li>
+</ul></div>
+<div class="el-p"><p>Disassembly comments were also added at <code>server_tick+0x4DA</code> / <code>0x2293AA</code> for the post-<code>send_maps</code> callback drain hook window.</p></div>
+<div class="el-h2"><h2 id="working-model" data-heading="Working Model"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Working Model<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#working-model" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Model as read on 516.1669. The queue half (<code>DungThreadTaskHandleNetMsg</code>, the<br/>
+drain inside <code>server_tick</code>) is not how messages arrive on 516.1687 Windows under<br/>
+<code>dd.exe</code>; there <code>server_link_handle_msg</code> is called straight from the socket event<br/>
+on the game thread. See <a href="../vm/verb_execution#when-worldtopic-runs-5161687-windows" class="internal internal-link alias" data-slug="vm/verb_execution">vm/verb_execution.md > When world.Topic runs (516.1687 Windows)</a>.</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>FD_READ</span></span>
+<span data-line><span>	-> socket_fd_read_callback</span></span>
+<span data-line><span>		-> ClientSocket_recv_net_data</span></span>
+<span data-line><span>			-> server_link_handle_msg</span></span>
+<span data-line><span>				-> queue DungThreadTaskHandleNetMsg if not main thread</span></span>
+<span data-line> </span>
+<span data-line><span>server_tick</span></span>
+<span data-line><span>	-> send_maps</span></span>
+<span data-line><span>	-> DungThreadManager_ProcessCallbacks</span></span>
+<span data-line><span>		-> DungThreadTaskHandleNetMsg_execute</span></span>
+<span data-line><span>			-> server_link_handle_msg</span></span>
+<span data-line><span>				-> server_dispatch_client_msg_by_state</span></span>
+<span data-line><span>					-> state 0: packet 0x83 Topic handling</span></span>
+<span data-line><span>					-> active state 2 message handling</span></span>
+<span data-line><span>						-> server_dispatch_active_client_message</span></span>
+<span data-line><span>							-> message 0x3A text command -> CallByNameWithCallback</span></span>
+<span data-line><span>							-> message 0x81 Topic/href -> server_call_topic_proc -> CallByNameWithCallback</span></span>
+<span data-line><span>							-> command/mouse/prompt action -> server_dispatch_client_action_proc -> CallByNameWithCallback</span></span></code></pre></figure></div>
+<div class="el-p"><p>Separately confirmed proc execution route:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>CallByNameWithCallback_copy_args</span></span>
+<span data-line><span>	-> CallByNameWithCallback_resolve_and_call</span></span>
+<span data-line><span>		-> call_proc_by_id</span></span>
+<span data-line><span>			-> exec_proc</span></span></code></pre></figure></div>
+<div class="el-h2"><h2 id="open-questions--next-steps" data-heading="Open Questions / Next Steps"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Open Questions / Next Steps<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#open-questions--next-steps" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The next useful steps are to turn the mapped routes into practical hook choices:</p></div>
+<div class="el-ol"><ol>
+<li><span class="list-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Decide measurement granularity:
+<ul class="has-list-bullet">
+<li><span class="list-bullet"></span>total post-map callback drain: hook <code>server_tick</code> around <code>0x2293AA</code>. Under <code>dd.exe</code> on 516.1687 that drain carries no network messages, so it would time nothing a client sent; whether 516.1669 differs is unverified;</li>
+<li><span class="list-bullet"></span>per network message/action: hook <code>server_dispatch_active_client_message</code>;</li>
+<li><span class="list-bullet"></span>per resolved verb/click/mouse proc: hook <code>server_dispatch_client_action_proc</code> plus direct <code>0x3A</code> and <code>0x81</code> routes;</li>
+<li><span class="list-bullet"></span>every proc with later filtering: hook <code>call_proc_by_id</code> or <code>exec_proc</code>.</li>
+</ul>
+</li>
+<li>Follow <code>sub_19D5F0</code>, <code>sub_19D9F0</code>, <code>sub_19E390</code>, <code>sub_1A7260</code>, and <code>sub_1AAC00</code> with better local names and struct guesses.</li>
+<li>Identify the numeric proc/action ids used by <code>CallByNameWithCallback_copy_args</code>, especially <code>35</code>, <code>126</code>, <code>172</code>, <code>173</code>, <code>243</code>, and the mouse ids <code>9</code>, <code>10</code>, <code>144</code>, <code>145</code>.</li>
+<li>Verify in a live or instrumented build whether message <code>0x3A</code>, <code>0x81</code>, and <code>server_dispatch_client_action_proc</code> cover the exact TG verbs, Topic, TGUI, and Click paths needed by <a href="../resources/smooth_movement_5_4" class="internal internal-link broken" data-slug="resources/smooth_movement_5_4">smooth_movement_5_4.md</a>.</li>
+</ol></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#context" data-for="context">Context</a></li><li class="depth-0"><a href="#main-conclusion" data-for="main-conclusion">Main Conclusion</a></li><li class="depth-0"><a href="#network-to-message-path" data-for="network-to-message-path">Network-To-Message Path</a></li><li class="depth-1"><a href="#socket-event-dispatch" data-for="socket-event-dispatch">Socket event dispatch</a></li><li class="depth-1"><a href="#accept-and-socket-setup" data-for="accept-and-socket-setup">Accept and socket setup</a></li><li class="depth-1"><a href="#read-callback" data-for="read-callback">Read callback</a></li><li class="depth-1"><a href="#packet-parser" data-for="packet-parser">Packet parser</a></li><li class="depth-0"><a href="#flashlink-and-main-thread-handoff" data-for="flashlink-and-main-thread-handoff">FlashLink And Main-Thread Handoff</a></li><li class="depth-0"><a href="#class-identification" data-for="class-identification">Class Identification</a></li><li class="depth-0"><a href="#server-message-dispatch" data-for="server-message-dispatch">Server Message Dispatch</a></li><li class="depth-1"><a href="#packet-type-0x73" data-for="packet-type-0x73">Packet type 0x73</a></li><li class="depth-0"><a href="#secondary-client-dispatcher" data-for="secondary-client-dispatcher">Secondary Client Dispatcher</a></li><li class="depth-0"><a href="#topic-path" data-for="topic-path">Topic Path</a></li><li class="depth-0"><a href="#when-worldtopic-runs-5161687-windows" data-for="when-worldtopic-runs-5161687-windows">When world.Topic runs (516.1687 Windows)</a></li><li class="depth-1"><a href="#call-chain" data-for="call-chain">Call chain</a></li><li class="depth-1"><a href="#if-topic-sleeps" data-for="if-topic-sleeps">If Topic() sleeps</a></li><li class="depth-1"><a href="#where-it-sits-in-the-server-loop" data-for="where-it-sits-in-the-server-loop">Where it sits in the server loop</a></li><li class="depth-1"><a href="#the-same-loop-on-linux-5161687" data-for="the-same-loop-on-linux-5161687">The same loop on Linux (516.1687)</a></li><li class="depth-1"><a href="#server_tick-order" data-for="server_tick-order">server_tick order</a></li><li class="depth-1"><a href="#throttling" data-for="throttling">Throttling</a></li><li class="depth-0"><a href="#active-client-message-dispatcher" data-for="active-client-message-dispatcher">Active Client Message Dispatcher</a></li><li class="depth-0"><a href="#resolved-action--verb-proc-dispatch" data-for="resolved-action--verb-proc-dispatch">Resolved Action / Verb Proc Dispatch</a></li><li class="depth-0"><a href="#callbyname-resolution" data-for="callbyname-resolution">CallByName Resolution</a></li><li class="depth-0"><a href="#direct-proc-execution-route" data-for="direct-proc-execution-route">Direct Proc Execution Route</a></li><li class="depth-0"><a href="#prompt--verb-argument-helpers" data-for="prompt--verb-argument-helpers">Prompt / Verb Argument Helpers</a></li><li class="depth-0"><a href="#built-in-proc-name-table-note" data-for="built-in-proc-name-table-note">Built-In Proc Name Table Note</a></li><li class="depth-0"><a href="#client-disconnectcleanup" data-for="client-disconnectcleanup">Client Disconnect/Cleanup</a></li><li class="depth-0"><a href="#other-useful-findings" data-for="other-useful-findings">Other Useful Findings</a></li><li class="depth-0"><a href="#ida-names-applied" data-for="ida-names-applied">IDA Names Applied</a></li><li class="depth-0"><a href="#working-model" data-for="working-model">Working Model</a></li><li class="depth-0"><a href="#open-questions--next-steps" data-for="open-questions--next-steps">Open Questions / Next Steps</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../vm/readme" class="internal">VM - DreamMaker Virtual Machine Architecture</a></li><li><a href="../vm/engine_overview_500_1205" class="internal">How the BYOND server works, read from the 2013 build with names</a></li><li><a href="../vm/verb_execution" class="internal">BYOND 516.1669 Verb Execution Investigation</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

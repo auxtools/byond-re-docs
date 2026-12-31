@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Global Symbols</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Global Symbols"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-18T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Global Symbols"/><meta name="twitter:description" content="Same rules as functions.md: cite by name, not address."/><meta property="og:description" content="Same rules as functions.md: cite by name, not address."/><meta property="og:image:alt" content="Same rules as functions.md: cite by name, not address."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/symbols/globals"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/symbols/globals"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/symbols/globals"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Same rules as functions.md: cite by name, not address."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/symbols/globals" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-66" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-66" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/symbols/">symbols</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Global Symbols</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Global Symbols</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-18</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/execution_context" class="internal internal-link note-properties-link">reference/structs/execution_context.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../profiling/send_maps_architecture" class="internal internal-link note-properties-link">profiling/send_maps_architecture.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-18T00:00:00.000Z">Dec 18, 2026</time><span>45 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Same rules as <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>: cite by name, not address.</p></div>
+<div class="el-h2"><h2 id="vm-execution-state" data-heading="VM execution state"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>VM execution state<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#vm-execution-state" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>516.1669 L</th><th>type</th><th>notes</th></tr></thead><tbody><tr><td><code>current_execution_context</code></td><td>0x42B2EC</td><td><code>0x7EFAB4</code></td><td><code>*mut ExecutionContext</code></td><td>Active proc’s context</td></tr><tr><td><code>call_depth_counter</code></td><td><code>0x40B3C4</code></td><td><code>0x7E7AA4</code></td><td><code>u16</code></td><td>Recursion budget: starts at 200 (Windows) / 400 (Linux) in <code>.data</code> on 1687, decremented at <code>exec_proc</code> entry, incremented at exit, +50 around <code>spawn_proc_dispatcher</code>. Entry raises “Maximum recursion level reached” when the decrement lands on 0, unless bit 2 of the VM flags (<code>world.loop_checks = 0</code>) is set. byond_scan recipe <code>call_depth_counter</code> (1687: W <code>0x40E3C4</code>, L <code>0x7F3AA4</code>); dmeow counts compiled frames against it</td></tr><tr><td><code>proc_queue_head</code></td><td><code>0x42B2D8</code></td><td><code>0x7EFACC</code></td><td><code>*mut u8</code></td><td><code>HardCodedProcState *</code> (no IDA type for it yet). Top of a stack of objects that native code pushes while it runs DM-visible work: a built-in proc’s <code>usr</code>/<code>src</code>/arguments, a <code>Move()</code> in progress, <code>New()</code>/<code>Del()</code> of a hard-coded type. Each lives in its pusher’s C stack frame and is popped on return, so it never holds a parked proc. <code>next</code> at <code>+0x14</code>; virtual slots on Windows are [0] destructor, [1] erase notify, [2] size, one later on Linux (two destructors). <code>erase_ref</code> calls the head’s notify, which nulls matching Values and passes the call on down the list. <code>exec_proc</code> saves it on entry and restores it on its exception and yield paths. <code>0x1042E390</code> @1687 W, <code>0x7FBACC</code> @1687 L. Class table: <a href="../../memory/get_server_mem_usage_analysis" class="internal internal-link" data-slug="memory/get_server_mem_usage_analysis">get_server_mem_usage_analysis.md</a></td></tr><tr><td><code>pending_nested_proc_count</code></td><td><code>0x42B2F0</code></td><td><code>0x7EFAB0</code></td><td><code>u32</code></td><td>How many native <code>exec_proc</code> frames still have to unwind because the proc chain suspended. The interpreter tests it after <strong>every</strong> <code>call_proc_by_id</code> return, at ~30 sites (<code>0x14877D</code>, <code>0x148958</code>, <code>0x14C1AA</code>, <code>0x13E019</code>, <code>0x153706</code>, …): non-zero means decrement and end this frame too. Raised once per caller frame by <code>snapshot_proc_with_optional_callers</code> (<code>0x1553A0</code>, at <code>0x15541C</code>) and once per own frame by the blocking builtins (<code>input</code>, <code>shell</code>, client prompts). <code>sleep()</code> itself (<code>0x1772D0</code>) does <strong>not</strong> raise it - it snapshots, requeues and jumps straight to <code>end_handler</code>, and the accounting still balances. <strong>A JIT must mirror this check</strong>: skip it and a compiled frame keeps running when BYOND expected it to unwind - dmeow reads it after every call and permanently refuses to compile any proc it catches this way (see <a href="../../history/dmeow_roadmap_2026_08_29" class="internal internal-link broken" data-slug="history/dmeow_roadmap_2026_08_29">dmeow_roadmap_2026_08_29.md</a> § 6). It stays 0 when a <code>set waitfor = 0</code> callee sleeps, because the caller walk stops at the <code>wait_for</code> bit test (<code>0x155410</code>) before the increment; <strong>that is correct rather than a gap</strong> - such a call returns the moment the callee sleeps, so the caller is never suspended and has no continuation to lose. Measured in dmeow’s DM suite 2026-08-26: a compiled caller and an interpreted one both return the same answer for that shape. Resolved at runtime by <code>byond_scan</code> on both platforms (<code>windows::JIT_CATALOG</code> 1669..=1687, <code>linux::JIT_CATALOG</code> 1669..=1687), anchored on the increment in the snapshot walk with a second witness in the blocking-builtin dispatcher. On every verified build it sits at <code>current_execution_context + 4</code> on Windows and <code>current_execution_context - 4</code> on Linux, which is the cross-check that the operand index is right. The Linux mask has no 1659/1664 rows because GCC compiles that whole function differently there. <strong>The <code>1669-linux</code> IDA database calls this global <code>suspended_procs</code></strong> - unrelated to the three <code>suspended_procs_*</code> recipes. Windows 516.1669, Linux 516.1669</td></tr><tr><td><code>dm_exception_pending</code></td><td><code>0x42A882</code></td><td><code>0x7EFAAC</code></td><td><code>u8</code></td><td>1 while a DM runtime error is on its way to a <code>try</code> in some frame further up. <code>exec_proc</code>’s <code>DMException</code> catch handler sets it (with the exception value into the pair below) when the frame has no catch of its own and an ancestor walk finds one, then returns normally - so a callee’s error comes back to its caller as an ordinary return. The walk starts at the erroring frame, follows <code>EC+0x04</code>, and stops at a frame whose <code>ProcInstance+0x04</code> has bit <code>0x10</code>. Only <code>exec_proc</code> reads it: 30 sites, each right after a nested call returns, each clearing it and re-throwing into its own frame’s catch handler, which runs the catch or sets it again and ends the frame. <code>call_proc_by_id</code> never reads it, <strong>so a JIT must</strong>: dmeow reads it after every call that can run DM code and ends the frame the way the interpreter would. With no <code>try</code> anywhere it is never set. 516.1687: Windows <code>0x42D93A</code>, Linux <code>0x7FBAAC</code> (read 2026-09-10). Resolved at runtime by <code>byond_scan</code> on both platforms (<code>windows::JIT_CATALOG</code> 1669..=1687, <code>linux::JIT_CATALOG</code> 1659..=1687), anchored on the one store of 1</td></tr><tr><td><code>pending_dm_exception_tag</code> / <code>_data</code></td><td><code>0x42B2F4</code> / <code>0x42B2F8</code></td><td>-</td><td><code>u32</code>/<code>u32</code></td><td>Pending <code>DMException</code> value. 516.1687: Windows <code>0x42E3AC</code> / <code>0x42E3B0</code>, Linux <code>0x7FBAA4</code> / <code>0x7FBAA8</code> - Linux writes the pair with one 8-byte <code>movq</code></td></tr><tr><td><code>loop_checks</code></td><td><code>0x40BD6C</code></td><td><code>0x7E7A84</code></td><td><code>u32</code></td><td><code>world.loop_checks</code> - the per-proc infinite-loop budget. <code>clone_proc_context_snapshot</code> seeds EC+0x6C (<code>loop_count</code>) from it; the guard fires when that counter reaches zero. Anything hand-building an EC must mirror this or the resumed proc trips “Infinite loop suspected” almost immediately. Resolved at runtime by <code>byond_scan</code> on both platforms (<code>windows::JIT_CATALOG</code>, <code>linux::JIT_CATALOG</code>). The Windows recipe is bounded to 1669+ because its mask ends in the <code>mov [edi+6Ch], eax</code> that only exists in the post-1668 EC layout; the Linux one has no such floor, because Linux’s EC is 148 bytes rather than 152 and its <code>loop_count</code> sits at EC+0x68, which is present back to 1659. Linux 516.1669 is <code>0x7E7A84</code> (<code>0x7F1A84</code> @1675/1681/1684/1685), read in the Linux <code>clone_proc_context_snapshot</code> at <code>0x370A70</code> - see <a href="../../reference/structs/execution_context#linux-evidence-5161681" class="internal internal-link alias" data-slug="reference/structs/execution_context">reference/structs/execution_context.md > Linux evidence, 516.1681</a>. On all ten Linux builds checked (1659..=1687) it sits at exactly <code>obj_type_table - 0x4614</code>, which is the cross-check that the recipe’s operand index is right.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Two globals read on 516.1690 (<code>ida-static</code>):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1690 W</th><th>516.1690 L</th><th>type</th><th>notes</th></tr></thead><tbody><tr><td><code>value_tag_base_kind</code></td><td><code>0x431AA0</code></td><td><code>0x7FA2C0</code></td><td><code>u8</code></td><td>256 entries, one per tag. Maps a Value tag to the tag of the object it belongs to: identity for most tags, and a derived tag to its owner’s kind, such as <code>0x18</code> (turf contents) to 1 (turf), <code>0x1C</code> to 2 (obj), <code>0x17</code> to 3 (mob). Filled at startup (<code>0x33B170</code> L), so the file holds zeroes. Present on 516.1689 too (<code>0x7F82C0</code> L). <code>turf_id_in_bounds</code> reads it from 516.1690, <code>ByondValue_DecRef</code> and the JSON code before that</td></tr><tr><td><code>format_text_depth</code></td><td><code>0x42FEB4</code></td><td><code>0x7FCE88</code></td><td><code>u32</code></td><td>How many <code>format_text</code> calls are running. <code>format_text</code> and <code>ref_text</code> add 1 on entry and take 1 on every exit, the exception path included. New on 516.1690, with the fix for <code>ref()</code> text lingering in the formatting buffer</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="object--instance-tables" data-heading="Object / instance tables"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Object / instance tables<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#object--instance-tables" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>These table pointers (+ the type, string, global-var tables below) are resolved<br/>
+at runtime by <code>datum-refscanner</code>/<code>byond_scan</code>, not hardcoded - Windows<br/>
+516.1669..=1694 and Linux 516.1659..=1694. The <code>516.1675 L</code> values here are the<br/>
+pinned Linux reference; the recipes live in byond-runtime’s <code>crates/byond-catalog/src/</code><br/>
+and their per-build RVAs in<br/>
+byond-runtime’s <code>crates/byond-catalog/examples/verify_recipes/expectations.rs</code>. See<br/>
+<a href="../../anchoring/runtime_scanner" class="internal internal-link" data-slug="anchoring/runtime_scanner">runtime_scanner.md</a>.<br/>
+Counts sit at <code>ptr+4</code> on Windows, <code>ptr-4</code> on Linux (opposite struct order).</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>516.1675 L</th><th>516.1669 L</th><th>notes</th></tr></thead><tbody><tr><td><code>datum_table_ptr</code></td><td><code>0x42DAF8</code></td><td><code>0x7F6168</code></td><td>-</td><td><code>**Datum</code></td></tr><tr><td><code>datum_table_count</code></td><td><code>0x42DAFC</code></td><td><code>0x7F6164</code></td><td>-</td><td><code>u32</code></td></tr><tr><td><code>atom_a_table_ptr</code> (obj)</td><td><code>0x42DAE8</code></td><td><code>0x7F6178</code></td><td>-</td><td><code>**Obj</code></td></tr><tr><td><code>atom_a_table_count</code></td><td><code>0x42DAEC</code></td><td><code>0x7F6174</code></td><td>-</td><td><code>u32</code></td></tr><tr><td><code>atom_b_table_ptr</code> (mob)</td><td><code>0x42DAE0</code></td><td><code>0x7F6180</code></td><td>-</td><td><code>**Mob</code></td></tr><tr><td><code>atom_b_table_count</code></td><td><code>0x42DAE4</code></td><td><code>0x7F617C</code></td><td>-</td><td><code>u32</code></td></tr><tr><td><code>image_table_ptr</code></td><td><code>0x42DAAC</code></td><td><code>0x7F6270</code></td><td>-</td><td><code>**Image</code></td></tr><tr><td><code>image_table_count</code></td><td><code>0x42DAB0</code></td><td><code>0x7F626C</code></td><td>-</td><td><code>u32</code></td></tr><tr><td><code>area_table_ptr</code></td><td><code>0x42DAF0</code></td><td><code>0x7F6170</code></td><td>-</td><td><code>**Area</code>; area-instance table</td></tr><tr><td><code>area_table_count</code></td><td><code>0x42DAF4</code></td><td><code>0x7F616C</code></td><td>-</td><td><code>u32</code></td></tr><tr><td><code>list_table_ptr</code></td><td><code>0x42DC0C</code></td><td><code>0x7F6284</code></td><td>-</td><td><code>**RawList</code></td></tr><tr><td><code>list_table_count</code></td><td><code>0x42DC10</code></td><td><code>0x7F6280</code></td><td>-</td><td><code>u32</code></td></tr><tr><td><code>scratch_list_ptr</code></td><td><code>0x42DC14</code></td><td>-</td><td>-</td><td><code>*RawList</code>; the shared scratch list, which is list id 0. One for the whole process: the world-load function (<code>0x2282C0</code> on 516.1687 W) calls <code>create_list(0)</code>, stores <code>list_table_ptr[0]</code> here, and takes one reference on the list value so it is never freed. That store is the only write. <code>Range</code>, <code>ORange</code>, the <code>view</code>/<code>block</code> family, <code>NewListTarget</code> and the exported <code>Byond_Block</code> empty the list through this pointer, refill it, and (the opcodes) push a list value with the id hardcoded to 0, so the contents last only until the next of them runs, in any proc (<a href="../../reference/vm/dmasm_spec#the-shared-scratch-list" class="internal internal-link alias" data-slug="reference/vm/dmasm_spec">reference/vm/dmasm_spec.md > The shared scratch list</a>). The 1669 address was read off the <code>Range</code> handler only; the rest was read on 516.1687 (2026-10-05). The Linux <code>-</code> cells are not yet read, not absent</td></tr><tr><td><code>client_table_ptr</code> / <code>gc_tracked_ref_array</code></td><td><code>0x42C40C</code></td><td><code>0x7FA0BC</code></td><td><code>0x7F00BC</code></td><td><code>**Client</code>; the client connection array. <code>gc_tracked_ref_array</code> is the historical spelling - it holds client objects, not GC roots</td></tr><tr><td><code>client_table_count</code> / <code>gc_tracked_ref_count</code></td><td><code>0x42C410</code></td><td><code>0x7FA0B8</code></td><td><code>0x7F00B8</code></td><td><code>u32</code> on Win, <strong><code>u16</code> on Lin</strong></td></tr><tr><td><code>alist_table_ptr</code></td><td><code>0x42DC18</code></td><td><code>0x7F6278</code></td><td><code>0x7EC278</code></td><td><code>**u8</code>; the <code>/alist</code> table, a <strong>separate id space</strong> from <code>list_table_ptr</code>. Each live slot points at its own <code>malloc(8)</code> record: <code>+0</code> assoc BST root, <code>+4</code> initialized to 1 (<strong>purpose unconfirmed</strong> - consistent with a refcount and passed to <code>erase_ref</code>, but that parameter was not chased). A free slot is NULL - the free-id stack is a different structure (<code>0x42DCB4</code>/<code>B8</code>/<code>BC</code> @1669). All of that re-read on 516.1687 (2026-09-02) and unchanged: id allocator Win <code>0x211600</code> / Lin <code>0x2EC4F0</code>, and the shared <code>/list</code>+<code>/alist</code> assoc-root accessor Win <code>0x1FF290</code> / Lin <code>0x2EC390</code> returns <code>*record</code> for tag <code>0x55</code> against <code>list[+4]</code> for tag <code>0x0F</code>, which is what makes <code>+0</code> the BST root</td></tr><tr><td><code>alist_table_count</code></td><td><code>0x42DC1C</code></td><td><code>0x7F6274</code></td><td><code>0x7EC274</code></td><td><code>u32</code>. Note the Linux pair is in the opposite order, per the usual <code>COUNT_DELTA = -4</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Globals read on exactly 516.1687, both platforms. The image and cell rows come<br/>
+from the image cleanup work:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1687 W</th><th>516.1687 L</th><th>notes</th></tr></thead><tbody><tr><td><code>scratch_list_ptr</code></td><td><code>0x430CC8</code></td><td><code>0x7F827C</code></td><td><code>*RawList</code>. Windows 516.1688 is also <code>0x430CC8</code>. Linux read off <code>Byond_Block</code> only</td></tr><tr><td><code>list_table_ptr</code></td><td><code>0x430CB4</code></td><td><code>0x7F8284</code></td><td><code>**RawList</code></td></tr><tr><td><code>list_table_count</code></td><td><code>0x430CBC</code></td><td><code>0x7F8280</code></td><td><code>u32</code>. The one table whose count is not adjacent on Windows 1686 to 1688: 8 bytes after the pointer, not 4. Windows 516.1689 puts it back at 4 (<code>0x431CB8</code> for a table at <code>0x431CB4</code>) (<a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>). Linux keeps <code>ptr - 4</code>. <code>get_list_by_id</code> bounds-checks against it</td></tr><tr><td><code>type_proc_name_maps</code></td><td><code>0x430BD0</code></td><td><code>0x7F8090</code></td><td>per-type proc-name maps, 8 bytes per type id, all built during world load by <code>build_type_proc_name_map</code> (516.1687 W and L); <code>get_type_proc_name_map</code> only indexes it. On 516.1687 L the only code that touches it is the builder, the getter, <code>world_free_tables</code> and the <code>.dmb</code> loader (every reference checked; it is the dword before <code>obj_type_count</code> at <code>0x7F8094</code>). How <code>operator&quot;&quot;()</code> is found for text conversion</td></tr><tr><td><code>list_id_freelist</code></td><td><code>0x430D60</code></td><td><code>0x7F8118</code></td><td><code>*mut u32</code>, the stack of freed list ids. <code>list_free</code> pushes, <code>create_list</code> pops the newest. Grows 1024 entries at a time</td></tr><tr><td><code>list_id_freelist_count</code></td><td><code>0x430D64</code></td><td><code>0x7F8114</code></td><td><code>u32</code></td></tr><tr><td><code>list_id_freelist_capacity</code></td><td><code>0x430D68</code></td><td><code>0x7F8110</code></td><td><code>u32</code></td></tr><tr><td><code>small_buffer_pool_head</code></td><td><code>0x430A58</code></td><td><code>0x7F7F30</code></td><td>Newest free record of the small-buffer pool, linked through record <code>+12</code>. A <code>/list</code> takes its first vector from here and <code>list_free</code> puts it back; other containers share the pool (<a href="../../reference/structs/lists#the-small-buffer-pool" class="internal internal-link alias" data-slug="reference/structs/lists">reference/structs/lists.md > The small-buffer pool</a>)</td></tr><tr><td><code>small_buffer_pool_count</code></td><td><code>0x430A5C</code></td><td><code>0x7F7F2C</code></td><td><code>u32</code>, capped at 256</td></tr><tr><td><code>assoc_node_cache_head</code></td><td><code>0x42D770</code></td><td><code>0x7FC11C</code></td><td>Newest freed assoc node, linked through node <code>+0x14</code>. One cache for every <code>/list</code> and <code>/alist</code> tree, game thread only</td></tr><tr><td><code>assoc_node_cache_count</code></td><td><code>0x42D774</code></td><td><code>0x7FC118</code></td><td><code>u32</code>, capped at 4096</td></tr><tr><td><code>list_assoc_pending_pool</code></td><td><code>0x42D924</code></td><td><code>0x7FB908</code></td><td>Nodes the list operators and <code>values_cut_*</code> took out of a <code>/list</code> tree, linked through <code>+0x10</code>, freed at the end of the same builtin</td></tr><tr><td><code>alist_assoc_pending_pool</code></td><td><code>0x42D928</code></td><td><code>0x7FB904</code></td><td>The same for <code>/alist</code> nodes; its drain releases the key too</td></tr><tr><td><code>assoc_pending_drain_guard</code></td><td><code>0x42D938</code></td><td><code>0x7FAEC0</code></td><td><code>u8</code>, set while the two pools drain so a release that reenters does not drain again</td></tr><tr><td><code>image_table_ptr</code></td><td><code>0x430B64</code></td><td><code>0x7F8270</code></td><td><code>**Image</code></td></tr><tr><td><code>image_table_count</code></td><td><code>0x430B68</code></td><td><code>0x7F826C</code></td><td><code>u32</code></td></tr><tr><td><code>image_tracking_cell_flags</code></td><td><code>0x430B7C</code></td><td><code>0x7F8244</code></td><td><code>*u8</code>, one byte per map cell</td></tr><tr><td><code>map_cell_count</code></td><td><code>0x430B80</code></td><td><code>0x7F81D0</code></td><td><code>u32</code></td></tr><tr><td><code>cell_image_tracking_buckets</code></td><td><code>0x431E58</code></td><td><code>0x7F86DC</code></td><td><code>**CellTrackingNode</code></td></tr><tr><td><code>cell_hash_bucket_mask</code></td><td><code>0x431E68</code></td><td><code>0x7F86CC</code></td><td><code>u32</code>; lookups use its low 16 bits</td></tr><tr><td><code>broadcast_message</code></td><td><code>0x42F518</code></td><td><code>0x7F9760</code></td><td>The message object world-wide sends build into: <code>u16</code> type <code>+0</code>, <code>u32</code> length <code>+4</code>, data pointer <code>+0x0C</code> (157 code references W). <code>flick_build_message</code> builds type 108 in it. Resolved by <code>byond_scan</code> (<code>RECORDER_CATALOG</code>); per-build RVAs in <code>expectations.rs</code></td></tr><tr><td><code>vis_contents_revision_counter</code></td><td><code>0x431E90</code></td><td><code>0x7F83C0</code></td><td><code>u16</code>, the source of every <code>vis_contents</code> revision <code>vis_contents_notify</code> writes; one counter for every holder kind, going from <code>0xFFFF</code> back to 1, never 0</td></tr><tr><td><code>byond_miscs</code></td><td><code>0x430C00</code></td><td><code>0x7F8058</code></td><td><code>**mut Misc_V2</code>. Resolved at runtime by <code>byond_scan</code>’s <code>JIT_CATALOG</code> off the <code>misc_dec_ref</code> mask; per-build RVAs 1659..=1694 in <code>expectations.rs</code></td></tr><tr><td><code>byond_miscs_len</code></td><td><code>0x430C04</code></td><td><code>0x7F8054</code></td><td><code>u32</code>, at the usual <code>COUNT_DELTA</code> from <code>byond_miscs</code></td></tr><tr><td><code>filter_handle_table</code></td><td><code>0x430DB0</code></td><td><code>0x7F7FFC</code></td><td><code>**FilterHandle</code>, the 20-byte records a tag <code>0x53</code> Value indexes (<a href="../../reference/structs/appearance#a-filter-as-a-value" class="internal internal-link alias" data-slug="reference/structs/appearance">reference/structs/appearance.md > A filter as a Value</a>). Read off <code>filter_list_add_value</code>. The scan recipe <code>filter_handle_table</code> finds it through the realloc that grows it in <code>filter_handle_new</code>, on every local build (Windows 1669..=1694, Linux 1659..=1694); the count is not scanned, dmeow adds 4 on Windows and subtracts 4 on Linux</td></tr><tr><td><code>filter_handle_table_count</code></td><td><code>0x430DB4</code></td><td><code>0x7F7FF8</code></td><td><code>u32</code></td></tr><tr><td><code>binary_object_table</code></td><td><code>0x430D18</code></td><td><code>0x7F8160</code></td><td><code>**BinaryObject</code>, what a tag <code>0x45</code> Value indexes; the kind sits at <code>+8</code> (10 is a filter, its record pointer at <code>+12</code>)</td></tr><tr><td><code>binary_object_table_count</code></td><td><code>0x430D1C</code></td><td><code>0x7F815C</code></td><td><code>u32</code></td></tr><tr><td><code>static_string_slab</code></td><td><code>0x430BF8</code></td><td><code>0x7F8068</code></td><td><code>*mut StringEntry</code>; <code>.dmb</code>-loaded string slab. Read in <code>world_free_tables</code> (<code>0x1FC0E0</code> W / <code>0x335D30</code> L)</td></tr><tr><td><code>static_string_count</code></td><td><code>0x430BFC</code></td><td><code>0x7F8064</code></td><td><code>u32</code>; count of slab-backed <code>.dmb</code> strings</td></tr><tr><td><code>static_misc_slab</code></td><td><code>0x430C08</code></td><td><code>0x7F8050</code></td><td><code>*mut Misc_V2</code>; <code>.dmb</code>-loaded misc slab</td></tr><tr><td><code>static_misc_count</code></td><td><code>0x430C0C</code></td><td><code>0x7F804C</code></td><td><code>u32</code>; count of slab-backed <code>.dmb</code> miscs</td></tr><tr><td><code>proc_profile_table</code></td><td><code>0x430C18</code></td><td><code>0x7F8010</code></td><td><code>*mut ProcStats</code>; 40 B/entry, parallel to <code>byond_procdefs</code>. Read in <code>sub_10226C50</code> W and <code>sub_2E4470</code> L</td></tr><tr><td><code>map_repop_table</code></td><td><code>0x430C24</code></td><td><code>0x7F8004</code></td><td>Array of 16-byte compiled-map atom / repop records (<code>world.Repop()</code> in <code>sub_101F95A0</code> W / <code>sub_3383A0</code> L)</td></tr><tr><td><code>map_repop_count</code></td><td><code>0x430C28</code></td><td><code>0x7F8000</code></td><td><code>u32</code>; count of entries in <code>map_repop_table</code> (adjacent at <code>+4</code> on 1687 W, unlike <code>+8</code> on 1669 W)</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Per-build RVAs for <code>turf_var_table</code>, <code>cell_hash_bucket_mask</code>,<br/>
+<code>cell_hash_bucket_count</code>, <code>alist_table_ptr</code> and <code>alist_table_count</code> are in<br/>
+byond-runtime’s <code>crates/byond-catalog/examples/verify_recipes/expectations.rs</code> - Windows<br/>
+1659..=1694 and Linux 1659..=1694 - and all five resolve at runtime through<br/>
+<code>byond_scan</code>’s <code>CENSUS_CATALOG</code>.</p></div>
+<div class="el-p"><p><strong>The Linux recipes anchor on different sites.</strong> The Windows anchors are<br/>
+allocator sites with no Linux equivalent, and neither ports: on<br/>
+<code>libbyond.so</code> the alist grow path is six tables’ worth of identical code, the<br/>
+plain <code>get_alist_by_id</code> accessor is one of seventeen byte-identical<br/>
+<code>get_X_by_id</code> bodies, and the turf node allocator reads the bucket <em>count</em> and<br/>
+derives the mask with <code>lea esi,[eax-1]</code>, so it never references the mask global<br/>
+at all. GCC gives two better sites instead, each yielding a whole pair off one<br/>
+signature - the cell-hash initializer and the tag-dispatching assoc-root<br/>
+accessor. See byond-runtime’s <code>crates/byond-catalog/src/linux.rs</code>.</p></div>
+<div class="el-p"><p>Do <strong>not</strong> derive any of these from <code>obj_type_table</code>. The deltas are not<br/>
+constant even across Windows builds (<code>alist_table_ptr - obj_type_table</code> is<br/>
+<code>0xF4</code> on 1659 and <code>0x108</code> on 1669+). They happen to be constant on Linux<br/>
+across 1659..=1694 (<code>0x1E0</code> for alist, <code>0x648</code> for the turf table), which is a<br/>
+cross-check worth having and not an anchor worth shipping.</p></div>
+<div class="el-p"><p><code>client_table_ptr</code>/<code>client_table_count</code> lead because that is what the pair is,<br/>
+and what <code>byond_scan</code>’s recipes call them. The <code>gc_tracked_ref_*</code> spellings<br/>
+stay on the row as aliases, since an annotated 1669-win database carries them.</p></div>
+<div class="el-p"><p>Both Linux columns are read straight off <code>get_client</code>, which is a two-line<br/>
+bounds-checked accessor on each build:<br/>
+<code>0x404830</code> on 1669 L reads <code>client_table_ptr[i]</code> when<br/>
+<code>i &lt; (u16)client_table_count</code>, and <code>0x406140</code> on 1675 L does the same against<br/>
+<code>dword_7FA0BC</code>/<code>word_7FA0B8</code>. The <code>-0xA000</code> gap between them is the same<br/>
+1669-vs-1675 world-state shift documented in <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a><br/>
+§ “<code>erase_ref</code> Linux columns”, and<br/>
+byond-runtime’s <code>crates/byond-catalog/examples/verify_recipes/expectations.rs</code> independently lists<br/>
+both under <code>client_table_ptr</code>. The <code>-</code> cells above are not<br/>
+”no such global” - they are not yet recorded here; <code>expectations.rs</code> carries<br/>
+Linux 1659..=1694 RVAs for most of them.</p></div>
+<div class="el-h2"><h2 id="string-table" data-heading="String table"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>String table<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#string-table" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>516.1675 L</th><th>notes</th></tr></thead><tbody><tr><td><code>byond_strings</code> / <code>strings_table</code></td><td><code>0x42DB38</code></td><td><code>0x7F6070</code></td><td><code>**mut StringEntry</code>. 516.1687 L: <code>0x7F8070</code></td></tr><tr><td><code>byond_strings_len</code> / <code>strings_len</code></td><td><code>0x42DB3C</code></td><td><code>0x7F606C</code></td><td><code>u32</code>. 516.1687 L: <code>0x7F806C</code>, four bytes before the pointer</td></tr><tr><td><code>static_string_slab</code></td><td><code>0x42DB40</code></td><td>-</td><td><code>*mut StringEntry</code>; contiguous <code>malloc(static_string_count * 32)</code> slab holding the <code>.dmb</code>-loaded string entries (<code>0..static_string_count</code>). <code>sub_119570</code> points <code>byond_strings[i]</code> into it at <code>0x1195E9</code> and marks each entry static (<code>+29 = 1</code>); world teardown frees the whole slab once at <code>0x1FBF33</code>. Formerly <code>dword_42DB40</code></td></tr><tr><td><code>static_string_count</code></td><td><code>0x42DB44</code></td><td>-</td><td><code>u32</code>; count of <code>.dmb</code>-loaded string entries carved from <code>static_string_slab</code> (<strong>not</strong> the live string-table length - see note). Formerly <code>dword_42DB44</code></td></tr><tr><td><code>string_entry_freelist_head</code></td><td><code>0x42DB70</code></td><td><code>0x7EC2B4</code></td><td>Singly-linked freelist of free <code>StringEntry</code> blocks. 516.1687 L: <code>0x7F82B4</code>; <code>get_string_id</code> pops it, <code>string_release</code> pushes it after freeing the entry’s text, and the other two users only <code>free()</code> already-freelist entries: <code>sub_2F3140(char drain_all)</code> (freelist trimmer, drains all or pops one; no direct callers found) and <code>world_free_tables</code> (<code>0x335D30</code>, world teardown drain)</td></tr><tr><td><code>string_id_freelist_array</code></td><td><code>0x42DCCC</code></td><td><code>0x7EC0F4</code></td><td>Recycled string ID slots</td></tr><tr><td><code>string_id_freelist_count</code></td><td><code>0x42DCD0</code></td><td><code>0x7EC0F0</code></td><td>-</td></tr><tr><td><code>string_checksum_seed</code> (formerly <code>string_hash_trie_root</code>)</td><td><code>0x42DB80</code></td><td><code>0x7EBFF4</code></td><td>u32 starting value of every string’s checksum (<code>StringEntry</code> +0x14, <code>crc32_poly_af</code>). Not a trie root. The 1669 databases carry this name; other builds’ databases may still carry the old one</td></tr><tr><td><code>string_rebuild_in_progress</code></td><td><code>0x42DACE</code></td><td><code>0x7EC2B0</code></td><td>Suppresses broken-string logging during BST rebuild. On 516.1687 L (<code>0x7F82B0</code>) it skips <code>rebalance_strings</code>’ whole checksum check, the recompute as well as the log; the pass that rewrites every string’s checksum (<code>0x2E3930</code>) sets it around its loop. Matched to the 1675 L row by its role and by the same <code>+0xC000</code> shift as <code>string_checksum_seed</code> (<code>0x7F7FF4</code> on 1687 L, which <code>rebalance_strings</code> reads as the checksum’s start value)</td></tr><tr><td><code>rebalance_recursion_depth</code></td><td>-</td><td><code>0x7E7A58</code></td><td>Guard: <code>-1</code> skips Linux’s inline rebalance trigger. 516.1687 L: <code>0x7F3A58</code> (the same <code>+0xC000</code> shift as <code>string_checksum_seed</code>), read in <code>string_release</code> and the lookups when a search reaches its 1001st miss: rebuild when it is not <code>-1</code>, otherwise the miss count restarts at 0</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>The pair is <code>0x42DB38</code>/<code>0x42DB3C</code>, not <code>0x42DB48</code>/<code>0x42DB44</code></strong> (IDA,<br/>
+1669-win). <code>0x42DB48</code> is <code>byond_miscs</code>, one symbol further on.<br/>
+<code>get_string_table_entry</code> (<code>0x226280</code>) is the bounds-checked accessor and reads<br/>
+<code>id >= byond_strings_len || (entry = byond_strings[id]) == nullptr</code>, which<br/>
+fixes the pair at <code>0x42DB38</code>/<code>0x42DB3C</code> - agreeing with <code>resources/windows.h</code>,<br/>
+byond-tracy, and <code>byond_scan</code>’s <code>strings_table</code> recipe.</p></div>
+<div class="el-p"><p><code>byond_strings</code> is the <code>malloc(len * 4)</code> pointer array; the 32-byte entries<br/>
+loaded from the <code>.dmb</code> are carved from a single contiguous <code>malloc(len * 32)</code><br/>
+slab, <code>static_string_slab</code>.</p></div>
+<div class="el-p"><p><code>static_string_count</code> (formerly <code>dword_42DB44</code>) is the boundary between those<br/>
+slab-backed <code>.dmb</code> entries and individually heap-allocated runtime entries,<br/>
+which is why it is easy to mistake for the table length. The <code>.dmb</code> loader<br/>
+(<code>sub_119570</code>) snapshots <code>byond_strings_len</code> into it at <code>0x1195C9</code> right before<br/>
+allocating <code>static_string_slab</code>. Entries <code>[0, static_string_count)</code> point inside<br/>
+that slab and cannot be passed to <code>free()</code> individually, so world teardown<br/>
+(<code>sub_1FB8E0</code>) loops <code>i</code> over <code>[static_string_count, byond_strings_len)</code> to<br/>
+destroy and <code>free()</code> runtime-allocated entries one by one (guard at <code>0x1FBEF4</code>,<br/>
+backedge at <code>0x1FBF2E</code>), then frees <code>static_string_slab</code> in one call at<br/>
+<code>0x1FBF33</code>. <code>0x1FC14C</code> zeroes <code>static_string_count</code> alongside<br/>
+<code>byond_strings_len</code>.</p></div>
+<div class="el-h2"><h2 id="misc--procdef-tables" data-heading="Misc / procdef tables"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Misc / procdef tables<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#misc--procdef-tables" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>notes</th></tr></thead><tbody><tr><td><code>byond_miscs</code></td><td><code>0x42DB48</code></td><td><code>**mut Misc_V2</code></td></tr><tr><td><code>byond_miscs_len</code></td><td><code>0x42DB4C</code></td><td><code>u32</code></td></tr><tr><td><code>static_misc_slab</code></td><td><code>0x42DB50</code></td><td><code>*mut Misc_V2</code>; contiguous <code>malloc(static_misc_count * 12)</code> slab holding the <code>.dmb</code>-loaded misc entries (<code>0..static_misc_count</code>). <code>sub_118010</code> points <code>byond_miscs[i]</code> into it at <code>0x1182DE</code> with refcount 1; world teardown frees the whole slab once at <code>0x1FBF96</code>. Same pattern as <code>static_string_slab</code>. Formerly <code>dword_42DB50</code></td></tr><tr><td><code>static_misc_count</code></td><td><code>0x42DB54</code></td><td><code>u32</code>; count of <code>.dmb</code>-loaded misc entries carved from <code>static_misc_slab</code> (<strong>not</strong> the live misc-table length - see note). Formerly <code>dword_42DB54</code></td></tr><tr><td><code>byond_procdefs</code></td><td><code>0x42DB58</code></td><td><code>*mut ProcEntry</code>, 44-byte stride (post-1630)</td></tr><tr><td><code>byond_procdefs_len</code></td><td><code>0x42DB5C</code></td><td><code>u32</code></td></tr><tr><td><code>proc_profile_table</code></td><td><code>0x42DB60</code></td><td><code>*mut ProcStats</code>; parallel to <code>byond_procdefs</code>, 40 bytes/entry. Lazily allocated by <code>get_proc_stats_block</code> (<code>0x2261C0</code>), zeroed by <code>sub_1F4DE0</code>, grown via <code>realloc</code> in <code>sub_225ED0</code> when a procdef is appended, freed at teardown (<code>0x1FC102</code>). Formerly <code>dword_42DB60</code></td></tr><tr><td><code>map_cell_to_turf_slot</code></td><td><code>0x42DAC0</code></td><td><code>*mut u32</code>, <code>4 * map_cell_count</code> bytes; coord -> turf-slot index, <code>0xFFFF</code> = empty</td></tr><tr><td><code>image_tracking_cell_flags</code></td><td><code>0x42DAC4</code></td><td>byte array, one byte per <strong>map cell</strong>: nonzero = tracked</td></tr><tr><td><code>map_cell_count</code></td><td><code>0x42DAC8</code></td><td><code>u32</code> = <code>world.maxx * world.maxy * world.maxz</code>. Set by <code>sub_117D80</code>, zeroed by <code>sub_1FB8E0</code> with <code>world_maxx/y/z</code>. Formerly <code>datum_image_tracking_table_size</code>. <strong>Linux 516.1687 is <code>0x7F81D0</code></strong>, unnamed in that database. Resolved at runtime on both platforms by <code>byond_scan</code>’s <code>JIT_CATALOG</code>, anchored on the turf-liveness helper that reads it (<code>0x20A130</code> W 1669 / <code>0x2E8EB0</code> L 1687), with a second witness on the world loader that writes it. Verified 1659..=1687 on both, and it is the <strong>entire</strong> bound the turf arm of <code>atom_exists</code> tests - see <a href="../../reference/vm/type_predicates" class="internal internal-link" data-slug="reference/vm/type_predicates">type_predicates.md</a></td></tr><tr><td><code>world_maxx</code> / <code>world_maxy</code> / <code>world_maxz</code></td><td><code>0x42DACC</code> / <code>0x42DAD0</code> / <code>0x42DAD4</code></td><td><code>u16</code> each; world dimensions</td></tr><tr><td><code>map_cells_per_z</code></td><td><code>0x42DAD8</code></td><td><code>u32</code> = <code>world_maxx * world_maxy</code>, cells per z-level. 1687 address in § “World vars and tick timing”. Formerly <code>dword_42DAD8</code></td></tr><tr><td><code>turf_var_table</code></td><td><code>0x42DD9C</code></td><td>Bucket array of 24-byte per-turf VarBlock nodes (“chain A”). Walked by <code>byond_heap::walk::walk_turfs</code>; see § “The two per-cell hash tables” below</td></tr><tr><td><code>cell_image_tracking_buckets</code></td><td><code>0x42EDA0</code></td><td>The parallel bucket array (“chain B”), same length, allocated alongside <code>turf_var_table</code>. Nodes are a different type: 52 bytes on 1659/1669, 48 on 1679+. Formerly <code>datum_image_tracking_hash_buckets</code></td></tr><tr><td><code>cell_hash_bucket_count</code></td><td><code>0x42EDAC</code></td><td><code>u32</code> bucket count for <strong>both</strong> arrays; 1024 on an empty world</td></tr><tr><td><code>cell_hash_bucket_mask</code></td><td><code>0x42EDB0</code></td><td><code>u32</code> (the store is a full-dword <code>A3</code>; only the <em>lookup</em> truncates it with <code>movzx ..., word ptr</code>). Formerly <code>datum_image_tracking_hash_mask</code></td></tr><tr><td><code>turf_slot_table</code> / <code>turf_slot_count</code></td><td><code>0x42DB00</code> / <code>0x42DB04</code></td><td>Pointer array + <code>u32</code> count of interned <strong>28-byte turf slot records</strong> - so a record is <code>table[slot]</code>, not <code>table + 28*slot</code>. Each slot individually freed at world teardown, charged 28 B/slot. Layout in <a href="../../reference/structs/atom_instances" class="internal internal-link" data-slug="reference/structs/atom_instances">atom_instances.md</a> § turf</td></tr><tr><td><code>turf_slot_intern_hash</code></td><td><code>0x42DDA0</code></td><td>Fixed 1024-bucket intern hash for the above, <code>0xFFFF</code>-initialized; chain link is the slot index at record <code>+24</code></td></tr><tr><td><code>map_repop_table</code> / <code>map_repop_count</code></td><td><code>0x42DB6C</code> / <code>0x42DB74</code></td><td>Array of 16-byte records (and <code>u32</code> count, charged 16 B/entry in <code>get_instance_mem_stats</code>) for objs/mobs placed on the compiled map. Each record holds the atom’s initial <code>loc</code> Value (<code>+0..+8</code>, read by <code>initial(loc)</code>/<code>x</code>/<code>y</code>/<code>z</code> via <code>sub_1FDD70</code>), an index (<code>+8</code>) into the 12-byte map-instance template table (<code>0x42DB64</code>, count <code>0x42DB68</code>), and a repop countdown byte (<code>+12</code>: initialized to <code>1</code>, spawned and cleared to <code>0</code> by <code>sub_1F8DA0</code> on world load and <code>world.Repop()</code>, reset to <code>1</code> when the obj/mob is deleted). Index <code>0xFFFF</code> is skipped as a sentinel when count exceeds <code>0xFFFF</code>. Formerly <code>dword_42DB74</code></td></tr><tr><td><code>filter_handle_table</code> / <code>filter_handle_table_count</code></td><td><code>0x42DCF8</code> / <code>0x42DCFC</code></td><td><code>**FilterHandle</code> + <code>u32</code> count for tag <code>0x53</code> filter handles (20-byte records). 1687 addresses in § “Object / instance tables”. Formerly <code>dword_42DCFC</code></td></tr><tr><td><code>appearance_manager</code></td><td><code>0x42A6C4</code></td><td>Pointer to <code>DungServer</code>’s 0x4C8-byte internal implementation object (allocated by <code>DungServer::DungServer</code> at <code>0x11CB90</code> -> <code>sub_10E610</code>, cleared by <code>sub_10EEA0</code>): <code>DungServer*</code> at <code>+8</code>, world config at <code>+12</code>, appearance id table at <code>+64</code>, count at <code>+68</code>, default appearance at <code>+72</code>, filter table at <code>+356</code>/<code>+360</code>. 1687 addresses in § “Appearances and changed-atom sets”. Formerly <code>dword_42A6C4</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>Misc rows (IDA, 1669-win)</strong>, the same shape as the string table above.<br/>
+<code>sub_1EC180</code> does the bounds-checked lookup - <code>id &lt; byond_miscs_len</code>, then<br/>
+<code>byond_miscs[id]</code>, then <code>++misc->refcount</code> at <code>+4</code> - fixing the pair at<br/>
+<code>0x42DB48</code>/<code>0x42DB4C</code>. <code>static_misc_count</code> (formerly <code>dword_42DB54</code>) mirrors<br/>
+<code>static_string_count</code> exactly: snapshot of <code>byond_miscs_len</code> at <code>0x1182BF</code><br/>
+before allocating <code>static_misc_slab</code>, teardown runs <code>sub_247150</code> on all entries<br/>
+then individually <code>free()</code>s only <code>[static_misc_count, byond_miscs_len)</code> at<br/>
+<code>0x1FBF70</code> before freeing <code>static_misc_slab</code> whole at <code>0x1FBF96</code>, and <code>0x1FC160</code><br/>
+zeroes it alongside <code>byond_miscs_len</code>.</p></div>
+<div class="el-p"><p>The 44-byte <code>byond_procdefs</code> stride is IDA-confirmed on the same build by<br/>
+<code>sub_16D060</code>, a two-line accessor returning <code>byond_procdefs + 44 * id</code>.</p></div>
+<div class="el-p"><p>The world/map/appearance rows above were promoted out of<br/>
+<a href="../../memory/get_server_mem_usage_analysis" class="internal internal-link" data-slug="memory/get_server_mem_usage_analysis">get_server_mem_usage_analysis.md</a> on 2026-07-31, which stays the<br/>
+derivation record for what each one is charged in the memory report.</p></div>
+<div class="el-h3"><h3 id="the-two-per-cell-hash-tables" data-heading="The two per-cell hash tables"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The two per-cell hash tables<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-two-per-cell-hash-tables" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>turf_var_table</code> and <code>cell_image_tracking_buckets</code> are parallel bucket arrays<br/>
+keyed by <strong>map cell</strong>, sharing one mask/count pair. Both are <code>4 * count</code> pointer<br/>
+arrays, allocated and rehashed together in the map-resize path, so nothing may<br/>
+size them independently - which is why the mask and count are named for the<br/>
+cell hash rather than for either consumer.</p></div>
+<div class="el-p"><p><code>count == mask + 1</code> is established rather than inferred: the allocator stores<br/>
+the mask, <code>inc</code>s the same register, stores that as the count, then <code>shl 2</code>s it<br/>
+into the <code>malloc</code> size. A walker may iterate either bound.</p></div>
+<div class="el-p"><p>Linux says the same thing in one straight line - <code>sub_2E6EB0</code> @1681 is<br/>
+<code>mask = ...; store mask; edx += 1; store count; calloc(4*edx)</code> twice, once per<br/>
+array - which is why the Linux recipe reads all of mask, count and<br/>
+<code>turf_var_table</code> off that single site. Addresses are <code>0x7F66CC</code> / <code>0x7F66D0</code> /<br/>
+<code>0x7F66E0</code> on 516.1675, 1681, 1684 and 1685, with <code>cell_image_tracking_buckets</code><br/>
+at <code>0x7F66DC</code>; 1659 and 1664 sit <code>0x40</code> lower in the block and 1679 sits<br/>
+<code>0x1000</code> lower, exactly as every other world-state global does. Per-build rows<br/>
+are in <code>expectations.rs</code>.</p></div>
+<div class="el-p"><p>Lookup truncates the mask to 16 bits (<code>movzx edx, word ptr [mask]</code>), so once<br/>
+<code>map_cell_count >= 520192</code> the buckets above index <code>0xFFFF</code> are never populated.<br/>
+Iterating <code>0..count</code> stays in bounds - it just visits guaranteed-empty slots.<br/>
+Real station maps sit near that threshold.</p></div>
+<div class="el-p"><p><strong>How the count follows the map size (516.1687, both platforms).</strong><br/>
+<code>cell_hash_tables_init</code> at world load, and <code>map_resize</code> on every maxx/maxy/maxz<br/>
+change including shrinks, both compute it from <code>x = (map_cell_count >> 4) + 256</code>:<br/>
+<code>count = 2^(bit_length(x) + 1)</code>, <code>mask = count - 1</code>. So there are never fewer<br/>
+than 1024 buckets, and the count doubles at 4096, 12288, 28672, 61440, 126976,<br/>
+258048 and 520192 cells. There is no clamp, and no overflow check on the<br/>
+allocation. Two turf ids share a bucket exactly when they are equal modulo<br/>
+<code>min(count, 65536)</code>, so a map needs at least 1025 cells before any two turfs can<br/>
+collide. <code>map_resize</code> gives every surviving node its new id and inserts it into<br/>
+fresh arrays, so turf ids and their buckets both change with maxx/maxy.<br/>
+Addresses: <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “The per-cell hash tables<br/>
+(516.1687)”. Windows 1687 <code>cell_hash_bucket_count</code> is <code>0x10431E64</code><br/>
+(<code>0x431E64</code> RVA), Linux 1687 <code>0x7F86D0</code>, both named in their databases.</p></div>
+<div class="el-p"><p>Chain A’s nodes are the 24-byte turf var-tracking nodes<br/>
+(<a href="../../reference/structs/atom_instances" class="internal internal-link" data-slug="reference/structs/atom_instances">atom_instances.md</a> § turf). Chain B’s are <code>CellTrackingNode</code><br/>
+instances, pooled on a freelist at <code>0x42EDA4</code> with a free count at <code>0x42DC20</code>.<br/>
+The complete Windows/Linux 1669 layout and field evidence now live in<br/>
+<a href="../../reference/structs/cell_tracking_node" class="internal internal-link" data-slug="reference/structs/cell_tracking_node">cell_tracking_node.md</a>; size differences remain in<br/>
+<a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a>.</p></div>
+<div class="el-p"><p><strong>Naming caution.</strong> A 1669 database may carry<br/>
+<code>datum_image_node_get_or_create(datum_id)</code> for chain B’s accessor, plus the older<br/>
+<code>datum_image_tracking_*</code> global names. The <code>datum</code> is a prior session’s guess and<br/>
+is wrong: every path keys this by <strong>map cell</strong>, not datum id. The companion flag<br/>
+array <code>image_tracking_cell_flags</code> is <code>malloc(map_cell_count)</code>, one byte per cell,<br/>
+and the map-resize rehash feeds it computed cell indices - the same key space<br/>
+<code>turf_var_table</code> uses. On 2026-08-31 the primary database’s type became<br/>
+<code>CellTrackingNode</code> and its accessors became <code>cell_tracking_node_*</code>. The node<br/>
+also holds physical contents, visibility state, collision overlaps, and<br/>
+animations; its old image-only name was incomplete too.</p></div>
+<div class="el-h3"><h3 id="cell-tracking-globals-on-linux-5161669" data-heading="Cell tracking globals on Linux 516.1669"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Cell tracking globals on Linux 516.1669<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#cell-tracking-globals-on-linux-5161669" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Verified against the allocator, lookup, bucket allocator, retirement, and<br/>
+cleanup on 2026-08-31. These are for <strong>1669</strong>, not the 1675 addresses above.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 L</th><th>notes</th></tr></thead><tbody><tr><td><code>map_cell_count</code></td><td><code>0x7EC1D0</code></td><td>Bounds the lookup’s map-cell ID</td></tr><tr><td><code>image_tracking_cell_flags</code></td><td><code>0x7EC244</code></td><td>Byte array indexed by map-cell ID; set on allocation and cleared on retirement</td></tr><tr><td><code>cell_image_tracking_buckets</code></td><td><code>0x7EC6DC</code></td><td>Bucket array of <code>CellTrackingNode*</code></td></tr><tr><td><code>cell_hash_bucket_mask</code></td><td><code>0x7EC6CC</code></td><td>Shared mask; lookup uses its low 16 bits</td></tr><tr><td><code>cell_hash_bucket_count</code></td><td><code>0x7EC6D0</code></td><td>Shared count, set to mask + 1 by <code>sub_2E5380</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The cell-node pool head is <code>0x7EC6D8</code>, with its count at <code>0x7EBF40</code>.<br/>
+The overlap-vector pool uses head <code>0x7EC6D4</code> and count <code>0x7EBF3C</code>.<br/>
+These agree with the cleanup and retirement behavior documented in<br/>
+<a href="../../reference/structs/cell_tracking_node" class="internal internal-link" data-slug="reference/structs/cell_tracking_node">cell_tracking_node.md</a>.</p></div>
+<div class="el-h2"><h2 id="global-variable-value-arrays" data-heading="Global variable value arrays"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Global variable value arrays<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#global-variable-value-arrays" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>516.1675 L</th><th>notes</th></tr></thead><tbody><tr><td><code>global_values</code></td><td><code>0x42DBF8</code></td><td><code>0x7F5F94</code></td><td><code>*mut Value</code>; global variable value array</td></tr><tr><td><code>variable_names</code> (var-name IDs)</td><td><code>0x42DBFC</code></td><td><code>0x7F5F90</code></td><td><code>*const u32</code>, parallel to <code>global_values</code></td></tr><tr><td><code>global_values_len</code></td><td><code>0x42DC00</code></td><td><code>0x7F5F8C</code></td><td><code>u32</code></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="type-table" data-heading="Type table"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Type table<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#type-table" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>516.1687 W</th><th>516.1675 L</th><th>516.1687 L</th><th>notes</th></tr></thead><tbody><tr><td><code>obj_type_table</code></td><td><code>0x42DB10</code></td><td><code>0x430BC8</code></td><td><code>0x7F6098</code></td><td><code>0x7F8098</code></td><td><code>*mut ObjType</code>; flat array; stride 152 (Win) / 148 (Lin) - see <a href="../../reference/version_splits" class="internal internal-link" data-slug="reference/version_splits">version_splits.md</a> and <a href="../../reference/structs/obj_type" class="internal internal-link" data-slug="reference/structs/obj_type">obj_type.md</a></td></tr><tr><td><code>obj_type_count</code></td><td><code>0x42DB14</code></td><td><code>0x430BCC</code></td><td><code>0x7F6094</code></td><td><code>0x7F8094</code></td><td><code>u32</code>; count of all type prototypes</td></tr><tr><td><code>obj_type_dfs_to_id</code></td><td>-</td><td><code>0x430BE4</code></td><td>-</td><td><code>0x7F807C</code></td><td><code>*mut u32</code>, <code>obj_type_count</code> entries. Maps a depth-first index back to an ObjType ID for <code>typesof()</code>.</td></tr><tr><td><code>mob_type_table</code></td><td><code>0x42DB30</code></td><td><code>0x430BE8</code></td><td><code>0x7F6078</code></td><td><code>0x7F8078</code></td><td>Flat array, 16 B/entry; <code>+0</code> = corresponding ObjType ID. Indexed by a mob’s type index, not its type id. <code>byond_scan</code> recipe of the same name, off <code>get_mob_type_by_id</code></td></tr><tr><td><code>mob_type_count</code></td><td><code>0x42DB34</code></td><td><code>0x430BEC</code></td><td><code>0x7F6074</code></td><td><code>0x7F8074</code></td><td><code>u32</code>; mob type definitions only, vs <code>obj_type_count</code>’s all-kinds total. The recipe’s table address through <code>COUNT_DELTA</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The Linux ordering differs from Windows - the mob pair sits <em>below</em><br/>
+<code>obj_type_dfs_to_id</code>, not above it - so do not derive one address from another<br/>
+across platforms.</p></div>
+<div class="el-h2"><h2 id="appearances-and-changed-atom-sets" data-heading="Appearances and changed-atom sets"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Appearances and changed-atom sets<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#appearances-and-changed-atom-sets" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read 2026-09-27. Manager layout: <a href="../../reference/structs/appearance" class="internal internal-link" data-slug="reference/structs/appearance">appearance.md</a>. The<br/>
+changed sets: <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> § “Appearances and the<br/>
+changed-atom sets (516.1687)”. A <code>-</code> means that platform was not read.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1687 W</th><th>516.1687 L</th><th>notes</th></tr></thead><tbody><tr><td><code>appearance_manager</code></td><td><code>0x42D778</code></td><td><code>0x7FC150</code></td><td>Pointer to the appearance manager; id table at <code>+64</code>, count at <code>+68</code>, default appearance at <code>+72</code>. The pointer at <code>+0xC</code> is the world config object <a href="../../vm/world_variables" class="internal internal-link" data-slug="vm/world_variables">world_variables.md</a> describes, and <code>/image</code>’s type id sits at config <code>+0x34</code> (read 2026-10-06 on 1687 W + L; <code>image_builtin_from_list</code> loads it fresh on every call), so this global names a wider object than the appearance table alone. The 1669 W row of the same object is <code>appearance_manager</code> (<code>0x42A6C4</code>) above. Resolved at runtime by <code>byond_scan</code> (<code>RECORDER_CATALOG</code>, 1659..=1694 both platforms), as are the two turf rows below</td></tr><tr><td><code>map_cell_to_turf_slot</code></td><td><code>0x430B78</code></td><td><code>0x7F8248</code></td><td>1687 address of the 1669 row in § “Misc / procdef tables”</td></tr><tr><td><code>turf_slot_table</code></td><td><code>0x430BB8</code></td><td><code>0x7F825C</code></td><td>Same. Its distance from <code>map_cell_to_turf_slot</code> is not constant across builds (<code>0x54</code> W on 1659, <code>0x40</code> after), so scan both</td></tr><tr><td><code>turf_slot_count</code></td><td><code>0x430BBC</code></td><td><code>0x7F8258</code></td><td><code>u32</code> high-water mark of <code>turf_slot_table</code>. Incremented on append by <code>turf_slot_intern</code>, trimmed from the tail by <code>turf_slot_gc</code>, zeroed on world teardown. Full rules in <a href="../../memory/turf_slot_intern_and_gc" class="internal internal-link" data-slug="memory/turf_slot_intern_and_gc">turf_slot_intern_and_gc.md</a></td></tr><tr><td><code>turf_slot_capacity</code></td><td><code>0x430CEC</code></td><td><code>0x7F8254</code></td><td><code>u32</code> allocated pointer count of <code>turf_slot_table</code>; grows by <code>0x1000</code> (4,096), never shrinks until world teardown</td></tr><tr><td><code>turf_slot_free_count</code></td><td><code>0x430CF0</code></td><td><code>0x7F8250</code></td><td><code>u32</code> approximate count of null holes below <code>turf_slot_count</code>. Incremented by <code>turf_slot_gc</code> (not decremented on tail trim), decremented on reuse in <code>turf_slot_intern</code>, zeroed if a linear scan finds no null slot</td></tr><tr><td><code>turf_slot_gc_last_tick</code></td><td><code>0x430CF4</code></td><td><code>0x7F824C</code></td><td><code>u32</code> value of <code>server_tick_counter</code> on the last <code>turf_slot_gc</code> run that executed its body. Linux recipe: <code>turf_slot_gc_last_tick</code></td></tr><tr><td><code>turf_slot_intern_hash</code></td><td><code>0x430E58</code></td><td><code>0x7F8700</code></td><td>1,024 <code>u32</code> chain heads into <code>turf_slot_table</code>, <code>0xFFFF</code> for an empty chain. Both platforms compute <code>h = (area &lt;&lt; 10) + (type &lt;&lt; 5) + appearance + overlay_misc</code>, then <code>h += h >> 16</code>, <code>h += h >> 6</code>, and use <code>h &amp; 0x3FF</code>. Chain link is record <code>+0x18</code> W / <code>+0x14</code> L. A fresh MetaStation world has 56,954 slots in it, a median chain of 56 (<a href="../../history/lighting_update_profile_2026_12_07" class="internal internal-link broken" data-slug="history/lighting_update_profile_2026_12_07">lighting_update_profile_2026_12_07.md</a>). Full rules in <a href="../../memory/turf_slot_intern_and_gc" class="internal internal-link" data-slug="memory/turf_slot_intern_and_gc">turf_slot_intern_and_gc.md</a>. byond-runtime’s <code>SPEEDUPS_CATALOG</code> resolves it on Linux 516.1659..=1694 for byond-speedups’ turf slot probe</td></tr><tr><td><code>map_change_sets</code></td><td><code>0x40E670</code></td><td><code>0x7F8200</code></td><td>Struct holding three sorted <code>(u32 id, u8 state)</code> arrays: changed map cells (entries <code>+16</code>, count <code>+32</code>), changed objs (<code>+20</code>, <code>+40</code>), changed mobs (<code>+24</code>, <code>+48</code>), each capacity at count <code>+4</code>, prune-done byte at <code>+60</code>. Each field also has its own name below. The spatial grid’s region records share this layout (<code>spatial_grid_resize</code>)</td></tr><tr><td><code>map_changed_cells</code> / <code>map_changed_cells_count</code> / <code>map_changed_cells_capacity</code></td><td><code>0x40E680</code> / <code>0x40E690</code> / <code>0x40E694</code></td><td><code>0x7F8210</code> / <code>0x7F8220</code> / <code>0x7F8224</code></td><td>Map cell ids. Same offsets from <code>map_change_sets</code> on both platforms. Only <code>map_changes_mark_cell</code> inserts. Turf appearance changes and obj moves never added an entry in a live test; every change to a turf’s <code>vis_contents</code> does, which the replay recorder relies on and its probe world checks on both platforms (<a href="../../demowriter/recorder_516" class="internal internal-link broken" data-slug="demowriter/recorder_516" data-filtered="ExplicitPublish">recorder_516.md</a>). The array and the count are resolved by <code>byond_scan</code> (<code>RECORDER_CATALOG</code>)</td></tr><tr><td><code>map_changed_objs</code> / <code>map_changed_objs_count</code> / <code>map_changed_objs_capacity</code></td><td><code>0x40E684</code> / <code>0x40E698</code> / <code>0x40E69C</code></td><td><code>0x7F8214</code> / <code>0x7F8228</code> / <code>0x7F822C</code></td><td>Obj ids</td></tr><tr><td><code>map_changed_mobs</code> / <code>map_changed_mobs_count</code> / <code>map_changed_mobs_capacity</code></td><td><code>0x40E688</code> / <code>0x40E6A0</code> / <code>0x40E6A4</code></td><td><code>0x7F8218</code> / <code>0x7F8230</code> / <code>0x7F8234</code></td><td>Mob ids</td></tr><tr><td><code>last_animated_value</code></td><td><code>0x42D92C</code></td><td><code>0x7FAED0</code></td><td>An 8-byte <code>Value</code>: the object the last <code>animate()</code> named, which an <code>animate()</code> with no object continues. Written through <code>value_slot_assign</code> (store, add a reference, release the old one) on every call that does more than cancel. BYOND clears it when a batch of procs ends. <code>byond_scan</code> recipe of the same name, found beside the call into <code>animate_add_step</code>; dmeow reads and writes it for compiled <code>animate()</code>. <a href="../../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a></td></tr><tr><td><code>animation_expiry_queue</code> / <code>animation_expiry_queue_count</code></td><td><code>0x430DEC</code> / <code>0x430DF0</code></td><td><code>0x7F7F58</code> / <code>0x7F7F5C</code></td><td>Array of animation chain heads sorted by <code>chain_end</code> (head <code>+36</code>), which <code>animation_expiry_sweep</code> clears from every tick. A chain that loops forever is never in it. <a href="../../reference/structs/animation_node#when-a-chain-goes-away" class="internal internal-link alias" data-slug="reference/structs/animation_node">reference/structs/animation_node.md > When a chain goes away</a></td></tr><tr><td><code>animation_expiry_queue_capacity</code></td><td><code>0x430DF4</code></td><td>-</td><td>The queue’s capacity. Not read on Linux</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="view-calculator-5161687-linux" data-heading="View calculator (516.1687 Linux)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>View calculator (516.1687 Linux)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#view-calculator-5161687-linux" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>What these hold and how <code>view()</code>, <code>viewers()</code> and <code>hearers()</code> use them:<br/>
+<a href="../../reference/structs/view_calc" class="internal internal-link" data-slug="reference/structs/view_calc">view_calc.md</a>. Windows was not read.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1687 L</th><th>notes</th></tr></thead><tbody><tr><td><code>server_view_calc</code></td><td><code>0x7F7EA0</code></td><td>The server’s one view calculator object. Its fields sit at fixed addresses, so the builders read <code>0x7F7EC6..0x7F7ECC</code> (the walked rectangle), <code>0x7F7EE0</code> (turf grid) and <code>0x7F7EEC</code> (result flags) directly. Built by the static initializer <code>0x154D90</code></td></tr><tr><td><code>server_view_calc_vtable</code></td><td><code>0x6803CC</code></td><td>Six slots, listed in <a href="../../reference/structs/view_calc#the-class" class="internal internal-link alias" data-slug="reference/structs/view_calc">reference/structs/view_calc.md > The class</a></td></tr><tr><td><code>view_visible_turfs</code></td><td><code>0x7F7F04</code></td><td><code>Value[]</code>, the turfs the last <code>view_compute</code> saw, nearest first. <code>view_compute_union_over_box</code> sorts the lists and merges them by turf id instead</td></tr><tr><td><code>view_visible_turf_flags</code></td><td><code>0x7F7F00</code></td><td><code>u8[]</code>, one per entry of <code>view_visible_turfs</code>: <code>0x1</code> seen and lit, <code>0x2</code> seen, <code>0x4</code> infrared</td></tr><tr><td><code>view_visible_turf_count</code></td><td><code>0x7F7EFE</code></td><td><code>u16</code>. Zeroed by <code>view_compute</code> before each fill</td></tr><tr><td><code>view_visible_turf_capacity</code></td><td><code>0x7F7EFC</code></td><td><code>u16</code>. Grows by 256. <code>0x7F7EF0</code>, <code>0x7F7EF4</code> and <code>0x7F7EF8</code> are a second buffer that <code>view_compute_union_over_box</code> swaps in while it merges</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="world-vars-and-tick-timing" data-heading="World vars and tick timing"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>World vars and tick timing<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#world-vars-and-tick-timing" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read 2026-09-14 from <code>get_world_var</code> and <code>server_tick</code>. What each one means for<br/>
+DM, and the math that fills them: <a href="../../vm/world_variables" class="internal internal-link" data-slug="vm/world_variables">world_variables.md</a>. Linux <code>server_tick</code><br/>
+was read on 2026-12-07. A <code>-</code> in the Linux column means that global was not looked<br/>
+up on Linux, not that it is absent. The <code>world.cpu</code> globals on every other Linux<br/>
+build are in <a href="../../reference/symbols/globals#world-cpu-globals-on-linux-by-build" class="internal internal-link alias" data-slug="reference/symbols/globals">reference/symbols/globals.md > World cpu globals on Linux, by build</a>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1687 W</th><th>516.1687 L</th><th>notes</th></tr></thead><tbody><tr><td><code>world_tick_lag</code></td><td><code>0x430C64</code></td><td><code>0x7F7FBC</code></td><td><code>f32</code>; <code>world.tick_lag</code> in deciseconds. <code>fps</code> is computed from it on every read. Derived: <code>set_world_var</code> writes it as the u32 millisecond value at world config <code>+40</code> times 0.01, and the tick math uses that <code>+40</code> value directly</td></tr><tr><td><code>tick_lag_reciprocal</code></td><td><code>0x430C68</code></td><td>-</td><td><code>f32</code>; <code>1 / world_tick_lag</code>, written beside it by <code>set_world_var</code>. The 1669 W and 1687 L rows are in § “Proc scheduler state”</td></tr><tr><td><code>world_time</code></td><td><code>0x430C3C</code></td><td><code>0x7F7FD8</code></td><td><code>f32</code>; <code>world.time</code>. Set from <code>world_time_next</code> at the top of each <code>server_tick</code>, so it advances one tick length per tick, not with the wall clock. <code>byond_scan</code> recipe of the same name, anchored inside <code>get_effective_world_time</code>; dmeow reads it directly for compiled <code>world.time</code></td></tr><tr><td><code>global_mtrand</code></td><td><code>0x42D9B8</code></td><td><code>0x7FAF40</code></td><td>The one <code>MTRand</code> (Mersenne Twister) generator behind <code>rand()</code>, <code>prob()</code> and <code>rand_seed()</code>; <code>RandRange</code> passes it as <code>this</code> to <code>mtrand_rand_float</code>. Read off the immediate before the <code>RandFloat</code> call in the <code>RandRange</code> handler, and checked against <code>rand_seed</code>’s handler, which loads the same address. Resolved on every local build, W 1669-1688 and L 1659-1688 (2026-10-06)</td></tr><tr><td><code>world_time_next</code></td><td><code>0x430C60</code></td><td><code>0x7F7FC0</code></td><td><code>f32</code>; <code>world_elapsed_ms / 100</code>, one tick ahead of <code>world_time</code>. Linux address is shape-matched against the Windows body of <code>get_effective_world_time</code>, not yet named in the database, 1687 L only</td></tr><tr><td><code>world_elapsed_ms</code></td><td><code>0x430C50</code></td><td>-</td><td>f64; config <code>+40</code> is added once per tick</td></tr><tr><td><code>world_tick_count</code></td><td><code>0x430C38</code></td><td>-</td><td><code>u32</code>; incremented once per <code>server_tick</code></td></tr><tr><td><code>server_tick_counter</code></td><td><code>0x431F58</code></td><td><code>0x7FAD98</code></td><td><code>u32</code>; zeroed at world init and incremented once per <code>server_tick</code> beside <code>world_tick_count</code>. Read by <code>turf_slot_gc</code> for its per-tick and 600-tick throttles</td></tr><tr><td><code>in_server_tick</code></td><td><code>0x431F51</code></td><td><code>0x7FADA1</code></td><td><code>u8</code>; 1 from just after the time update until the CPU samples are stored. <code>get_effective_world_time</code> picks <code>world_time</code> or <code>world_time_next</code> by it. Linux: set at <code>0x364BDD</code> and cleared at <code>0x364EF8</code> in <code>server_tick</code>, named in the 1687 L database</td></tr><tr><td><code>tick_start_ticks</code></td><td><code>0x431F40</code></td><td><code>0x7FAD10</code></td><td>u64; <code>TimeLib::Ticks()</code> (100 ns since 1601) stamped at the top of <code>server_tick</code>. <code>tick_usage</code>, <code>tick_budget_spent</code> and both CPU samples measure from it</td></tr><tr><td><code>world_cpu_value</code></td><td><code>0x431F74</code></td><td><code>0x7FAD0C</code></td><td><code>f32</code>; <code>world.cpu</code>. Mean of <code>cpu_value_table</code>. On 516.1687 L the only read IDA lists is in <code>get_world_var</code> (case 77, <code>0x3B763D</code>); <code>server_tick</code> compares the copy still on the x87 stack against 120, not the stored global</td></tr><tr><td><code>world_map_cpu_value</code></td><td><code>0x431F78</code></td><td><code>0x7FAD08</code></td><td><code>f32</code>; <code>world.map_cpu</code> = <code>world_cpu_value - presend_cpu_average</code>, not a tick-over-tick delta. On 516.1687 L the only read IDA lists is in <code>get_world_var</code> (case 315, <code>0x3B786A</code>)</td></tr><tr><td><code>cpu_value_table</code></td><td><code>0x431FE0</code></td><td><code>0x7FAE20</code></td><td>16 f32 slots; percent of tick budget used by the end of <code>send_maps</code>, one sample per tick. On 516.1687 L every reference IDA lists is in <code>server_tick</code></td></tr><tr><td><code>cpu_value_sum</code></td><td><code>0x432020</code></td><td><code>0x7FAE00</code></td><td><code>f32</code>; running sum of <code>cpu_value_table</code></td></tr><tr><td><code>cpu_index</code></td><td><code>0x431FDD</code></td><td><code>0x7FAE04</code></td><td><code>u8</code>; next slot in <code>cpu_value_table</code>, masked with <code>0xF</code>. The newest sample is at <code>(cpu_index - 1) &amp; 0xF</code></td></tr><tr><td><code>presend_cpu_value_table</code></td><td><code>0x432028</code></td><td><code>0x7FADC0</code></td><td>16 f32 slots; percent of tick budget used just before <code>send_maps</code>. Not written on a tick that skips map sending</td></tr><tr><td><code>presend_cpu_value_sum</code></td><td><code>0x432024</code></td><td><code>0x7FADAC</code></td><td><code>f32</code>; running sum of <code>presend_cpu_value_table</code></td></tr><tr><td><code>presend_cpu_index</code></td><td><code>0x431FDE</code></td><td><code>0x7FADB0</code></td><td><code>u8</code>; next slot in <code>presend_cpu_value_table</code>, wraps at 16 (Linux: <code>cmp al, 10h</code> and <code>cmovnb</code>, not a mask). Falls one slot further behind <code>cpu_index</code> on every skipped tick</td></tr><tr><td><code>presend_cpu_average</code></td><td><code>0x432068</code></td><td><code>0x7FADA8</code></td><td><code>f32</code>; mean of <code>presend_cpu_value_table</code></td></tr><tr><td><code>send_maps_skip_ticks</code></td><td><code>0x43206C</code></td><td><code>0x7FADA4</code></td><td><code>u16</code>; ticks left on which <code>server_tick</code> skips <code>send_maps</code>. Set only when <code>world_cpu_value > 120</code>. Linux decrements it before the test, so a tick that sends leaves <code>0xFFFF</code> until the store after the 120 check. Also zeroed by <code>0x365760</code> (516.1687 L, not read further), which does not touch the CPU rings</td></tr><tr><td><code>world_maxx</code></td><td><code>0x430B84</code></td><td><code>0x7F81CA</code></td><td>Signed 16-bit; <code>world.maxx</code></td></tr><tr><td><code>world_maxy</code></td><td><code>0x430B88</code></td><td><code>0x7F81C8</code></td><td>Signed 16-bit; <code>world.maxy</code>. Linux keeps it two bytes <em>below</em> <code>world_maxx</code>, where Windows keeps it four above. <code>byond_scan</code> resolves it, and <code>world_maxx</code>, by recipe</td></tr><tr><td><code>world_maxz</code></td><td><code>0x430B8C</code></td><td><code>0x7F81C6</code></td><td>Signed 16-bit; <code>world.maxz</code></td></tr><tr><td><code>world_game_state</code></td><td><code>0x430B94</code></td><td><code>0x7F8194</code></td><td><code>u16</code>; <code>world.game_state</code></td></tr><tr><td><code>world_params_value</code></td><td><code>0x431F60</code></td><td><code>0x7FAD30</code></td><td>A whole Value, returned as-is for <code>world.params</code></td></tr><tr><td><code>world_flags</code></td><td><code>0x430C88</code></td><td><code>0x7F7F80</code></td><td><code>u32</code>, the world’s compiled flags word. <code>get_world_var</code> answers <code>visibility</code>, <code>loop_checks</code> and <code>sleep_offline</code> from it, <code>exec_proc</code> gates proc profiling on bit <code>0x10000</code>, and bit 31 says the <code>.dmb</code> carries <code>world_movement_flags</code>. IDA’s 1669 Windows database calls it <code>Character</code></td></tr><tr><td><code>world_movement_flags</code></td><td><code>0x430C8C</code></td><td>-</td><td><code>u32</code>. Bits 2-3 are <code>world.movement_mode</code>: <code>&amp; 0xC</code> is 0 legacy, 4 tile, 8 pixel. Bits 0-1 are set by <code>0x1055B0</code>, meaning unknown. Written only while a world loads. 28 references, all listed in <a href="../../vm/movement_mode" class="internal internal-link" data-slug="vm/movement_mode">movement_mode.md</a></td></tr><tr><td><code>server_feature_mask</code></td><td><code>0x430B87</code></td><td>-</td><td><code>u8</code>, starts at <code>0xFF</code>. Sent as the server feature mask in type 59. Bit <code>0x40</code> picks DreamSeeker’s glide mode 1 over 3. A legacy-mode world clears it the first time any atom gets a step or bound value that is not a whole tile (<a href="../../vm/movement_mode" class="internal internal-link" data-slug="vm/movement_mode">movement_mode.md</a>)</td></tr><tr><td><code>map_cells_per_z</code></td><td><code>0x430B90</code></td><td><code>0x7F81CC</code></td><td><code>u32</code> = <code>world_maxx * world_maxy</code>, written beside the dimensions by both map-resize paths. The 1669 row above is <code>0x42DAD8</code>. Read 2026-09-15</td></tr><tr><td><code>null_value_const</code></td><td><code>0x3B5A8C</code></td><td>-</td><td>Eight zero bytes: a null Value that code pushes by address, 324 references. IterNext pushes it when a loop runs out. Read 2026-09-15</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="world-cpu-globals-on-linux-by-build" data-heading="World cpu globals on Linux, by build"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>World cpu globals on Linux, by build<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#world-cpu-globals-on-linux-by-build" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Read in IDA on 516.1687 L only. Every other build below is a byte-mask match<br/>
+against the executable segments, not an IDA read. Three masks from 516.1687 L<br/>
+<code>server_tick</code>, where <code>{name}</code> is a captured 4-byte address:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Post-send sample, from <code>and eax, 0Fh</code> to <code>fstp [world_map_cpu_value]</code>:<br/>
+<code>83 E0 0F DE F9 A2 {cpu_index} D9 1C 24 D9 04 24 D9 05 {cpu_value_sum} D8 24 8D {cpu_value_table} D8 C1 D9 15 {cpu_value_sum} D9 C9 D9 1C 8D {cpu_value_table} D8 0D ?? ?? ?? ?? D9 15 {world_cpu_value} D9 05 {presend_cpu_average} D9 C1 D8 E1 D9 1D {world_map_cpu_value}</code></li>
+<li><span class="list-bullet"></span>Pre-send sample, up to the <code>call send_maps</code>:<br/>
+<code>D9 05 {presend_cpu_value_sum} D8 24 95 {presend_cpu_value_table} D8 C1 D9 15 {presend_cpu_value_sum} D9 C9 D9 1C 95 {presend_cpu_value_table} D8 0D ?? ?? ?? ?? 31 D2 3C 10 0F 43 C2 A2 {presend_cpu_index} D9 1D {presend_cpu_average} E8</code></li>
+<li><span class="list-bullet"></span>Skip counter load and decrement:<br/>
+<code>0F B7 1D {send_maps_skip_ticks} 66 0F 6E C0 66 0F 6E CA 8D 43 FF 66 0F 62 C1 66 A3 {send_maps_skip_ticks} 66 85 DB 0F 85</code></li>
+</ul></div>
+<div class="el-p"><p>Each mask matches exactly once on every local build from 515.1644 through<br/>
+516.1689. On every one, a name captured twice gives the same address both times,<br/>
+and <code>presend_cpu_average</code> is the same in the first two masks. None of them matches<br/>
+515.1637 through 515.1643, which were not read. byond-runtime’s <code>SPEEDUPS_CATALOG</code><br/>
+resolves every global here, and the two push sites as <code>get_world_var_cpu</code> and<br/>
+<code>get_world_var_map_cpu</code>, from these masks on 516.1659..=1694.</p></div>
+<div class="el-p"><p>The globals sit at fixed distances from <code>world_cpu_value</code>. From 515.1647 through 516.1694:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>global</th><th>offset from <code>world_cpu_value</code></th></tr></thead><tbody><tr><td><code>world_map_cpu_value</code></td><td><code>-0x4</code></td></tr><tr><td><code>send_maps_skip_ticks</code></td><td><code>+0x98</code></td></tr><tr><td><code>presend_cpu_average</code></td><td><code>+0x9C</code></td></tr><tr><td><code>presend_cpu_value_sum</code></td><td><code>+0xA0</code></td></tr><tr><td><code>presend_cpu_index</code></td><td><code>+0xA4</code></td></tr><tr><td><code>presend_cpu_value_table</code></td><td><code>+0xB4</code></td></tr><tr><td><code>cpu_value_sum</code></td><td><code>+0xF4</code></td></tr><tr><td><code>cpu_index</code></td><td><code>+0xF8</code></td></tr><tr><td><code>cpu_value_table</code></td><td><code>+0x114</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>515.1644 through 515.1646 differ only in the pre-send group: <code>send_maps_skip_ticks</code><br/>
+<code>+0x96</code>, <code>presend_cpu_average</code> <code>+0x98</code>, <code>presend_cpu_value_sum</code> <code>+0x9C</code>,<br/>
+<code>presend_cpu_index</code> <code>+0xA0</code>.</p></div>
+<div class="el-p"><p>On 516.1687 L the two <code>get_world_var</code> sites are the <code>sub esp, 8</code> that opens case 77<br/>
+(<code>cpu</code>) and the <code>sub esp, 8</code> after the format-version check in case 315<br/>
+(<code>map_cpu</code>). Each is<br/>
+<code>sub esp, 8; push [global]; push ebx; call make_number_value; add esp, 0Ch; jmp</code>, 23<br/>
+bytes, and the <code>jmp</code> goes to the function’s shared exit. On the other builds the<br/>
+two columns are where the mask <code>83 EC 08 FF 35 {global} 53 E8</code> matches with<br/>
+<code>world_cpu_value</code> or <code>world_map_cpu_value</code> as the global: exactly one match each<br/>
+per build. That those are still cases 77 and 315 was not checked.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>build</th><th><code>world_cpu_value</code></th><th><code>cpu</code> push site</th><th><code>map_cpu</code> push site</th></tr></thead><tbody><tr><td>515.1644</td><td><code>0x78996C</code></td><td><code>0x382023</code></td><td><code>0x382250</code></td></tr><tr><td>515.1645</td><td><code>0x78B96C</code></td><td><code>0x383B93</code></td><td><code>0x383DC0</code></td></tr><tr><td>515.1646</td><td><code>0x78B96C</code></td><td><code>0x383D43</code></td><td><code>0x383F70</code></td></tr><tr><td>515.1647</td><td><code>0x78A96C</code></td><td><code>0x382F93</code></td><td><code>0x3831C0</code></td></tr><tr><td>516.1648</td><td><code>0x7C8C4C</code></td><td><code>0x3AB6D9</code></td><td><code>0x3AB906</code></td></tr><tr><td>516.1649</td><td><code>0x7C8C4C</code></td><td><code>0x3AB7C9</code></td><td><code>0x3AB9F6</code></td></tr><tr><td>516.1650</td><td><code>0x7C8C4C</code></td><td><code>0x3ABB49</code></td><td><code>0x3ABD76</code></td></tr><tr><td>516.1651</td><td><code>0x7CAC4C</code></td><td><code>0x3ABD09</code></td><td><code>0x3ABF36</code></td></tr><tr><td>516.1652</td><td><code>0x7CAC4C</code></td><td><code>0x3ABD59</code></td><td><code>0x3ABF86</code></td></tr><tr><td>516.1653</td><td><code>0x7CCC8C</code></td><td><code>0x3AD239</code></td><td><code>0x3AD466</code></td></tr><tr><td>516.1655</td><td><code>0x7CCC8C</code></td><td><code>0x3AD289</code></td><td><code>0x3AD4B6</code></td></tr><tr><td>516.1656</td><td><code>0x7CECCC</code></td><td><code>0x3AEA49</code></td><td><code>0x3AEC76</code></td></tr><tr><td>516.1657</td><td><code>0x7CECCC</code></td><td><code>0x3AEC09</code></td><td><code>0x3AEE36</code></td></tr><tr><td>516.1658</td><td><code>0x7CECCC</code></td><td><code>0x3AED79</code></td><td><code>0x3AEFA6</code></td></tr><tr><td>516.1659</td><td><code>0x7CECCC</code></td><td><code>0x3AF389</code></td><td><code>0x3AF5B6</code></td></tr><tr><td>516.1661</td><td><code>0x7CECCC</code></td><td><code>0x3AD6D9</code></td><td><code>0x3AD906</code></td></tr><tr><td>516.1663</td><td><code>0x7CFCCC</code></td><td><code>0x3ADA59</code></td><td><code>0x3ADC86</code></td></tr><tr><td>516.1664</td><td><code>0x7E2CCC</code></td><td><code>0x3B1D89</code></td><td><code>0x3B1FB6</code></td></tr><tr><td>516.1665</td><td><code>0x7ECCCC</code></td><td><code>0x3B48E9</code></td><td><code>0x3B4B16</code></td></tr><tr><td>516.1666</td><td><code>0x7ECCCC</code></td><td><code>0x3B4AF9</code></td><td><code>0x3B4D26</code></td></tr><tr><td>516.1667</td><td><code>0x7EDCCC</code></td><td><code>0x3B4FDA</code></td><td><code>0x3B5207</code></td></tr><tr><td>516.1668</td><td><code>0x7EECCC</code></td><td><code>0x3B651A</code></td><td><code>0x3B6747</code></td></tr><tr><td>516.1669</td><td><code>0x7EED0C</code></td><td><code>0x3B658A</code></td><td><code>0x3B67B7</code></td></tr><tr><td>516.1670</td><td><code>0x7F0D0C</code></td><td><code>0x3B67DA</code></td><td><code>0x3B6A07</code></td></tr><tr><td>516.1671</td><td><code>0x7F0D0C</code></td><td><code>0x3B67EA</code></td><td><code>0x3B6A17</code></td></tr><tr><td>516.1672</td><td><code>0x7F0D0C</code></td><td><code>0x3B67FA</code></td><td><code>0x3B6A27</code></td></tr><tr><td>516.1673</td><td><code>0x7F0D0C</code></td><td><code>0x3B67FA</code></td><td><code>0x3B6A27</code></td></tr><tr><td>516.1674</td><td><code>0x7F8D0C</code></td><td><code>0x3B783A</code></td><td><code>0x3B7A67</code></td></tr><tr><td>516.1675</td><td><code>0x7F8D0C</code></td><td><code>0x3B783A</code></td><td><code>0x3B7A67</code></td></tr><tr><td>516.1676</td><td><code>0x7F8D0C</code></td><td><code>0x3B788A</code></td><td><code>0x3B7AB7</code></td></tr><tr><td>516.1677</td><td><code>0x7F8D0C</code></td><td><code>0x3B788A</code></td><td><code>0x3B7AB7</code></td></tr><tr><td>516.1678</td><td><code>0x7F7D0C</code></td><td><code>0x3B724A</code></td><td><code>0x3B7477</code></td></tr><tr><td>516.1679</td><td><code>0x7F7D0C</code></td><td><code>0x3B706A</code></td><td><code>0x3B7297</code></td></tr><tr><td>516.1680</td><td><code>0x7F8D0C</code></td><td><code>0x3B708A</code></td><td><code>0x3B72B7</code></td></tr><tr><td>516.1681</td><td><code>0x7F8D0C</code></td><td><code>0x3B6D9A</code></td><td><code>0x3B6FC7</code></td></tr><tr><td>516.1682</td><td><code>0x7F8D0C</code></td><td><code>0x3B6E6A</code></td><td><code>0x3B7097</code></td></tr><tr><td>516.1683</td><td><code>0x7F8D0C</code></td><td><code>0x3B6EDA</code></td><td><code>0x3B7107</code></td></tr><tr><td>516.1684</td><td><code>0x7F8D0C</code></td><td><code>0x3B6F6A</code></td><td><code>0x3B7197</code></td></tr><tr><td>516.1685</td><td><code>0x7F8D0C</code></td><td><code>0x3B70EA</code></td><td><code>0x3B7317</code></td></tr><tr><td>516.1686</td><td><code>0x7F9D0C</code></td><td><code>0x3B75EA</code></td><td><code>0x3B7817</code></td></tr><tr><td>516.1687</td><td><code>0x7FAD0C</code></td><td><code>0x3B763A</code></td><td><code>0x3B7867</code></td></tr><tr><td>516.1688</td><td><code>0x7FAD0C</code></td><td><code>0x3B765A</code></td><td><code>0x3B7887</code></td></tr><tr><td>516.1689</td><td><code>0x7FAD0C</code></td><td><code>0x3B7ADA</code></td><td><code>0x3B7D07</code></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="network" data-heading="Network"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Network<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#network" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The three <code>event_io</code> globals in the first table are Windows-only; the Linux<br/>
+<code>event_io</code> path is <code>poll</code>/<code>select</code>-driven and has no equivalent of them.<br/>
+Derived in <a href="../../memory/experimental_functions_analysis" class="internal internal-link" data-slug="memory/experimental_functions_analysis">experimental_functions_analysis.md</a>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>notes</th></tr></thead><tbody><tr><td><code>event_io_active</code></td><td><code>0x4316CC</code></td><td>Reentrancy guard for <code>event_io</code></td></tr><tr><td><code>socket_pending_close</code></td><td><code>0x4316C0</code></td><td>Socket should be closed once dispatch unwinds</td></tr><tr><td><code>event_io_current_socket</code></td><td><code>0x4142B4</code></td><td>fd of the socket currently being dispatched</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="map-sending" data-heading="Map sending"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Map sending<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#map-sending" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read on 516.1687 Linux only (2026-08-30). Narrative in<br/>
+<a href="../../profiling/send_maps_architecture" class="internal internal-link" data-slug="profiling/send_maps_architecture">send_maps_architecture.md</a>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1687 L</th><th>type</th><th>notes</th></tr></thead><tbody><tr><td><code>map_thread_count</code></td><td><code>0x7F3A9C</code></td><td><code>i32</code></td><td>How many worker threads <code>send_maps</code> may use. <strong>Defaults to 4</strong>; <code>dreamdaemon_startup</code> overrides it from the <code>map-threads</code> config entry or a <code>-map-threads</code> argument, mapping anything below 2 to 0 (single-threaded) and applying no upper bound. Six xrefs total: three writes in <code>dreamdaemon_startup</code>, one in the dead <code>DungServer::SetSendMapsThreadCount</code>, and <strong>two reads, both inside <code>send_maps</code></strong> - nothing else in the library consults it</td></tr><tr><td><code>client_table_ptr</code></td><td><code>0x7FC0BC</code></td><td><code>*mut *mut Client</code></td><td>The client slot array. Grown by <code>realloc</code> in <code>client_slot_alloc</code>, zeroed only on full teardown</td></tr><tr><td><code>client_slot_count</code></td><td><code>0x7FC0B8</code></td><td><code>u16</code></td><td>Length of the client slot array, and the bound of the <code>send_maps</code> client loop. <strong>A high-water mark, not a live player count</strong> - <code>client_slot_alloc</code> reuses freed slots and only ever increments this, and the single write that lowers it sets it to 0 during server teardown. Per-tick map cost therefore scales with peak concurrent players since startup</td></tr><tr><td><code>send_maps_tick_counter</code></td><td><code>0x7FA40C</code></td><td><code>u8</code></td><td>Incremented once per <code>send_maps</code> call. Combined with the client’s own divisor as <code>(slot + counter) % divisor</code> to stagger which clients are serviced on which tick, and separately as <code>(slot + counter) / divisor</code> to drive the per-client 8- and 16-tick refresh cycles</td></tr><tr><td><code>sendmaps_profile_root</code></td><td><code>0x80E65C</code></td><td><code>*mut SendMapsProfile</code></td><td>Root of the SendMaps profiler. <strong>A single enable byte at <code>+0x14</code></strong> gates every timing block in <code>send_maps</code> and <code>send_maps_client</code>, so profiling costs nothing while off. Phase counters are <code>(count u32, accumulated u64)</code> pairs at stride 28 - the stride is confirmed, the offset-to-phase-name mapping is <strong>not yet read out of the printer</strong></td></tr><tr><td><code>send_maps_thread_pool</code></td><td><code>0x7F9720</code></td><td><code>SendMapsThreads</code></td><td>The pool object handed to <code>send_maps_thread_dispatch</code>/<code>send_maps_thread_teardown</code>. <code>SendMapsThreads</code> is a real class name, recovered from RTTI in the <code>.so</code></td></tr><tr><td><code>send_maps_threads_vtable</code></td><td><code>0x686308</code></td><td><code>void *[6]</code></td><td>The <code>SendMapsThreads</code> vtable; <code>_ZTI15SendMapsThreads</code> sits immediately before it at <code>0x686304</code>, which is what fixes the base. Slot 0 <code>send_maps_threads_prepare</code>, <strong>slot 1 <code>nullsub_45</code></strong> (the no-op completion callback - this is the cross-check that the base is right, since <code>send_maps_thread_dispatch</code> compares that slot against <code>nullsub_45</code> by name), <strong>slot 2 <code>send_maps_thread_entry</code></strong> (per-client worker body), slot 3 <code>send_maps_threads_claim</code>. Slots 4 and 5 are invoked as per-thread begin/end hooks but their targets do not read like one - <strong>left unnamed on purpose</strong></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="gc--erasure-state" data-heading="GC / erasure state"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>GC / erasure state<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#gc--erasure-state" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The former “Linux (unconfirmed build)” column is identified as <strong>516.1669 L</strong> -<br/>
+see the erase<em>ref-column note in <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a> (erase_ref<br/>
+<code>0x3E5380</code> + <code>get_client</code>/<code>assoc_tree_free</code>/<code>mkstr</code> all IDA-verified at<br/>
+those RVAs in the 1669 db, and the `gc_ref_scan</em>*<code>addresses match</code>datum-refscanner<code>'s 1669 </code>suspended_procs`).</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>516.1675 L</th><th>516.1669 L</th><th>notes</th></tr></thead><tbody><tr><td><code>world_path</code> / <code>gc_active</code></td><td><code>0x42EEC4</code></td><td>-</td><td><code>0x7EED94</code></td><td>The <code>DMString</code> holding the world path, which the exported <code>DungServer::GetWorldPath</code> returns. World load assigns it, and <code>DungServer::CloseServer</code> and the caller of <code>world_free_tables</code> set it to null; nothing else writes it, <code>del</code> included (516.1687 W). So it is non-null while a world is loaded, and the callers below only test it for null. Formerly <code>gc_active</code>, the name the 516.1669 databases still carry. <code>0x431F7C</code> @1687 W, <code>0x7FAD94</code> @1687 L. Besides <code>/Del()</code> dispatch and the erasure scan, it gates the refcount helpers’ free at zero and their <code>&quot;Bad ref&quot;</code> print (<a href="../../reference/symbols/functions#what-the-datum-and-list-arms-do" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > What the datum and list arms do</a>)</td></tr><tr><td><code>erasure_current_tag</code></td><td><code>0x42B368</code></td><td>-</td><td>-</td><td>Windows-only split representation</td></tr><tr><td><code>erasure_current_data</code></td><td><code>0x42B36C</code></td><td>-</td><td>-</td><td>Windows-only</td></tr><tr><td><code>erasure_current_refcount</code></td><td><code>0x42B370</code></td><td><code>0x7F990C</code></td><td><code>0x7EF90C</code></td><td>Refcount decrement counter during scan</td></tr><tr><td><code>erasure_current_value</code> (packed)</td><td>-</td><td><code>0x7F9910</code></td><td><code>0x7EF910</code></td><td>Linux-only packed tag+data qword</td></tr><tr><td><code>scan_ref_func_ptr</code> / <code>scan_str_func_ptr</code></td><td><code>0x42A754</code> / <code>0x42A758</code></td><td>-</td><td><code>0x7EBE24</code> / <code>0x7EBE28</code> (swapped order vs Win - verify)</td><td>Saved/restored, replaced with BYOND’s own reentrancy hooks during scan</td></tr><tr><td><code>erasure_hook_a</code> / <code>_b</code></td><td><code>0x156540</code> / <code>0x156590</code></td><td>-</td><td><code>0x36EEE0</code> / <code>0x36D280</code></td><td>BYOND’s internal trampoline hooks</td></tr><tr><td><code>pending_destructor_queue_a</code> / <code>_b</code></td><td><code>0x42B360</code> / <code>0x42B364</code></td><td>-</td><td><code>0x7EF91C</code> / <code>0x7EF918</code></td><td>Deferred-delete linked lists</td></tr><tr><td><code>client_world_var_erased</code></td><td><code>0x42B35C</code></td><td>-</td><td><code>0x7EF920</code></td><td>Set when a client secondary slot is erased</td></tr><tr><td><code>client_wait_table</code></td><td><code>0x42B314</code></td><td>-</td><td><code>0x7EFA20</code></td><td>Frames parked until an outside reply arrives: <code>input()</code>, <code>shell()</code>, hub calls, <code>byond,await:</code> and the like. 36-byte entries (28 on Linux). <code>0x42E3CC</code> @1687 W, <code>0x7FBA20</code> @1687 L. A <code>realloc</code>’d array; a freed slot is reused, never removed. Formerly <code>destructor_table</code>. Erasure cancels or answers waits through it, and its reference walk nulls matches in each live entry’s frame chain and its two Values. Resolved at runtime by <code>byond_scan</code> (census set) on Windows and Linux 516.1659..=1694. Layout: <a href="../../vm/sleep_and_suspend#part-8---deleting-something-a-parked-frame-holds" class="internal internal-link alias" data-slug="vm/sleep_and_suspend">vm/sleep_and_suspend.md > Part 8 - Deleting something a parked frame holds</a></td></tr><tr><td><code>client_wait_table_count</code></td><td><code>0x42B318</code></td><td>-</td><td><code>0x7EFA1C</code></td><td><code>u32</code>, only ever grows. Right after the table on Windows, right before it on Linux. <code>0x42E3D0</code> @1687 W, <code>0x7FBA1C</code> @1687 L</td></tr><tr><td><code>client_wait_kind0_count</code></td><td><code>0x42B324</code></td><td>-</td><td><code>0x7EFA12</code></td><td>Count of kind-0 entries in <code>client_wait_table</code>. Formerly <code>destructor_datum_count</code>; the entries it counts are waits, not datums. The Linux cell rests on two reads that converge: <code>client_wait_register</code> bumps it exactly when the entry it writes has kind byte 0, and <code>next_wake_delay</code> tests it at the position the Windows function tests this counter. <strong>16-bit on both platforms</strong> - <code>cmp word ptr [...], 0</code> on Linux, and on 1687 W the registration increments it as a <code>word</code> and <code>client_wait_deliver</code> adds to it with <code>add word ptr</code>. <code>0x42E3DC</code> @1687 W, <code>0x7FBA12</code> @1687 L</td></tr><tr><td><code>client_wait_early_reply_pending</code></td><td><code>0x42A883</code></td><td>-</td><td><code>0x7EFA11</code></td><td><code>u8</code>. Set when a reply reaches <code>client_wait_deliver</code> before its proc is in the wait table: the slot index is past the end, or the slot is a placeholder with no frame yet. The reply goes into <code>client_wait_early_reply</code>, and <code>client_wait_register</code> hands it over the moment the frame is filed. Seven functions clear it before sending a request on 1687 W, <code>startup_impl</code> among them. A second early reply before the first is collected prints “Doubly premature return value!” through <code>InternalBugPrinter</code>. <code>0x42D93B</code> @1687 W, <code>0x7FBA11</code> @1687 L, <code>0x4246EB</code> @1659 W</td></tr><tr><td><code>client_wait_early_reply</code></td><td><code>0x42B31C</code></td><td>-</td><td><code>0x7EFA14</code></td><td>The <code>Value</code> (8 bytes) that <code>client_wait_early_reply_pending</code> guards. Table + 8 on Windows, table - 0xC on Linux. <code>0x42E3D4</code> @1687 W, <code>0x7FBA14</code> @1687 L, <code>0x425184</code> @1659 W</td></tr><tr><td><code>suspended_procs_buffer</code> (= <code>gc_ref_scan_array</code>)</td><td><code>0x42B358</code></td><td><code>0x7F9924</code></td><td><code>0x7EF924</code></td><td><code>**ProcInstance</code> ring buffer - see reconciliation note</td></tr><tr><td><code>suspended_procs_front</code> (= <code>gc_ref_scan_start</code>)</td><td><code>0x42A860</code></td><td><code>0x7F8ECC</code></td><td><code>0x7EEECC</code></td><td><code>u32</code>; head index of the sorted proc deque</td></tr><tr><td><code>suspended_procs_back</code> (= <code>gc_ref_scan_end</code>)</td><td><code>0x42A864</code></td><td><code>0x7F8EC8</code></td><td><code>0x7EEEC8</code></td><td><code>u32</code>; tail index, <code>front-4</code> on Linux (<code>front+4</code> on Win) - descending struct</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong><code>gc_ref_scan_*</code> == <code>suspended_procs_*</code>.</strong> These three globals are<br/>
+one structure with two consumers, IDA-verified on 1669: the proc scheduler<br/>
+<em>manages</em> it (<code>proc_mark_ready_and_requeue</code> does a sorted front-insert enqueue,<br/>
+binary-searching <code>[buffer + mid*4]</code> on the <code>[proc+0x8C]</code> key), and <code>erase_ref</code><br/>
+<em>scans</em> it read-only front->back as one of the reference-holding structures it<br/>
+must clear. So the structure’s identity is the proc scheduling deque<br/>
+(<code>suspended_procs</code>, the accurate name); <code>gc_ref_scan_*</code> names only erasure’s use<br/>
+of it. <code>datum-refscanner</code> scans it by signature across 516.1659..=1694 Linux (and<br/>
+1669..=1694 Windows) - see <a href="../../anchoring/runtime_scanner" class="internal internal-link" data-slug="anchoring/runtime_scanner">runtime_scanner.md</a>. The Linux 1675/1669<br/>
+values are <code>datum-refscanner</code>-verified; the Windows values are its pinned-1669<br/>
+fallbacks.</p></div>
+<div class="el-p"><p><strong><code>0x7F990C</code> vs <code>0x7F9910</code> (IDA, <code>lib1675</code>).</strong> In <code>erase_ref</code> (<code>0x3E6C30</code>), <code>0x3E6C82</code> does a<br/>
+4-byte <code>mov</code> of the third argument - the refcount - into <code>0x7F990C</code>, while<br/>
+<code>0x3E6C6A</code>/<code>0x3E6CA0</code> load and store <code>0x7F9910</code> with <code>movq</code>, i.e. the 8-byte<br/>
+packed value. Store width alone separates them. The <code>+0xA000</code> gap to the<br/>
+1669 L pair is the same world-state shift as <code>client_table_*</code>, which<br/>
+corroborates independently. <a href="../../history/linux_1675_globals" class="internal internal-link broken" data-slug="history/linux_1675_globals">linux_1675_globals.md</a> agrees.</p></div>
+<div class="el-p"><p>Full context for the erasure/destructor globals: <a href="../../memory/gc_erasure_analysis" class="internal internal-link" data-slug="memory/gc_erasure_analysis">gc_erasure_analysis.md</a>.</p></div>
+<div class="el-h2"><h2 id="proc-scheduler-state" data-heading="Proc scheduler state"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Proc scheduler state<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#proc-scheduler-state" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read 2026-08-28 while locating the Linux scheduler functions - see<br/>
+<a href="../../reference/symbols/functions#proc-scheduler-sleep--spawn--resume" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > Proc scheduler (sleep / spawn / resume)</a>. The deque itself is in the<br/>
+GC/erasure table above under its <code>suspended_procs_*</code> names; these are the rest<br/>
+of the state around it.</p></div>
+<div class="el-p"><p><strong>Mostly Linux so far.</strong> A <code>-</code> in the Windows column means nobody looked the<br/>
+counterpart up, not that it is absent. Two rows carry a 1687 Windows address in<br/>
+their notes, because they were read on <strong>1687</strong> W while<br/>
+the column is 1669 W: <code>frame_argslist_id_counter</code> and <code>proc_return_queue</code>. The <code>-</code> cell in the 1687 L column<br/>
+means the same thing: that row was read on 1669 only, because the functions<br/>
+that reach them were compared across the builds by shape rather than by chasing<br/>
+each operand. Each row was read at a use site, so what the scheduler <em>does</em> with<br/>
+the value is direct evidence; the names are chosen for that behavior.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1669 W</th><th>516.1669 L</th><th>516.1687 L</th><th>notes</th></tr></thead><tbody><tr><td><code>suspended_procs_capacity</code></td><td>-</td><td><code>0x7EEEC4</code></td><td>-</td><td><code>u32</code>; allocated slot count of the deque buffer. <code>proc_mark_ready_and_requeue</code> grows it by <code>cap/4</code> - or 16, whichever is larger - rounded up to a multiple of 4, once <code>back</code> reaches it. On allocation failure it prints <code>Out of memory!</code>, tears the instance down and pushes it onto <code>proc_return_queue</code></td></tr><tr><td><code>proc_return_queue</code></td><td><code>0x42A8B8</code></td><td><code>0x7EEF20</code></td><td><code>0x7FAF20</code></td><td>Head of the <code>ProcInstance</code> free list, chained through <code>PI+0x18</code>. <code>run_ready_procs</code>, the <code>spawn(-1)</code> inline path and that out-of-memory path all push a finished instance here instead of calling <code>free</code>, and <code>clone_proc_context_snapshot</code> pops from it. <code>0x42D970</code> on <strong>516.1687 W</strong>, read at the <code>spawn(-1)</code> push (<code>0x1017794D</code>..<code>0x10177958</code>); the 1687 L row at the same push in the <code>Spawn</code> handler’s cold block (<code>0x3A7A46</code>..<code>0x3A7A51</code>), which the 1687 L database used to call <code>proc_instance_free_list</code>. Resolved at runtime by <code>byond_scan</code> on Windows 1669..=1694 and Linux 1659..=1694, anchored on that push; the 1669 W address is the recipe’s result. dmeow’s compiled <code>spawn(-1)</code> pushes its copy here too (<code>runtime::spawn</code>)</td></tr><tr><td><code>frame_argslist_id_counter</code></td><td><code>0x42B3A4</code></td><td><code>0x7EFA24</code></td><td><code>0x7FBA24</code></td><td><code>u32</code>; handed to a new frame as <code>ProcInstance+0x1C</code>, which is also the id an <code>args</code> Value carries. <code>0x42E45C</code> on <strong>516.1687 W</strong>. Resolved at runtime by <code>byond_scan</code> on Windows 1669..=1694 and Linux 1659..=1694; the 1669 W address is that recipe’s result, with six references in the raw bytes, all in the two minting functions. <strong>Not spawn-specific</strong> - on 1687 W the address has exactly two consumers, <code>proc_fork_continuation</code> and <code>call_proc_by_id</code>, so every ordinary proc call mints one too. Formerly <code>spawn_argslist_counter</code>. <strong><code>0xFFFF</code> is never handed out</strong>: the allocator reads the old value, writes back <code>old + 1</code>, and when the old value <em>was</em> <code>0xFFFF</code> writes <code>old + 2</code> and hands out <code>old + 1</code> instead - so the id skips straight from <code>0xFFFE</code> to <code>0x10000</code>. Read raw at <code>0x10177962</code>..<code>0x10177982</code> @1687 W. That reserves <code>0xFFFF</code> as a sentinel. <strong>One reader found (516.1688 W):</strong> <code>Byond_Return</code>’s callee lookup (<code>0x10133AF0</code> @W) turns the <code>/callee</code> Value into an id with <code>0x1024CBC0</code>, which returns <code>0xFFFF</code> for a Value of the wrong tag, and gives up on that. It then matches the id against <code>ProcInstance+0x1C</code> of every <code>byond,await:</code> entry in <code>client_wait_table</code>, all 32 bits, so ids past <code>0xFFFF</code> still match</td></tr><tr><td><code>world_dm_format_version</code></td><td>-</td><td><code>0x7F14D4</code></td><td><code>0x7FD4D4</code></td><td>The compiled world’s DM format version. The suspend path compares it against <code>0x13D</code> (317), so a world compiled before version 318 gets a forced one-tick floor on <code>sleep(0)</code>. Windows has the same compare against its own <code>dword_42F5F8</code>. 516.1687 Windows is <code>0x4326C8</code>: <code>Byond_GetDMBVersion</code> returns it, two resets write <code>0x204</code> (516), and <code>get_world_var</code> gates <code>tick_usage</code> on <code>>= 0x1FE</code> (510), <code>timezone</code>/<code>movement_mode</code>/<code>map_cpu</code> on <code>>= 0x202</code> (514), and <code>process</code> and the “undefined variable” error on <code>>= 0x203</code> (515)</td></tr><tr><td><code>tick_lag_reciprocal</code></td><td><code>0x42DBB4</code></td><td><code>0x7EBFB8</code></td><td><code>0x7F7FB8</code></td><td><code>f32</code>; both <code>sleep()</code> and <code>spawn()</code> multiply their delay by this before converting to ticks. The 1669 W address <strong>was</strong> read as <code>1.0f / (stored_ticklag * 0.01f)</code>. On Linux only the multiply was read, at the same position in the same sequence - the write site was not opened, so the name is an inference from position, not a read. Resolved at runtime by <code>byond_scan</code> on Windows 1669..=1694 and Linux 1659..=1694, anchored on the <code>Spawn</code> handler’s multiply (<code>mulss</code> W, <code>fmul</code> L)</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="read-only-constant-tables" data-heading="Read-only constant tables"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Read-only constant tables<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#read-only-constant-tables" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1687 W</th><th>notes</th></tr></thead><tbody><tr><td><code>dir_rotation_ring</code></td><td><code>0x40E3C8</code></td><td>12 bytes of <code>.rdata</code>, and the whole of <code>turn()</code>’s dir arithmetic. The eight single dirs in <strong>counter-clockwise</strong> order start at <code>+2</code> - <code>NORTH, NORTHWEST, WEST, SOUTHWEST, SOUTH, SOUTHEAST, EAST, NORTHEAST</code> (<code>01 09 08 0A 02 06 04 05</code>) - with <code>04 05</code> in front and <code>01 09</code> after, so that stepping one or two entries either way from any of the eight stays in bounds with no wrap test. The four <code>dir_rotate_*</code> helpers (<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>) <code>memchr</code> the 8-byte window at <code>+2</code> and return the entry at <code>+1</code>, <code>+2</code>, <code>-1</code> or <code>-2</code>. <strong>On a miss they index from <code>+0</code> with the RNG instead</strong>, which is why <code>turn(dir, angle)</code> on anything that is not one of the eight single dirs comes back random</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Windows 1687 only; neither the 1669 nor the Linux counterpart was looked for.<br/>
+Read 2026-09-19 alongside <a href="../../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>”.</p></div>
+<div class="el-h2"><h2 id="windows-5161687-carried-over-from-5161669" data-heading="Windows 516.1687, carried over from 516.1669"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Windows 516.1687, carried over from 516.1669<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#windows-5161687-carried-over-from-5161669" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>These names have their 516.1669 W address in the tables above and their<br/>
+516.1687 W address here, found from the 1669 one. For a global, BinDiff 8<br/>
+matched the 1669 instructions that use it to 1687 instructions, and “N of M”<br/>
+counts how many of those M point at this address. The rest point at a<br/>
+neighbor, or use a different operand form, from an instruction BinDiff paired<br/>
+one place off. Method and accuracy:<br/>
+<a href="../../history/bindiff_build_to_build_2026_11_09" class="internal internal-link broken" data-slug="history/bindiff_build_to_build_2026_11_09">bindiff_build_to_build_2026_11_09.md</a>.</p></div>
+<div class="el-p"><p><code>scan_str_func_ptr</code> is left out: four instructions put it at <code>0x42D810</code>, one<br/>
+at <code>0x42D80C</code>, and the variables around it moved.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>symbol</th><th>516.1687 W</th><th>notes</th></tr></thead><tbody><tr><td><code>area_table_count</code></td><td><code>0x430BAC</code></td><td><code>u32</code>; 54 of 55</td></tr><tr><td><code>atom_a_table_count</code></td><td><code>0x430BA4</code></td><td><code>u32</code>; 117 of 119</td></tr><tr><td><code>atom_b_table_count</code></td><td><code>0x430B9C</code></td><td><code>u32</code>; 130 of 132</td></tr><tr><td><code>byond_procdefs_len</code></td><td><code>0x430C14</code></td><td><code>u32</code>; 58 of 58</td></tr><tr><td><code>byond_strings_len</code></td><td><code>0x430BF4</code></td><td><code>u32</code>; 31 of 31</td></tr><tr><td><code>client_table_count</code></td><td><code>0x42F4C8</code></td><td><code>u32</code>; 137 of 137</td></tr><tr><td><code>client_wait_early_reply</code></td><td><code>0x42E3D4</code></td><td>2 of 2</td></tr><tr><td><code>client_wait_early_reply_pending</code></td><td><code>0x42D93B</code></td><td><code>u8</code>; 10 of 10</td></tr><tr><td><code>client_wait_kind0_count</code></td><td><code>0x42E3DC</code></td><td>4 of 4</td></tr><tr><td><code>client_world_var_erased</code></td><td><code>0x42E414</code></td><td>3 of 3</td></tr><tr><td><code>datum_table_count</code></td><td><code>0x430BB4</code></td><td><code>u32</code>; 40 of 40</td></tr><tr><td><code>erasure_current_data</code></td><td><code>0x42E424</code></td><td>7 of 9</td></tr><tr><td><code>erasure_current_refcount</code></td><td><code>0x42E428</code></td><td>16 of 21</td></tr><tr><td><code>erasure_current_tag</code></td><td><code>0x42E420</code></td><td>8 of 9</td></tr><tr><td><code>erasure_hook_a</code></td><td><code>0x156B30</code></td><td>BinDiff paired the function, similarity 1.000</td></tr><tr><td><code>erasure_hook_b</code></td><td><code>0x156BC0</code></td><td>BinDiff paired the function, similarity 1.000</td></tr><tr><td><code>event_io_active</code></td><td><code>0x4347AC</code></td><td>3 of 3</td></tr><tr><td><code>event_io_current_socket</code></td><td><code>0x4172C4</code></td><td>8 of 8</td></tr><tr><td><code>world_path</code></td><td><code>0x431F7C</code></td><td>35 of 37</td></tr><tr><td><code>pending_destructor_queue_a</code></td><td><code>0x42E418</code></td><td>8 of 8</td></tr><tr><td><code>pending_destructor_queue_b</code></td><td><code>0x42E41C</code></td><td>4 of 4</td></tr><tr><td><code>pending_dm_exception_data</code></td><td><code>0x42E3B0</code></td><td><code>u32</code>; BinDiff left its users unmatched; read from an instruction whose 1669 bytes, addresses blanked, occur once in 1687</td></tr><tr><td><code>pending_dm_exception_tag</code></td><td><code>0x42E3AC</code></td><td><code>u32</code>; same way as <code>pending_dm_exception_data</code></td></tr><tr><td><code>proc_queue_head</code></td><td><code>0x42E390</code></td><td><code>*u8</code>; 12 of 13</td></tr><tr><td><code>scan_ref_func_ptr</code></td><td><code>0x42D808</code></td><td>85 of 92</td></tr><tr><td><code>socket_pending_close</code></td><td><code>0x4347A0</code></td><td>8 of 8</td></tr><tr><td><code>string_checksum_seed</code></td><td><code>0x430C34</code></td><td>7 of 7</td></tr><tr><td><code>string_entry_freelist_head</code></td><td><code>0x430CB0</code></td><td>9 of 9</td></tr><tr><td><code>string_id_freelist_array</code></td><td><code>0x430D84</code></td><td>10 of 10</td></tr><tr><td><code>string_id_freelist_count</code></td><td><code>0x430D88</code></td><td>14 of 14</td></tr><tr><td><code>string_rebuild_in_progress</code></td><td><code>0x430B8B</code></td><td>4 of 4, and the same 4 instructions found by byte pattern</td></tr><tr><td><code>turf_slot_count</code></td><td><code>0x430BBC</code></td><td>16 of 16</td></tr><tr><td><code>turf_slot_intern_hash</code></td><td><code>0x430E58</code></td><td>4 of 4</td></tr></tbody></table></div></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#vm-execution-state" data-for="vm-execution-state">VM execution state</a></li><li class="depth-0"><a href="#object--instance-tables" data-for="object--instance-tables">Object / instance tables</a></li><li class="depth-0"><a href="#string-table" data-for="string-table">String table</a></li><li class="depth-0"><a href="#misc--procdef-tables" data-for="misc--procdef-tables">Misc / procdef tables</a></li><li class="depth-1"><a href="#the-two-per-cell-hash-tables" data-for="the-two-per-cell-hash-tables">The two per-cell hash tables</a></li><li class="depth-1"><a href="#cell-tracking-globals-on-linux-5161669" data-for="cell-tracking-globals-on-linux-5161669">Cell tracking globals on Linux 516.1669</a></li><li class="depth-0"><a href="#global-variable-value-arrays" data-for="global-variable-value-arrays">Global variable value arrays</a></li><li class="depth-0"><a href="#type-table" data-for="type-table">Type table</a></li><li class="depth-0"><a href="#appearances-and-changed-atom-sets" data-for="appearances-and-changed-atom-sets">Appearances and changed-atom sets</a></li><li class="depth-0"><a href="#view-calculator-5161687-linux" data-for="view-calculator-5161687-linux">View calculator (516.1687 Linux)</a></li><li class="depth-0"><a href="#world-vars-and-tick-timing" data-for="world-vars-and-tick-timing">World vars and tick timing</a></li><li class="depth-1"><a href="#world-cpu-globals-on-linux-by-build" data-for="world-cpu-globals-on-linux-by-build">World cpu globals on Linux, by build</a></li><li class="depth-0"><a href="#network" data-for="network">Network</a></li><li class="depth-0"><a href="#map-sending" data-for="map-sending">Map sending</a></li><li class="depth-0"><a href="#gc--erasure-state" data-for="gc--erasure-state">GC / erasure state</a></li><li class="depth-0"><a href="#proc-scheduler-state" data-for="proc-scheduler-state">Proc scheduler state</a></li><li class="depth-0"><a href="#read-only-constant-tables" data-for="read-only-constant-tables">Read-only constant tables</a></li><li class="depth-0"><a href="#windows-5161687-carried-over-from-5161669" data-for="windows-5161687-carried-over-from-5161669">Windows 516.1687, carried over from 516.1669</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../anchoring/legacy_symbol_names_500_1205" class="internal">Legacy symbol names - BYOND 500.1205 (2013 Linux build)</a></li><li><a href="../../jit/dmeow_dangerous_assumptions" class="internal">Dangerous Assumptions</a></li><li><a href="../../jit/dmeow_deopt_control_flow" class="internal">Deopt And Control Flow</a></li><li><a href="../../memory/experimental_functions_analysis" class="internal">Experimental Function Analysis - BYOND 516.1669</a></li><li><a href="../../memory/gc_erasure_analysis" class="internal">GC / Erasure / Hard Delete - BYOND 516.1669 Analysis</a></li><li><a href="../../memory/get_server_mem_usage_analysis" class="internal">DungServer::GetServerMemUsage - Analysis (516.1669 / 516.1685 Windows)</a></li><li><a href="../../memory/turf_slot_intern_and_gc" class="internal">Turf Slot Interning and Garbage Collection</a></li><li><a href="../../profiling/send_maps_architecture" class="internal">How SendMaps works, and where its time goes</a></li><li><a href="../../reference/structs/atom_instances" class="internal">Atom Instance Structs (obj / mob / turf / area / image / client)</a></li><li><a href="../../reference/structs/cell_tracking_node" class="internal">CellTrackingNode (formerly DatumImageTrackingNode)</a></li><li><a href="../../reference/structs/datum" class="internal">Datum</a></li><li><a href="../../reference/structs/iterator_and_catch" class="internal">Iterator Stack, Iterator Kinds, and Catch Frames</a></li><li><a href="../../reference/structs/linux_instance_bytes" class="internal">Linux Instance Byte Formulas (libbyond.so)</a></li><li><a href="../../reference/structs/lists" class="internal">Lists</a></li><li><a href="../../reference/structs/obj_type" class="internal">ObjType prototype</a></li><li><a href="../../reference/structs/proc_entry" class="internal">ProcEntry (= extools ProcArrayEntry / auxtools ProcEntry)</a></li><li><a href="../../reference/structs/proc_instance" class="internal">ProcInstance (PI)</a></li><li><a href="../../reference/structs/strings" class="internal">Strings</a></li><li><a href="../../reference/structs/value" class="internal">Value</a></li><li><a href="../../reference/structs/view_calc" class="internal">The view calculator behind view(), viewers() and hearers()</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../../reference/symbols/offsets" class="internal">Offset Tables: windows.h / linux.h and the procdef Bitfield</a></li><li><a href="../../reference/version_splits" class="internal">Version Split Points</a></li><li><a href="../../reference/vm/execution_model" class="internal">DreamMaker VM Mental Model</a></li><li><a href="../../reference/vm/opcodes" class="internal">Opcodes</a></li><li><a href="../../vm/exec_proc_architecture" class="internal">exec_proc Architecture - BYOND 516.1669</a></li><li><a href="../../vm/movement_mode" class="internal">What world.movement_mode changes in the server</a></li><li><a href="../../vm/runtime_code_tables" class="internal">The tables a running world keeps its code in, and adding to them</a></li><li><a href="../../vm/sleep_and_suspend" class="internal">How BYOND Parks and Restarts a Proc</a></li><li><a href="../../vm/world_variables" class="internal">How world.&lt;var> reads work</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

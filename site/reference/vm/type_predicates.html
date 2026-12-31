@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>Type-check predicates - what each is*() accepts</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="Type-check predicates - what each is*() accepts"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-10-17T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="Type-check predicates - what each is*() accepts"/><meta name="twitter:description" content="Semantics of the fifteen is* opcodes."/><meta property="og:description" content="Semantics of the fifteen is* opcodes."/><meta property="og:image:alt" content="Semantics of the fifteen is* opcodes."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/type_predicates"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/type_predicates"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/vm/type_predicates"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Semantics of the fifteen is* opcodes."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/vm/type_predicates" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-82" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-82" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>Type-check predicates - what each is*() accepts</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">Type-check predicates - what each is*() accepts</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-10-17</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/opcodes" class="internal internal-link note-properties-link">reference/vm/opcodes.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/value" class="internal internal-link note-properties-link">reference/structs/value.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/obj_type" class="internal internal-link note-properties-link">reference/structs/obj_type.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/dmasm_spec" class="internal internal-link note-properties-link">reference/vm/dmasm_spec.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/runtime_semantics" class="internal internal-link note-properties-link">reference/vm/runtime_semantics.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-10-17T00:00:00.000Z">Oct 17, 2026</time><span>17 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Semantics of the fifteen <code>is*</code> opcodes. Opcode numbers, stack effects and DM<br/>
+builtin names live in <a href="../../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a> § “Type-check predicates”;<br/>
+handler labels, helper addresses and the two <code>atom_exists</code> calling hazards live<br/>
+in <a href="../../reference/symbols/functions#type-check-predicates" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > Type-check predicates</a>. This doc is the<br/>
+behavior: which tags each one says yes to, and the two stack contracts they<br/>
+split across.</p></div>
+<div class="el-p"><p><strong>Read this before reimplementing any of them.</strong> Only five of the fifteen are<br/>
+the plain tag compare the whole family looks like. Two more consult a<br/>
+predicate that reads a case table or the filesystem, six require the atom’s id<br/>
+to still resolve, and two - <code>isnan</code> and <code>isinf</code> - are filed under the wrong<br/>
+stack contract by every naming instinct you have.</p></div>
+<div class="el-h2"><h2 id="provenance" data-heading="Provenance"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Provenance<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#provenance" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>verified: ida-static</code> is the floor, not the ceiling. Coverage is uneven and<br/>
+the gaps are the point:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Predicate</th><th>516.1669 disassembly</th><th>Live DM probe</th><th>dmeow JIT-vs-interpreter suite</th></tr></thead><tbody><tr><td><code>isnull</code> / <code>isnum</code> / <code>istext</code></td><td>yes</td><td>-</td><td>yes, 5 fixtures each</td></tr><tr><td><code>islist</code></td><td>yes</td><td>yes, 22 true + 15 false rows</td><td>yes</td></tr><tr><td><code>ismob</code> / <code>isobj</code> / <code>isturf</code> / <code>isarea</code> / <code>isloc</code> / <code>ismovable</code></td><td>yes, both platforms</td><td>tag half, plus a real turf and each table’s bounds</td><td>yes, incl. a deopt-resume fixture and a Windows-only diff against BYOND’s own answer</td></tr><tr><td><code>isnan</code> / <code>isinf</code></td><td>yes</td><td>-</td><td>yes, 5 fixtures each</td></tr><tr><td><code>isfile</code></td><td>yes</td><td>-</td><td>yes, 4 fixtures</td></tr><tr><td><code>isicon</code></td><td>yes, both platforms</td><td>-</td><td>yes, one 12-value matrix (<code>test/tests/is_icon.dm</code>)</td></tr><tr><td><code>IsPointer</code></td><td>yes</td><td>-</td><td>no - no DM builtin is known to emit it</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The suite is a live witness, not a static one: every fixture asserts the JIT’s<br/>
+answer both against the interpreter’s on the same input and against a literal<br/>
+expected value, so “both wrong together” fails too. Three claims nevertheless<br/>
+have <strong>no</strong> live witness and should be read as static: the atom family’s<br/>
+liveness half (see below - it could not be reached from DM at all), the<br/>
+header-sniffing arm of <code>isicon</code>, and everything about <code>IsPointer</code>.</p></div>
+<div class="el-h2"><h2 id="two-stack-contracts-and-the-trap-between-them" data-heading="Two stack contracts, and the trap between them"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Two stack contracts, and the trap between them<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#two-stack-contracts-and-the-trap-between-them" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The fifteen split in half by <strong>stack contract</strong>, and it is not the split their<br/>
+names suggest.</p></div>
+<div class="el-p"><p><strong>Replace-TOS, push a Number.</strong> <code>isnull</code>, <code>isnum</code>, <code>istext</code>, <code>isfile</code>,<br/>
+<code>islist</code>, <code>isicon</code>, <code>IsPointer</code>. <code>stack_size</code> is never touched: the handler<br/>
+reads the Value in place at the top of the stack, computes a <code>1.0</code>/<code>0.0</code> and<br/>
+overwrites that slot, releasing the old occupant. Net stack effect <strong>0</strong>.<br/>
+<code>test_flag</code> is left alone.</p></div>
+<div class="el-p"><p><strong>Pop, set <code>test_flag</code>, push nothing.</strong> <code>isloc</code>, <code>ismob</code>, <code>isobj</code>, <code>isarea</code>,<br/>
+<code>isturf</code>, <code>ismovable</code>, <strong><code>isnan</code>, <code>isinf</code></strong>. The handler really pops, writes<br/>
+0/1 to <code>ExecutionContext+0x16</code> (<code>test_flag</code>, see<br/>
+<a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a>) and re-enters dispatch having pushed<br/>
+nothing. Net stack effect <strong>-1</strong>. When the compiler wants the answer as a<br/>
+value rather than as a branch condition it follows the opcode with a <code>GetFlag</code>.</p></div>
+<div class="el-p"><p><strong><code>isnan</code> and <code>isinf</code> are in the second group.</strong> They are pure numeric tests<br/>
+with no atom, no liveness and no helper worth the name, and every instinct says<br/>
+they belong with <code>isnum</code>. They do not. Getting this backwards is a stack-depth<br/>
+bug that stays invisible until something reads a reconstructed stack - dmeow<br/>
+shipped the +1 form of the six atom checks for two months before a<br/>
+short-circuit <code>ismob(x) &amp;&amp; ...</code> tripped a phi merge that checks the operand<br/>
+depth.</p></div>
+<div class="el-h2"><h2 id="accepted-tags" data-heading="Accepted tags"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Accepted tags<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#accepted-tags" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Tag names follow <a href="../../reference/structs/value" class="internal internal-link" data-slug="reference/structs/value">value.md</a>, except <code>0x0C</code> Resource and<br/>
+<code>0x27</code> File - that doc’s curated table deliberately covers only tags with two<br/>
+witnesses from its own three sources, and neither of these has them. Both names<br/>
+come from <code>resources/meowtonin_types.rs</code>, corroborated here by <code>value_is_icon</code><br/>
+resolving <code>0x0C</code> through the <code>.rsc</code> stream.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>DM</th><th>Accepts</th><th>Exact?</th></tr></thead><tbody><tr><td><code>isnull(x)</code></td><td><code>0x00</code> Null</td><td>exact single-byte compare</td></tr><tr><td><code>isnum(x)</code></td><td><code>0x2A</code> Number</td><td>exact single-byte compare</td></tr><tr><td><code>istext(x)</code></td><td><code>0x06</code> String</td><td>exact single-byte compare. No other string-ish tag</td></tr><tr><td><code>isfile(x)</code></td><td><code>0x0C</code> Resource <strong>or</strong> <code>0x27</code> File</td><td>exact, two single-byte compares</td></tr><tr><td><code>isnan(x)</code></td><td><code>0x2A</code> <strong>and</strong> the f32 is NaN</td><td>tag gate, then <code>f32_is_nan</code></td></tr><tr><td><code>isinf(x)</code></td><td><code>0x2A</code> <strong>and</strong> the f32 is infinite</td><td>tag gate, then <code>f32_is_inf</code></td></tr><tr><td><code>isturf(x)</code></td><td><code>0x01</code> <strong>and</strong> the id still resolves</td><td>tag gate, then <code>atom_exists</code></td></tr><tr><td><code>isobj(x)</code></td><td><code>0x02</code> <strong>and</strong> the id still resolves</td><td>same</td></tr><tr><td><code>ismob(x)</code></td><td><code>0x03</code> <strong>and</strong> the id still resolves</td><td>same</td></tr><tr><td><code>isarea(x)</code></td><td><code>0x04</code> <strong>and</strong> the id still resolves</td><td>same</td></tr><tr><td><code>ismovable(x)</code></td><td><code>0x02</code> or <code>0x03</code>, <strong>and</strong> the id still resolves</td><td>same</td></tr><tr><td><code>isloc(x)</code></td><td><strong>no tag test at all</strong> - <code>atom_exists</code> alone</td><td>see below</td></tr><tr><td><code>islist(x)</code></td><td>~46 tags via a case table</td><td>see below</td></tr><tr><td><code>isicon(x)</code></td><td>not a tag test - reads the <code>.rsc</code> stream</td><td>see “<code>isfile</code> is a tag compare, <code>isicon</code> is not”</td></tr><tr><td><code>IsPointer</code></td><td><code>0x3C</code> Pointer</td><td>exact, but no confirmed DM surface</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>isnan</code> and <code>isinf</code> both mask the sign bit off before comparing, so a negative<br/>
+infinity is infinite and a negative NaN is a NaN. A non-Number operand takes<br/>
+the false tail; neither can raise.</p></div>
+<div class="el-p"><p><code>isfile</code> reads the tag as a <strong>byte</strong>, so it is insensitive to a Value’s padding.<br/>
+So does every other predicate here, the turf arm of <code>atom_exists</code> included. See<br/>
+”The turf arm compares the tag as a byte” in<br/>
+<a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>, and <a href="../../reference/structs/value" class="internal internal-link" data-slug="reference/structs/value">value.md</a> on why the<br/>
+padding is not zeroed.</p></div>
+<div class="el-h2"><h2 id="islist-is-not-tag--0x0f-and-not-istypex-list-either" data-heading="islist is not tag == 0x0F, and not istype(x, /list) either"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>islist</code> is not <code>tag == 0x0F</code>, and not <code>istype(x, /list)</code> either<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#islist-is-not-tag--0x0f-and-not-istypex-list-either" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The <code>islist</code> handler calls <code>value_is_list</code>, whose entry gate is<br/>
+<code>tag - 0x0F &lt;= 0x46</code>. <strong>That gate is not the answer.</strong> The 71-byte case table<br/>
+after it rejects <code>0x1D</code>..<code>0x2B</code> - which includes Number <code>0x2A</code> - so reading the<br/>
+gate as the accepted set is wrong in the direction that makes <code>islist(42)</code> true.</p></div>
+<div class="el-p"><p><strong>Accepted:</strong> <code>0x0F</code>-<code>0x1C</code>, <code>0x2C</code>-<code>0x39</code>, <code>0x40</code>-<code>0x44</code>, <code>0x46</code>-<code>0x49</code>,<br/>
+<code>0x4B</code>-<code>0x52</code>, <code>0x54</code>, <code>0x55</code>. In DM terms: <code>/list</code> plus the <code>contents</code>,<br/>
+<code>vars</code>, <code>verbs</code>, <code>overlays</code>, <code>underlays</code>, <code>vis_contents</code> and <code>vis_locs</code><br/>
+families, their <code>/image</code> equivalents, <code>world.contents</code>, <code>world.vars</code>,<br/>
+<code>global.vars</code>, <code>args</code>, and <strong><code>/alist</code></strong>.</p></div>
+<div class="el-p"><p><strong>Rejected</strong> (the default case): <code>0x1D</code>-<code>0x2B</code>, <code>0x3A</code>, <code>0x3B</code>, <code>0x3D</code>-<code>0x3F</code>,<br/>
+<code>0x45</code>, <code>0x4A</code>.</p></div>
+<div class="el-p"><p>Two tags are not a plain table lookup:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong><code>0x53</code> (<code>filters</code>) takes a runtime probe</strong> and cannot be constant-folded.<br/>
+The predicate resolves the id, then needs two things: the entry’s +8 index is<br/>
+empty (so the value is the whole <code>filters</code> list, not one filter; W<br/>
+<code>sub_10207B40</code>, L <code>sub_2FF4B0</code>, 516.1687), and the first byte of what it<br/>
+finds is not <code>'S'</code> or <code>'E'</code>. Measured live: <code>islist(mob.filters)</code> is 1, so this<br/>
+arm is reachable rather than dead.</li>
+<li><span class="list-bullet"></span><strong><code>0x3C</code> (<code>/pointer</code>) depends on the third argument.</strong> With<br/>
+<code>follow_pointer = 0</code> it is false immediately; with 1 the predicate derefs and<br/>
+recurses. The <code>IsList</code> handler passes <strong>0</strong>, so <code>islist</code> on a pointer is<br/>
+always false even when the pointee is a list.</li>
+</ul></div>
+<div class="el-p"><p>Both special cases are the same on Linux, checked on 516.1681 <code>libbyond.so</code><br/>
+(2026-08-16): the <code>0x53</code> arm runs the same resolve-then-reject-on-<code>'S'</code>/<code>'E'</code><br/>
+probe and the <code>0x3C</code> arm recurses with <code>follow_pointer = 1</code>. Only the shape of<br/>
+the accepted-set test differs - GCC compiles it to compare-and-bitmask where<br/>
+MSVC indexes <code>is_list_tag_case_table</code>.</p></div>
+<div class="el-h3"><h3 id="islistx-and-istypex-list-disagree-on-three-values" data-heading="islist(x) and istype(x, /list) disagree on three values"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>islist(x)</code> and <code>istype(x, /list)</code> disagree on three values<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#islistx-and-istypex-list-disagree-on-three-values" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>All three measured live on 516.1669:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Value</th><th><code>islist</code></th><th><code>istype(x, /list)</code></th></tr></thead><tbody><tr><td><code>alist()</code></td><td>1</td><td><strong>0</strong></td></tr><tr><td><code>mob.filters</code></td><td>1</td><td><strong>0</strong></td></tr><tr><td><code>image.filters</code></td><td>1</td><td><strong>0</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Everything else agreed. So <code>islist</code> is reimplementable neither as a tag compare<br/>
+nor as a type-tree walk. Call BYOND’s predicate.</p></div>
+<div class="el-p"><p>The <code>alist()</code> row was re-measured on 516.1687 by dmeow’s own suite, which asserts<br/>
+<code>istype(alist(), /list)</code> against the interpreter on every run<br/>
+(<code>crates/dmeow/test/tests/membership.dm</code>). It still answers 0.</p></div>
+<div class="el-p"><p>The helper is not a wider container test than <code>islist</code>. It <strong>is</strong> <code>islist</code>.</p></div>
+<div class="el-h2"><h2 id="the-atom-family-a-tag-match-is-not-the-answer" data-heading="The atom family: a tag match is not the answer"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The atom family: a tag match is not the answer<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-atom-family-a-tag-match-is-not-the-answer" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>All six consult <code>atom_exists</code>, which resolves the id through the turf, obj, mob<br/>
+or area table for its type and answers false when the slot is empty. A Value<br/>
+whose tag still says <code>Mob</code> but whose id no longer resolves is therefore <strong>not</strong><br/>
+a mob.</p></div>
+<div class="el-p"><p><code>isloc</code> applies no tag test whatsoever - it is <code>atom_exists</code> verbatim. That is<br/>
+sound rather than sloppy: the helper’s own dispatch is an unsigned<br/>
+<code>tag - 1 &lt;= 3</code>, so every tag outside <code>0x01</code>..<code>0x04</code> already falls to the false<br/>
+arm. The same property lets a caller skip the call entirely for an<br/>
+out-of-range tag, which is how the five tag-tested members short-circuit.</p></div>
+<div class="el-h3"><h3 id="what-each-arm-actually-does-and-the-two-platforms-agree" data-heading="What each arm actually does, and the two platforms agree"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What each arm actually does, and the two platforms agree<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-each-arm-actually-does-and-the-two-platforms-agree" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Read arm for arm on 516.1669 Windows and 516.1687 Linux (where there is no<br/>
+<code>atom_exists</code> function - GCC inlined the ladder into every atom-check opcode<br/>
+handler). <strong>The two are identical:</strong></p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>tag</th><th>arm</th></tr></thead><tbody><tr><td><code>0x01</code> turf</td><td><code>id &lt; map_cell_count</code>, unsigned. A bounds test and nothing else - <strong>no table, no slot read</strong></td></tr><tr><td><code>0x02</code> obj</td><td><code>id &lt; atom_a_count</code> and <code>atom_a_table_ptr[id]</code> non-null</td></tr><tr><td><code>0x03</code> mob</td><td><code>id &lt; atom_b_count</code> and <code>atom_b_table_ptr[id]</code> non-null</td></tr><tr><td><code>0x04</code> area</td><td><code>id &lt; area_count</code> and <code>area_table_ptr[id]</code> non-null</td></tr><tr><td>anything else</td><td>false</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Every compare is unsigned and strictly <code>&lt;</code>. <strong>No arm reads a deletion flag.</strong> A<br/>
+non-null slot pointer is the whole answer for obj, mob and area. That was<br/>
+checked rather than assumed, because <code>byond-heap</code>’s datum walk carries a<br/>
+<code>flags &amp; 0x10</code> mid-deletion guard, so “non-null slot” is not universally the<br/>
+whole answer in BYOND - it just is for these three.</p></div>
+<div class="el-p"><p>The turf arm is the one worth knowing about. Turfs have no instance table: a<br/>
+turf id is a map cell index, and <code>map_cell_count</code> is <code>world.maxx * maxy * maxz</code>.<br/>
+Whether a cell inside that range is actually populated is not investigated here<br/>
+and BYOND does not ask, so a reimplementation that checked further would<br/>
+disagree with the interpreter rather than improve on it.</p></div>
+<div class="el-p"><p>This is reimplementable, and <code>crates/dmeow/src/runtime/type_predicates.rs</code> does<br/>
+reimplement it on Linux, reading the same globals. Windows still calls BYOND’s<br/>
+own function, which keeps one real reference answer to diff against - see<br/>
+<a href="../../history/dmeow_roadmap_2026_08_29" class="internal internal-link broken" data-slug="history/dmeow_roadmap_2026_08_29">dmeow_roadmap_2026_08_29.md</a> § 9a.</p></div>
+<div class="el-h3"><h3 id="the-liveness-half-has-no-live-witness" data-heading="The liveness half has no live witness"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The liveness half has no live witness<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-liveness-half-has-no-live-witness" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>Ten constructions were tried on 516.1669 and all ten came back <code>null</code>, not<br/>
+dangling</strong>: a plain proc argument, a list vector slot (<code>L += o</code>), an assoc<br/>
+value slot, a datum field, a nested list two levels down, a global list, a list<br/>
+living in a datum field, a reference cycle <code>o -> L -> o</code>, the same object in<br/>
+eight duplicate slots, and an object also reachable through <code>world.contents</code>.</p></div>
+<div class="el-p"><p>The last was the most promising theory and failed too. <code>erase_ref</code> decrements the<br/>
+refcount per reference it nulls and exits early at zero, and the DM reference<br/>
+says <code>world.contents</code> “does not count as a reference”, so an uncounted holder<br/>
+should have survived past that early exit. It did not; <code>world.contents</code> was<br/>
+empty by then anyway.</p></div>
+<div class="el-p"><p>What this does and does not mean:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>It is a reachability result, not a claim that the check is absent.</strong> The<br/>
+check is in the binary and this doc describes it. It simply has nothing to<br/>
+catch from DM-authored code, because <code>erase_ref</code> finds everything reachable<br/>
+that way and nulls it first.</li>
+<li><span class="list-bullet"></span><strong>Do not delete the tag test as “the liveness call subsumes it”.</strong> It does<br/>
+not: <code>ismovable</code> needs two tags where <code>atom_exists</code> distinguishes four.</li>
+<li><span class="list-bullet"></span><strong>A reimplementation that skips the liveness call is not detectably wrong<br/>
+from DM</strong> - but it is wrong for anything that gets a Value from outside DM,<br/>
+which includes every native extension.</li>
+<li><span class="list-bullet"></span><code>crates/dmeow/test/procs/calls_refcount.dm</code> carries two of these as fixtures<br/>
+with comments saying why they pass. Do not delete them expecting to write a<br/>
+better one without first finding a construction the ten above miss.</li>
+</ul></div>
+<div class="el-p"><p><a href="../../memory/gc_erasure_analysis#list-contents-are-scanned" class="internal internal-link alias" data-slug="memory/gc_erasure_analysis">memory/gc_erasure_analysis.md > List contents are scanned</a> has the code that<br/>
+nulls the list slots, read on 516.1687, and a 24-row re-run of the list cases<br/>
+on that build with <code>/datum</code> and <code>/mob</code> as well as <code>/obj</code>.</p></div>
+<div class="el-h2"><h2 id="isfile-is-a-tag-compare-isicon-is-not" data-heading="isfile is a tag compare, isicon is not"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>isfile</code> is a tag compare, <code>isicon</code> is not<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#isfile-is-a-tag-compare-isicon-is-not" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>isfile</code> is a genuine two-tag compare and nothing more, which is why dmeow<br/>
+reimplements it as one.</p></div>
+<div class="el-p"><p><strong><code>isicon</code> is not a tag test and cannot become one.</strong> <code>value_is_icon</code> has three<br/>
+arms:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>tag</th><th>arm</th></tr></thead><tbody><tr><td><code>0x21</code> datum</td><td>resolves the id through the datum table (null if out of range or empty), then true when flag bit <code>0x100</code> is set. That bit marks an <code>/icon</code> datum. No deletion check</td></tr><tr><td><code>0x45</code></td><td>resolves the id through the ref table, then true when the entry’s kind (<code>+8</code>) is 2, the kind <code>turn()</code> sends to the icon builtin</td></tr><tr><td><code>0x0C</code> Resource</td><td>true only when the resource’s kind byte is 3, 5, 6, 11, 12 or 13 <strong>and</strong> the header sniffs as an icon: <code>ftell</code>s the open <code>.rsc</code> stream, <code>fseek</code>s to the resource’s offset, calls <code>isIconFile(FILE *)</code>, and seeks back</td></tr><tr><td>anything else</td><td>false, with no lookup at all</td></tr></tbody></table></div></div>
+<div class="el-p"><p>It returns a boxed Number rather than a bool, unlike every other predicate<br/>
+helper here, and only the low byte of the returned tag is real. The <code>.rsc</code><br/>
+arm touches the file position of a shared stream, and the PNG and GIF header<br/>
+checks run inside <code>byondext.dll</code> (Windows) and another shared library (Linux),<br/>
+which were not read.</p></div>
+<div class="el-p"><p>So <code>isicon</code> cannot be constant-folded or answered from a Value alone. dmeow<br/>
+calls BYOND’s function (<code>dmeow_is_icon</code>) and never reimplements it. The helper<br/>
+raises nothing and never touches the operand’s reference count, so unlike<br/>
+<code>fexists</code> it needs no catching shim. Anything else reimplementing the <code>is*</code><br/>
+family should stop at the same line.</p></div>
+<div class="el-h2"><h2 id="istype-and-typesof-use-one-depth-first-interval" data-heading="istype() and typesof() use one depth-first interval"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>istype()</code> and <code>typesof()</code> use one depth-first interval<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#istype-and-typesof-use-one-depth-first-interval" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read from Windows <strong>and Linux</strong> 516.1687; the two agree instruction for<br/>
+instruction, at the same field offsets. The canonical fields and construction<br/>
+algorithm live in <a href="../../reference/structs/obj_type" class="internal internal-link" data-slug="reference/structs/obj_type">obj_type.md</a>; this section records the<br/>
+behavior.</p></div>
+<div class="el-h3"><h3 id="a-value-tag-filter-sits-in-front-of-the-descendant-test" data-heading="A value-tag filter sits in front of the descendant test"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>A value-tag filter sits in front of the descendant test<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#a-value-tag-filter-sits-in-front-of-the-descendant-test" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Read from Windows and Linux 516.1687. The opcode does not reach the descendant<br/>
+test directly: it calls <code>value_is_type</code>, a filter that rejects value tags that<br/>
+can never name a typed object and forwards the rest to the core. Both are plain<br/>
+<code>__cdecl</code> and take four stack dwords, <code>(value_tag, value_data, type_tag, type_data)</code>, with each tag passed as the <strong>whole dword</strong> rather than a byte -<br/>
+the filter does its own <code>movzx</code> off the low byte but hands the full dword to the<br/>
+core.</p></div>
+<div class="el-p"><p>Both answer in <strong>AL only</strong>. The filter’s reject path is <code>xor al, al</code> over<br/>
+whatever the tag arithmetic left in EAX, so for a null value the whole register<br/>
+reads <code>0xFFFFFF00</code>. BYOND’s own call sites follow it with <code>movzx eax, al</code>.</p></div>
+<div class="el-p"><p>Accepted tags, read two independent ways on 516.1687 - the Windows class-byte<br/>
+table at RVA <code>0x165290</code>, 88 bytes indexed by <code>tag - 1</code>, and the bit masks in the<br/>
+Linux inlined copy - which agree exactly:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>1..=5, 13..=28, 33, 35, 44..=57, 64..=68, 70..=73, 75..=82, 84..=88</span></span></code></pre></figure></div>
+<div class="el-p"><p>Addresses on 516.1687, and the reason the two platforms differ in shape:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th>Windows</th><th>Linux</th></tr></thead><tbody><tr><td>filter <code>value_is_type</code></td><td><code>0x165250</code></td><td><code>0x375AC0</code></td></tr><tr><td>descendant core</td><td><code>0x1652F0</code></td><td><code>0x375820</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>MSVC kept the filter as one function and the IsType handler calls it. GCC<br/>
+emitted it out of line <strong>and</strong> inlined a copy into <code>exec_proc</code>’s handler, so on<br/>
+Linux the opcode uses the inlined copy and the out-of-line one exists for<br/>
+<code>ByondValue_IsType</code>. They are the same function - the standalone one tail-jumps<br/>
+straight into the core - which is why dmeow calls it on both platforms rather<br/>
+than reimplementing the tag set.</p></div>
+<div class="el-p"><p>Opcode <code>0x185</code>, almost certainly <code>astype()</code>, calls the same filter.</p></div>
+<div class="el-h3"><h3 id="the-core-itself" data-heading="The core itself"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The core itself<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-core-itself" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>For ObjType-backed paths, <code>istype()</code> reaches <code>obj_type_is_descendant(child, ancestor)</code>. A child ID of <code>0xFFFF</code> is rejected <strong>first</strong>, before the equality<br/>
+test, so a <code>0xFFFF</code>-against-<code>0xFFFF</code> check is false rather than true. Equal IDs<br/>
+then succeed without a table read. Otherwise it resolves both prototypes and<br/>
+checks, with unsigned comparisons:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="text" data-theme="github-light github-dark"><code data-language="text" data-theme="github-light github-dark" style="display:grid;"><span data-line><span>child.dfs_index >= ancestor.dfs_index</span></span>
+<span data-line><span>&amp;&amp; child.dfs_index &lt; ancestor.dfs_end</span></span></code></pre></figure></div>
+<div class="el-p"><p>The interval is half-open. A leaf’s end is its index plus one. An out-of-range<br/>
+ID or a failed lookup returns false. Mob typepaths first map their 16-byte<br/>
+mob-type entry to the ObjType ID stored at <code>+0</code>, then use the same predicate.</p></div>
+<div class="el-p"><p>Linux has no separate function to point at: GCC inlines the whole test into<br/>
+<code>istype()</code>’s own body.</p></div>
+<div class="el-p"><p><code>typesof()</code> uses the same range, reached through a wrapper that also accepts<br/>
+instances and text (<a href="../../reference/vm/opcodes" class="internal internal-link" data-slug="reference/vm/opcodes">opcodes.md</a>)”). Its helper iterates <code>[dfs_index, dfs_end)</code>,<br/>
+maps each position through <code>obj_type_dfs_to_id</code>, resolves the prototype, and<br/>
+appends its typepath <code>Value</code>. Entries with a zero <code>type_value</code> tag or ObjType<br/>
+flags bit <code>0x10000</code> are skipped.</p></div>
+<div class="el-p"><p>This makes the ancestor test constant-time. Building a <code>typesof()</code> list is<br/>
+linear in the number of candidate descendants, because each result still has<br/>
+to be visited and appended. The speedup removes repeated parent walking; it<br/>
+does not make list creation constant-time.</p></div>
+<div class="el-p"><p>An entry’s <code>type_value</code> is filled by a startup caching pass rather than by the<br/>
+<code>.dmb</code> loader, so the tag-zero skip really means “this prototype was never<br/>
+cached”. See <a href="../../reference/structs/obj_type#startup-construction" class="internal internal-link alias" data-slug="reference/structs/obj_type">reference/structs/obj_type.md > Startup construction</a> for the<br/>
+version gates on that pass and for what was not traced.</p></div>
+<div class="el-p"><p>The 514 release notes say mob <code>typesof()</code> still used the old path when the DFS<br/>
+optimization first shipped. That exception is historical. Both platforms on<br/>
+516.1687 map mob typepaths into the same ObjType range enumerator.</p></div>
+<div class="el-h2"><h2 id="still-not-covered-here" data-heading="Still not covered here"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Still not covered here<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#still-not-covered-here" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>ispath</code> and <code>issubpath</code> still need their own exact mapping.<br/>
+<a href="../../handoffs/dmeow/roadmap" class="internal internal-link broken" data-slug="handoffs/dmeow/roadmap">roadmap.md</a> records them as not a production blocker.<br/>
+<code>IsPointer</code> is read but has no confirmed DM builtin, so no compiled world is<br/>
+known to contain it. <code>dmasm</code> decodes its opcode, <code>0x166</code>.</p></div>
+<div class="el-h2"><h2 id="version-bound" data-heading="Version bound"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Version bound<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#version-bound" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>What <code>platforms: [windows, linux]</code> covers, and what it does not.</strong> Two things<br/>
+here were read on Linux: the atom family’s four arms (516.1687, plus the<br/>
+padding-byte check below on all ten local Linux builds) and <code>islist</code>’s two<br/>
+special cases (516.1681). The <code>istype()</code> / <code>typesof()</code> depth-first interval<br/>
+section above was also read on Linux 516.1687, as was the value-tag filter in<br/>
+front of it. <code>isicon</code>’s helper was read on 516.1687 Windows and Linux. Everything<br/>
+else - the accepted-tag sets, the two stack contracts, <code>isnan</code>/<code>isinf</code>, <code>isfile</code>,<br/>
+<code>IsPointer</code> - was read on Windows only and should be treated as a Windows claim until someone checks it.</p></div>
+<div class="el-p"><p>The <strong>behavior</strong> above was read off 516.1669 and re-read off 516.1685. Every<br/>
+discriminator that carries a claim in this doc was then match-counted against<br/>
+each locally available Windows build, executable image included, to check that<br/>
+the shape did not drift in between:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Discriminator</th><th>514.1589 and older</th><th>515.1630</th><th>the eight 516 builds</th></tr></thead><tbody><tr><td><code>isfile</code>’s <code>0x0C</code>/<code>0x27</code> tag pair</td><td>absent</td><td>1</td><td>1 on every one</td></tr><tr><td><code>f32_is_nan</code> body</td><td>absent</td><td>1</td><td>1</td></tr><tr><td><code>f32_is_inf</code> body</td><td>absent</td><td>1</td><td>1</td></tr><tr><td><code>isnum</code>’s in-place true store</td><td>absent</td><td>1</td><td>1</td></tr><tr><td>the atom family’s true tail</td><td>absent</td><td>5</td><td>6</td></tr><tr><td><code>isloc</code>’s tail</td><td>absent</td><td>3</td><td>3</td></tr></tbody></table></div></div>
+<div class="el-p"><p>(1659, 1669, 1673, 1674, 1679, 1682, 1684, 1685; <code>1661-win</code> has no <code>bin/</code><br/>
+locally.)</p></div>
+<div class="el-p"><p>The first four are unique image-wide on every build they appear on, which is<br/>
+what makes them usable as evidence at all - an ambiguous count would mean the<br/>
+match proves nothing about <em>which</em> handler it landed in. The last two are<br/>
+shared tails and are never unique; there the evidence is that the count is<br/>
+<strong>constant</strong>, not that it is 1. The atom tail’s six sites on 516 are the five<br/>
+tag-tested atom checks plus one unrelated <code>test_flag</code>-setting handler.</p></div>
+<div class="el-p"><p><strong>515.1630 is measured but not claimed.</strong> Its column is above because it is a<br/>
+real measurement and worth having, but no 515.1630 handler was read in IDA and<br/>
+its atom-tail count is 5 where every 516 build has 6. The most likely reading<br/>
+is that <code>ismovable</code> (<code>0x149</code>) has a different shape there or does not exist<br/>
+yet - which is a row in the accepted-tags table above. Until someone reads that<br/>
+dispatch slot on <code>515_1630-win</code>, this doc does not apply to 515, which is why<br/>
+it is absent from <code>builds:</code>.</p></div>
+<div class="el-p"><p><code>is_list_tag_case_table</code> is separately confirmed byte-identical on 516.1685, so<br/>
+the accepted-tag set above holds there too.</p></div>
+<div class="el-p"><p><strong>What this does not cover.</strong> The scan shows the handler shapes and the tag<br/>
+constants are stable; it does not show that the six atom handlers still<br/>
+<em>dispatch</em> from the same opcodes on the builds in between, which was checked by<br/>
+reading the dispatch table on 1669 and 1685 only. Nothing here was investigated<br/>
+on 514.1589 or 513.1539 beyond noting that all six discriminators are absent,<br/>
+so this doc says nothing at all about builds before 515.1630.</p></div>
+<div class="el-h2"><h2 id="reproducing-the-probe-world" data-heading="Reproducing the probe world"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Reproducing the probe world<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#reproducing-the-probe-world" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Throwaway world, about two minutes. One <code>.dme</code> including one <code>.dm</code>, compiled<br/>
+with the target build’s <code>dm.exe</code> and run with <code>dd.exe &lt;dmb> -trusted -invisible</code>. The <code>islist</code> sweep is a <strong>macro</strong> so each value is evaluated<br/>
+inline rather than through a proc argument - that was checked separately and<br/>
+makes no difference, but the macro removes the doubt. Each liveness<br/>
+construction creates its holder, <code>del()</code>s the object, then prints <code>isnull</code> /<br/>
+<code>isobj</code> / <code>isloc</code> for the slot. <code>/world/New()</code> runs the probes and ends with<br/>
+<code>del(src)</code> so the world exits on its own.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#provenance" data-for="provenance">Provenance</a></li><li class="depth-0"><a href="#two-stack-contracts-and-the-trap-between-them" data-for="two-stack-contracts-and-the-trap-between-them">Two stack contracts, and the trap between them</a></li><li class="depth-0"><a href="#accepted-tags" data-for="accepted-tags">Accepted tags</a></li><li class="depth-0"><a href="#islist-is-not-tag--0x0f-and-not-istypex-list-either" data-for="islist-is-not-tag--0x0f-and-not-istypex-list-either">islist is not tag == 0x0F, and not istype(x, /list) either</a></li><li class="depth-1"><a href="#islistx-and-istypex-list-disagree-on-three-values" data-for="islistx-and-istypex-list-disagree-on-three-values">islist(x) and istype(x, /list) disagree on three values</a></li><li class="depth-0"><a href="#the-atom-family-a-tag-match-is-not-the-answer" data-for="the-atom-family-a-tag-match-is-not-the-answer">The atom family: a tag match is not the answer</a></li><li class="depth-1"><a href="#what-each-arm-actually-does-and-the-two-platforms-agree" data-for="what-each-arm-actually-does-and-the-two-platforms-agree">What each arm actually does, and the two platforms agree</a></li><li class="depth-1"><a href="#the-liveness-half-has-no-live-witness" data-for="the-liveness-half-has-no-live-witness">The liveness half has no live witness</a></li><li class="depth-0"><a href="#isfile-is-a-tag-compare-isicon-is-not" data-for="isfile-is-a-tag-compare-isicon-is-not">isfile is a tag compare, isicon is not</a></li><li class="depth-0"><a href="#istype-and-typesof-use-one-depth-first-interval" data-for="istype-and-typesof-use-one-depth-first-interval">istype() and typesof() use one depth-first interval</a></li><li class="depth-1"><a href="#a-value-tag-filter-sits-in-front-of-the-descendant-test" data-for="a-value-tag-filter-sits-in-front-of-the-descendant-test">A value-tag filter sits in front of the descendant test</a></li><li class="depth-1"><a href="#the-core-itself" data-for="the-core-itself">The core itself</a></li><li class="depth-0"><a href="#still-not-covered-here" data-for="still-not-covered-here">Still not covered here</a></li><li class="depth-0"><a href="#version-bound" data-for="version-bound">Version bound</a></li><li class="depth-0"><a href="#reproducing-the-probe-world" data-for="reproducing-the-probe-world">Reproducing the probe world</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../memory/gc_erasure_analysis" class="internal">GC / Erasure / Hard Delete - BYOND 516.1669 Analysis</a></li><li><a href="../../profiling/send_maps_architecture" class="internal">How SendMaps works, and where its time goes</a></li><li><a href="../../reference/structs/appearance" class="internal">Appearance</a></li><li><a href="../../reference/structs/iterator_and_catch" class="internal">Iterator Stack, Iterator Kinds, and Catch Frames</a></li><li><a href="../../reference/structs/obj_type" class="internal">ObjType prototype</a></li><li><a href="../../reference/structs/value" class="internal">Value</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../../reference/vm/cache_registers" class="internal">The cache registers and how they are saved</a></li><li><a href="../../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../../reference/vm/opcodes" class="internal">Opcodes</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

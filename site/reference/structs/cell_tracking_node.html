@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>CellTrackingNode (formerly DatumImageTrackingNode)</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="CellTrackingNode (formerly DatumImageTrackingNode)"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-12-07T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="CellTrackingNode (formerly DatumImageTrackingNode)"/><meta name="twitter:description" content="Optional runtime state for one map cell / turf, not a /datum. The old name also understated its contents: images are just one of its lists."/><meta property="og:description" content="Optional runtime state for one map cell / turf, not a /datum. The old name also understated its contents: images are just one of its lists."/><meta property="og:image:alt" content="Optional runtime state for one map cell / turf, not a /datum. The old name also understated its contents: images are just one of its lists."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/cell_tracking_node"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/structs/cell_tracking_node"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/structs/cell_tracking_node"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Optional runtime state for one map cell / turf, not a /datum. The old name also understated its contents: images are just one of its lists."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/structs/cell_tracking_node" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-51" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-51" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/structs/">structs</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>CellTrackingNode (formerly DatumImageTrackingNode)</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">CellTrackingNode (formerly DatumImageTrackingNode)</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-12-07</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/atom_instances" class="internal internal-link note-properties-link">reference/structs/atom_instances.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/globals" class="internal internal-link note-properties-link">reference/symbols/globals.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/version_splits" class="internal internal-link note-properties-link">reference/version_splits.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../memory/gc_erasure_analysis" class="internal internal-link note-properties-link">memory/gc_erasure_analysis.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-12-07T00:00:00.000Z">Dec 07, 2026</time><span>17 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Optional runtime state for one <strong>map cell / turf</strong>, not a <code>/datum</code>. The old<br/>
+name also understated its contents: images are just one of its lists. The<br/>
+node holds physical contents, visibility relationships, animation state,<br/>
+collision overlap registrations, and drawing bounds.</p></div>
+<div class="el-p"><p><strong>52 bytes (0x34), Windows and Linux 516.1669, with identical field offsets.</strong> Allocated by<br/>
+<code>cell_tracking_node_get_or_create</code>; pooled nodes are reinitialized identically.<br/>
+The names below are reconstructed from behavior, not recovered source names.<br/>
+The Windows and Linux databases carry the same field names and helper names;<br/>
+the helpers were formerly <code>datum_image_node_*</code>. Function addresses live in <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>.</p></div>
+<div class="el-h2"><h2 id="layout" data-heading="Layout"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Layout<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#layout" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>+0x00</code></td><td style="text-align:right;">4</td><td><code>cell_id</code></td><td><code>u32</code></td><td>Zero-based map-cell key. Compared against <code>map_cell_count</code>, not the datum table length.</td></tr><tr><td><code>+0x04</code></td><td style="text-align:right;">4</td><td><code>next</code></td><td><code>CellTrackingNode*</code></td><td>Next hash collision node while live; next pooled node after retirement.</td></tr><tr><td><code>+0x08</code></td><td style="text-align:right;">4</td><td><code>obj_contents_head</code></td><td><code>u32</code></td><td>First <code>/obj</code> physically located in this turf. Object-table index; <code>0xFFFF</code> means empty.</td></tr><tr><td><code>+0x0C</code></td><td style="text-align:right;">4</td><td><code>mob_contents_head</code></td><td><code>u32</code></td><td>First <code>/mob</code> physically located in this turf. Mob-table index; <code>0xFFFF</code> means empty.</td></tr><tr><td><code>+0x10</code></td><td style="text-align:right;">4</td><td><code>attached_images</code></td><td><code>ImageListNode*</code></td><td>Images whose attachment target is this turf. Each list entry holds an image-table index.</td></tr><tr><td><code>+0x14</code></td><td style="text-align:right;">4</td><td><code>vis_contents</code></td><td><code>ValueVector*</code></td><td>Direct contents of this turf’s DM <code>vis_contents</code> list.</td></tr><tr><td><code>+0x18</code></td><td style="text-align:right;">4</td><td><code>vis_locs</code></td><td><code>ValueVector*</code></td><td>Reverse relationships: atoms/images whose <code>vis_contents</code> contains this turf. Sorted by Value comparison.</td></tr><tr><td><code>+0x1C</code></td><td style="text-align:right;">2</td><td><code>vis_min_turf_x</code></td><td><code>i16</code></td><td>Cached minimum zero-based X among the direct turf entries in <code>vis_contents</code>.</td></tr><tr><td><code>+0x1E</code></td><td style="text-align:right;">2</td><td><code>vis_min_turf_y</code></td><td><code>i16</code></td><td>Cached minimum zero-based Y among those turf entries.</td></tr><tr><td><code>+0x20</code></td><td style="text-align:right;">2</td><td><code>vis_contents_revision</code></td><td><code>u16</code></td><td>Change token used to invalidate cached map-render state; zero when the contents vector is released.</td></tr><tr><td><code>+0x22</code></td><td style="text-align:right;">1</td><td><code>vis_visit_depth</code></td><td><code>u8</code></td><td>Shared recursion guard for visibility traversal, cycle checks, and drawing-bound updates. Normally zero.</td></tr><tr><td><code>+0x23</code></td><td style="text-align:right;">1</td><td><code>vis_turf_origin_dirty</code></td><td><code>u8</code></td><td>Cached minimum X/Y need recomputing after adding/removing a turf from <code>vis_contents</code>.</td></tr><tr><td><code>+0x24</code></td><td style="text-align:right;">4</td><td><code>unknown_24</code></td><td><code>u32</code> storage</td><td>Zeroed at allocation. No confirmed semantic reader or later writer found. Do not label it padding or assign a purpose yet.</td></tr><tr><td><code>+0x28</code></td><td style="text-align:right;">4</td><td><code>overlapping_movables</code></td><td><code>ValueVector*</code></td><td>Objects/mobs whose collision bounds overlap this cell from a different origin cell. Separate from both physical contents and attached images.</td></tr><tr><td><code>+0x2C</code></td><td style="text-align:right;">4</td><td><code>animations</code></td><td><code>AnimationNode*</code></td><td>Head of the turf’s 72-byte animation-node chain.</td></tr><tr><td><code>+0x30</code></td><td style="text-align:right;">4</td><td><code>bounds_cache</code></td><td><code>TurfBoundsCache*</code></td><td>Optional 40-byte drawing-bound cache, including attached images, visible contents, and animated appearances.</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>ValueVector</code> denotes the pooled vector shape described in<br/>
+<a href="../../reference/structs/atom_instances" class="internal internal-link" data-slug="reference/structs/atom_instances">atom_instances.md</a>: an array of 8-byte Values, count,<br/>
+capacity, and pool link. It is not a DM <code>RawList</code>. <code>AnimationNode</code> and<br/>
+<code>TurfBoundsCache</code> are descriptive pointee names; this investigation does not<br/>
+claim complete layouts for those types.</p></div>
+<div class="el-p"><p>The old <code>field_1C</code> and <code>field_20</code> each hid several fields. The consecutive<br/>
+16 bytes starting at <code>vis_contents</code> form the same visibility-state block<br/>
+that <code>get_vis_contents</code> returns for objects, mobs, and images. Helpers receive<br/>
+the <strong>address of that block</strong>, not the contents vector itself.</p></div>
+<div class="el-h2"><h2 id="layout-on-5161687-48-bytes" data-heading="Layout on 516.1687 (48 bytes)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Layout on 516.1687 (48 bytes)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#layout-on-5161687-48-bytes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong><code>unknown_24</code> is the word that went, not <code>bounds_cache</code>.</strong> The cache is alive<br/>
+at <code>+0x2C</code>, and the three pointers after <code>vis_turf_origin_dirty</code> each sit 4<br/>
+bytes lower than on 1669. Everything up to and including <code>+0x23</code> keeps its 1669<br/>
+offset. Read on both 1687 binaries 2026-09-06.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>+0x00</code></td><td style="text-align:right;">4</td><td><code>cell_id</code></td><td><code>u32</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x04</code></td><td style="text-align:right;">4</td><td><code>next</code></td><td><code>CellTrackingNode*</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x08</code></td><td style="text-align:right;">4</td><td><code>obj_contents_head</code></td><td><code>u32</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x0C</code></td><td style="text-align:right;">4</td><td><code>mob_contents_head</code></td><td><code>u32</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x10</code></td><td style="text-align:right;">4</td><td><code>attached_images</code></td><td><code>ImageListNode*</code></td><td>Unchanged from 1669. This is the list the image-cleanup shortcut reads.</td></tr><tr><td><code>+0x14</code></td><td style="text-align:right;">4</td><td><code>vis_contents</code></td><td><code>ValueVector*</code></td><td>Unchanged from 1669; still the base of the 16-byte visibility block.</td></tr><tr><td><code>+0x18</code></td><td style="text-align:right;">4</td><td><code>vis_locs</code></td><td><code>ValueVector*</code></td><td>Unchanged from 1669. Confirmed directly on Windows, positionally only on Linux.</td></tr><tr><td><code>+0x1C</code></td><td style="text-align:right;">2</td><td><code>vis_min_turf_x</code></td><td><code>i16</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x1E</code></td><td style="text-align:right;">2</td><td><code>vis_min_turf_y</code></td><td><code>i16</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x20</code></td><td style="text-align:right;">2</td><td><code>vis_contents_revision</code></td><td><code>u16</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x22</code></td><td style="text-align:right;">1</td><td><code>vis_visit_depth</code></td><td><code>u8</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x23</code></td><td style="text-align:right;">1</td><td><code>vis_turf_origin_dirty</code></td><td><code>u8</code></td><td>Unchanged from 1669.</td></tr><tr><td><code>+0x24</code></td><td style="text-align:right;">4</td><td><code>overlapping_movables</code></td><td><code>ValueVector*</code></td><td>Moved down from <code>+0x28</code>; 1669’s <code>unknown_24</code> occupied this slot.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The turf arm of <code>x in container</code> is a confirmed reader of <code>overlapping_movables</code><br/>
+at this offset on 516.1687, both platforms (<a href="../../reference/vm/is_in" class="internal internal-link" data-slug="reference/vm/is_in">is_in.md</a>): it looks<br/>
+the node up by turf id and scans the vector for the value. That is the field<br/>
+implementing the 515 changelog entry “if(movable in turf) checks were incorrect<br/>
+for movables overhanging a turf that was not their direct loc” - a movable wider<br/>
+than one cell registers in every cell it covers, and <code>in</code> says yes for all of<br/>
+them. Confirmed live 2026-09-12: a two-cell-wide obj standing on one turf<br/>
+answers 1 against the turf it overhangs.<br/>
+| <code>+0x28</code> | 4 | <code>animations</code> | <code>AnimationNode*</code> | Moved down from <code>+0x2C</code>. |<br/>
+| <code>+0x2C</code> | 4 | <code>bounds_cache</code> | <code>TurfBoundsCache*</code> | Moved down from <code>+0x30</code>. Still present, contrary to the obvious guess. |</p></div>
+<div class="el-p"><p>The allocator asks for <code>0x30</code> bytes on both platforms -<br/>
+<code>cell_tracking_node_get_or_create</code> at <code>0x1EEC6C</code> (Windows) and <code>0x2D2A3C</code><br/>
+(Linux) - and both zero-init sequences stop at <code>+0x2F</code>.</p></div>
+<div class="el-p"><p>Two functions carry most of the evidence. Windows <code>cell_tracking_node_is_empty</code><br/>
+(<code>0x1F4740</code>, thiscall) walks the whole tail in one pass and returns<br/>
+<code>!this[11]</code>, so the last slot is the cache pointer. On Linux the map-resize<br/>
+helper <code>sub_336E90</code> copies <code>0x00</code>..<code>0x2F</code> field by field and now transfers<br/>
+<code>+0x24</code> as an owned pointer, which on 1669 it skipped - independent<br/>
+confirmation that the word at <code>+0x24</code> changed identity rather than the struct<br/>
+losing its tail.</p></div>
+<div class="el-p"><p><strong>Not confirmed on 1687:</strong> the Linux <code>vis_locs</code> slot at <code>+0x18</code> is positional<br/>
+only. The visibility block does start at node <code>+0x14</code> on Linux, and resize<br/>
+moves an owned pointer at <code>+0x18</code>, but no Linux function on 1687 names it as<br/>
+the reverse-relationship vector; the Windows evidence for it is direct.<br/>
+Nothing between 1669 and 1687 was checked, so which build dropped the word is<br/>
+unknown.</p></div>
+<div class="el-p"><p><strong>Both 1687 IDA databases now match the table above.</strong> <code>win1687</code> already carried<br/>
+the fixed 48-byte layout with typed pointers (<code>BYOND_ValueVector *</code>,<br/>
+<code>BYOND_AnimationNode *</code>, <code>BYOND_TurfBoundsCache *</code>), verified 2026-12-18;<br/>
+<code>lin1687</code> was fixed 2026-12-18 (<code>+0x24</code> <code>overlapping_movables</code> as <code>void *</code>,<br/>
+<code>+0x28</code> <code>animations</code>, <code>+0x2C</code> <code>bounds_cache</code>).</p></div>
+<div class="el-h2"><h2 id="imagelistnode" data-heading="ImageListNode"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>ImageListNode<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#imagelistnode" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th style="text-align:right;">Size</th><th>Field</th><th>Meaning</th></tr></thead><tbody><tr><td>+0</td><td style="text-align:right;">4</td><td><code>image_index</code></td><td>Image-table index.</td></tr><tr><td>+4</td><td style="text-align:right;">4</td><td><code>next</code></td><td>ImageListNode pointer.</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="windows-evidence-for-the-names" data-heading="Windows evidence for the names"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Windows evidence for the names<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#windows-evidence-for-the-names" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>All instruction addresses in this section are Windows 516.1669 RVAs.</p></div>
+<div class="el-h3"><h3 id="cell-key-contents-and-images" data-heading="Cell key, contents, and images"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Cell key, contents, and images<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#cell-key-contents-and-images" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The allocator uses <code>cell_id &amp; (u16)cell_hash_bucket_mask</code>, inserts into<br/>
+<code>cell_image_tracking_buckets</code>, and sets <code>image_tracking_cell_flags[cell_id]</code>.<br/>
+The lookup rejects <code>cell_id >= map_cell_count</code>. Map resize (<code>sub_2146E0</code>)<br/>
+recomputes the key from map coordinates and transfers the live state.</p></div>
+<div class="el-p"><p><code>sub_1EF170</code> (516.1669; <code>obj_link_to_loc</code>, <code>0x1EF940</code> on 516.1687 Windows and<br/>
+<code>0x30E310</code> on Linux) inserts an obj into the container chain returned by<br/>
+<code>sub_1FE690</code>. For tag 1, that accessor returns <code>&amp;node->obj_contents_head</code><br/>
+(<code>0x1FE702</code> call, then <code>add eax, 8</code>). <code>sub_1EE660</code> (<code>mob_link_to_loc</code>,<br/>
+<code>0x1EEE30</code> / <code>0x30E580</code> on 516.1687) does the same for mobs through<br/>
+<code>sub_1FE470</code> (<code>0x1FE4E2</code> call, then <code>add eax, 0Ch</code>). Both set the movable’s<br/>
+<code>loc</code> Value, append at the tail through its <code>+0x48</code> next index (so a chain<br/>
+runs oldest first, the order DreamSeeker breaks draw ties in), and have<br/>
+distinct <code>&quot;Broken obj chain&quot;</code> and <code>&quot;Broken mob chain&quot;</code> error paths. These are<br/>
+contents heads, not appearance IDs or references to other tracking nodes.</p></div>
+<div class="el-p"><p>The image constructor (<code>sub_20C4B0</code>) and attachment setter (<code>sub_1EE5B0</code>)<br/>
+write the target Value and insert the image index into <code>attached_images</code> for<br/>
+tag 1. <code>image_delete</code> and <code>sub_213990</code> remove that index. The list nodes are<br/>
+8 bytes: <code>u32 image_index</code>, then <code>ImageListNode *next</code>. The images themselves<br/>
+do not embed those links.</p></div>
+<div class="el-h3"><h3 id="visibility-lists-and-their-cached-state" data-heading="Visibility lists and their cached state"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Visibility lists and their cached state<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#visibility-lists-and-their-cached-state" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>sub_1EFCC0</code> inserts the visible Value into the owner’s <code>vis_contents</code> and<br/>
+the owner’s Value into the target’s <code>vis_locs</code>. It increments the visible<br/>
+target’s reference count. <code>sub_2138A0</code> removes the pair and releases that<br/>
+reference. <code>sub_214450</code> and <code>sub_2144C0</code> release the respective vectors;<br/>
+both take the visibility-state block as <code>this</code>, which explains why the<br/>
+second helper also receives <code>&amp;node->vis_contents</code>.</p></div>
+<div class="el-p"><p><code>vis_contents_get_turf_origin</code> establishes the smaller fields directly:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Instructions</th><th>Observation</th></tr></thead><tbody><tr><td><code>0x20EC3A</code>, <code>0x20EC46</code></td><td>Test and clear byte <code>vis_state+0x0F</code>, which is node <code>+0x23</code>.</td></tr><tr><td><code>0x20EC74..0x20EC8D</code></td><td>Visit only tag-1 entries in the contents vector; convert each cell index to X/Y/Z through <code>sub_20B150</code>.</td></tr><tr><td><code>0x20ECA6</code>, <code>0x20ECB4..0x20ECC8</code></td><td>Write the first X/Y, then retain the signed 16-bit minimum of each independently at <code>vis_state+8/+0x0A</code>.</td></tr><tr><td><code>0x22249B..0x2224AA</code></td><td><code>update_turf_bounds_cache</code> passes node <code>+0x14</code> in ECX, proving the base adjustment.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The bounds builder subtracts that minimum X/Y from each visible turf’s<br/>
+coordinates before converting to pixel offsets. These fields are a shared<br/>
+origin for visible turfs, <strong>not the owning turf’s X/Y</strong>. With no contents<br/>
+vector the helper writes zero; with an allocated vector but no turf entries,<br/>
+it leaves the previous coordinates unchanged. Do not treat the cache as<br/>
+meaningful without suitable contents.</p></div>
+<div class="el-p"><p><code>sub_1EFCC0</code> sets the dirty byte when adding a turf; <code>sub_2138A0</code> and<br/>
+<code>sub_2143C0</code> set it when removing one while other contents remain.<br/>
+<code>sub_1F8C00</code> obtains a nonzero token from <code>sub_210EB0</code> and writes it with<br/>
+<code>mov [esi+20h], ax</code> at <code>0x1F8C47</code>. The render-cache validator <code>sub_1D06F0</code><br/>
+compares both the vector pointer and this token. It is a change token,<br/>
+not the vector length or an object’s reference count.</p></div>
+<div class="el-p"><p>The byte at <code>+0x22</code> is tested/set/decremented by <code>sub_19B4F0</code>, tested/set/cleared<br/>
+by <code>sub_221100</code>, and used while propagating bound invalidation through<br/>
+<code>vis_locs</code> in <code>sub_222270</code>. The cycle checker <code>sub_2072F0</code> uses the same byte<br/>
+at <code>vis_state+14</code>. It is shared scratch state for recursive visits, not an<br/>
+independent flag for each of those operations.</p></div>
+<div class="el-h3"><h3 id="collision-overlap-registrations" data-heading="Collision overlap registrations"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Collision overlap registrations<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#collision-overlap-registrations" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>register_overlapping_movables</code> calls <code>sub_202060</code> with a movable and its<br/>
+bound rectangle. That helper enumerates cells covered by the bounds,<br/>
+<strong>excluding the movable’s origin cell</strong>. The registration function obtains<br/>
+each cell’s node and inserts the movable’s Value into <code>overlapping_movables</code>,<br/>
+deduplicating by tag/index. <code>unregister_overlapping_movables</code> recomputes the<br/>
+old covered cells and removes the entries.</p></div>
+<div class="el-p"><p>The obj/mob location setters call the registration function. Bounds/position<br/>
+changes such as <code>sub_21D480</code> unregister the old rectangle and register the new<br/>
+one. <code>sub_1F4040</code> and <code>sub_1FDFE0</code> read the vector during collision/density<br/>
+queries; the VM also tests it at <code>0x146736..0x14674F</code>. No reference-count<br/>
+increment accompanies registration, and removal/cleanup does not decrement<br/>
+the stored Values. These are non-owning spatial registrations.</p></div>
+<div class="el-h3"><h3 id="animations-and-drawing-bounds" data-heading="Animations and drawing bounds"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Animations and drawing bounds<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#animations-and-drawing-bounds" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The DM <code>animate</code> handler ends in <code>animate_add_step</code>, which obtains<br/>
+<code>&amp;node->animations</code> through <code>get_animation_chain_slot</code>. The same accessor<br/>
+returns the corresponding chain slot for obj, mob, image, area, and client.<br/>
+<code>animate_add_step</code> allocates nodes with <code>operator new(0x48)</code> and calls<br/>
+<code>sub_1EB190</code> to initialize them. The destructor <code>sub_1ED030</code> follows <code>+0x38</code><br/>
+links, releases the appearance IDs at <code>+0x14/+0x18</code>, and frees each node.<br/>
+This proves that the previously unidentified 72-byte chain is animation<br/>
+state, not verbs. It does not require reconstructing every appearance field.</p></div>
+<div class="el-p"><p><code>update_turf_bounds_cache</code> allocates <code>malloc(0x28)</code> at <code>0x222772</code>. It unions<br/>
+the turf’s appearance bounds with the attached images and <code>vis_contents</code>,<br/>
+then includes bounds transformed by the animation appearances. The cache<br/>
+contains a <code>DMRect</code> at <code>+0</code>, a local <code>DMRectLite</code> at <code>+0x18</code>, and zero-based Z<br/>
+at <code>+0x24</code>. <code>sub_221100</code> returns the local rectangle; <code>sub_1FAD70</code> reads the<br/>
+cache for spatial indexing. A non-null cache prevents node retirement.</p></div>
+<div class="el-h3"><h3 id="the-remaining-unknown" data-heading="The remaining unknown"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The remaining unknown<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-remaining-unknown" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>unknown_24</code> is zeroed by <code>mov dword ptr [esi+24h], 0</code> at <code>0x1EE4C6</code>.<br/>
+Unlike the 16-byte visibility block, map resize does not copy it. Cleanup<br/>
+and the emptiness test do not inspect it either.</p></div>
+<div class="el-p"><p>The investigation covered all nine allocator callers and the 23 direct lookup<br/>
+call sites, plus direct bucket users, the unchecked lookup, the overlap/animation<br/>
+accessors, and the visibility helper calls. The lookup call inside the large<br/>
+VM function was checked in disassembly instead of decompiling the whole VM.<br/>
+No semantic use of this word was established. That is a search result, not<br/>
+proof that every possible aliased access is absent. Keep <code>unknown_24</code> until<br/>
+there is positive evidence for a better name.</p></div>
+<div class="el-p"><p><strong>BYOND deleted it.</strong> The 1687 node has no such word - see § “Layout on<br/>
+516.1687” - so whatever it held on 1669, nothing depended on it enough to<br/>
+survive. That is the closest thing to a confirmation the search result will<br/>
+get, and it argues against ever assigning it a meaning on 1669.</p></div>
+<div class="el-h2"><h2 id="retirement-is-not-an-all-zero-test" data-heading="Retirement is not an all-zero test"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Retirement is not an all-zero test<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#retirement-is-not-an-all-zero-test" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><code>cell_tracking_node_is_empty</code> checks the two contents sentinels, attached<br/>
+images, the overlap-vector count, animation timing, visibility-vector counts,<br/>
+and the bounds-cache pointer. It may <strong>release empty visibility vectors</strong><br/>
+while checking. It does not inspect the coordinate cache, visit/dirty bytes,<br/>
+or <code>unknown_24</code>.</p></div>
+<div class="el-p"><p>A non-null animation chain can still qualify when its head’s time at<br/>
+<code>+0x24</code> is nonnegative and strictly older than <code>dword_42DB98 - 3.5</code>. Negative<br/>
+time or time at/after that cutoff keeps the node. <code>sub_216850</code> uses the same<br/>
+cutoff when draining the global animation queue. The float comparison and<br/>
+strict boundary are visible at <code>0x1F3F9D..0x1F3FBE</code>.</p></div>
+<div class="el-p"><p>Retirement unlinks the node, clears its cell flag, cleans owned containers,<br/>
+and pushes it onto the pool through <code>next</code>. Cleanup detaches images,<br/>
+recycles/frees the overlap vector, destroys the animation chain, frees the<br/>
+bounds cache, and releases visibility vectors. Its name does not imply that<br/>
+all those fields were null on entry.</p></div>
+<div class="el-h2"><h2 id="linux-5161669-verification" data-heading="Linux 516.1669 verification"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Linux 516.1669 verification<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#linux-5161669-verification" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Checked independently in the 32-bit <code>1669-linux/bin/libbyond.so</code> on<br/>
+2026-08-31. <strong>All 15 named fields agree with the Windows interpretation;<br/>
+<code>unknown_24</code> remains unknown.</strong> The allocation size, individual access widths,<br/>
+and ownership operations agree. The type was applied in IDA only after reading<br/>
+the Linux accesses, then checked against fresh allocator/cleanup decompilations.</p></div>
+<div class="el-p"><p>All addresses below are Linux 516.1669 RVAs. Primary function addresses are<br/>
+also registered in <a href="../../reference/symbols/functions" class="internal internal-link" data-slug="reference/symbols/functions">functions.md</a>; the table records the<br/>
+additional callers and instruction sites that establish meaning.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Fields / claim</th><th>Linux evidence</th></tr></thead><tbody><tr><td>Size and initialization</td><td><code>cell_tracking_node_get_or_create</code> pushes <code>0x34</code> at <code>0x2D0B9C</code>. Its <code>rep stosd</code> at <code>0x2D0B62</code> clears the payload, including the unknown word; <code>0x2D0B6B</code> / <code>0x2D0B71</code> then write the two <code>0xFFFF</code> contents sentinels. Reused nodes pass through the same initialization.</td></tr><tr><td><code>cell_id</code>, <code>next</code></td><td><code>cell_tracking_node_lookup</code> bounds the key by <code>map_cell_count</code>, tests the cell flag, hashes with the low 16 bits of the shared mask, and follows <code>+4</code> links. Allocation links the new node into the bucket and sets the cell flag.</td></tr><tr><td><code>obj_contents_head</code></td><td><code>sub_30BB10</code> uses node <code>+8</code>, updates the obj’s loc, and appends through obj <code>+72</code>. Its failure string is <code>&quot;Broken obj chain&quot;</code>. <code>sub_2D8F50</code> is the corresponding head-slot accessor.</td></tr><tr><td><code>mob_contents_head</code></td><td><code>sub_30BD90</code> uses node <code>+12</code>, updates the mob’s loc, and appends through mob <code>+72</code>. Its failure string is <code>&quot;Broken mob chain&quot;</code>. <code>sub_2D91F0</code> is the head-slot accessor.</td></tr><tr><td><code>attached_images</code></td><td>Image constructor <code>sub_2FAE80</code> calls attachment setter <code>sub_2FADB0</code>, whose turf branch uses node <code>+16</code>. <code>sub_36C270</code> allocates an 8-byte image-index/next entry. Image deletion calls <code>sub_30D6E0</code>, which removes the entry through <code>sub_36C310</code>.</td></tr><tr><td><code>vis_contents</code>, <code>vis_locs</code></td><td><code>sub_2FAA50</code> returns node <code>+20</code>, obj/mob <code>+80</code>, or image <code>+36</code>. <code>sub_322600</code> inserts the visible target in the owner’s first vector, inserts the owner in the target’s second vector via sorted insertion <code>sub_2F0000</code>, and increments the target’s reference count. <code>sub_322D50</code> removes the pair and decrements it.</td></tr><tr><td><code>vis_min_turf_x/y</code></td><td><code>vis_contents_get_turf_origin</code> visits only tag-1 entries, converts their cell indices to zero-based coordinates, and writes/minimizes two signed 16-bit values at visibility-state <code>+8/+10</code>. The signed comparisons are at <code>0x2F8A6E</code> / <code>0x2F8A7C</code>. The bounds builder passes node <code>+20</code> at <code>0x2F8C50..0x2F8C58</code>, then subtracts the returned X/Y at <code>0x2F8D12</code> / <code>0x2F8D17</code>.</td></tr><tr><td><code>vis_contents_revision</code></td><td><code>sub_321C80</code> increments the nonzero global token and stores it with <code>mov [ebx+20h], ax</code> at <code>0x321E4D</code>. <code>sub_2FBA90</code> reads it; cache maintenance in <code>sub_421030</code> compares it with the saved token and marks changed state. Cleanup and the emptiness check reset it when releasing <code>vis_contents</code>.</td></tr><tr><td><code>vis_visit_depth</code></td><td><code>sub_321FD0</code> guards recursive cycle checks using visibility-state <code>+14</code>. Bounds getter <code>sub_2F9330</code> tests/sets/clears node <code>+34</code>; reverse-link invalidation <code>sub_2FB3B0</code> tests/sets/decrements the same byte.</td></tr><tr><td><code>vis_turf_origin_dirty</code></td><td>Turf insertion writes visibility-state <code>+15</code> at <code>0x3228C5</code>; removal in <code>sub_322D50</code> and <code>sub_3233C0</code> also dirties it when contents remain. <code>vis_contents_get_turf_origin</code> tests/clears it at <code>0x2F890B</code> / <code>0x2F8915</code>. The no-vector and no-turf-entry cases match Windows.</td></tr><tr><td><code>unknown_24</code></td><td>Zeroed by the allocator. Map resize <code>sub_334BA0</code> transfers the 16-byte visibility block and other live fields but not this word. Cleanup and the emptiness test do not inspect it. No semantic reader or later writer was established.</td></tr><tr><td><code>overlapping_movables</code></td><td><code>register_overlapping_movables</code> appends deduplicated 8-byte Values through node <code>+40</code>; <code>sub_301160</code> enumerates bound-covered cells and skips the movable’s origin cell. <code>unregister_overlapping_movables</code> removes old entries. Neither operation adjusts the registered Values’ reference counts. The obj/mob location setters use this registration path.</td></tr><tr><td><code>animations</code></td><td><code>get_animation_chain_slot</code> returns node <code>+44</code>; <code>animate_add_step</code> allocates 72-byte nodes. The VM dispatch table at <code>0x377DA5</code> maps <code>Animate</code> (<code>0x128</code>) to <code>0x38A2AD</code> and <code>NullAnimate</code> (<code>0x129</code>) to <code>0x38A1EE</code>; those paths call the updater at <code>0x38A776</code> / <code>0x38A25A</code>. Destructor <code>sub_30D1D0</code> follows <code>+56</code> links and releases the two appearance IDs before callers use sized <code>operator delete(..., 72)</code>.</td></tr><tr><td><code>bounds_cache</code></td><td>The bounds builder pushes <code>0x28</code> at <code>0x2F92AB</code> and stores the allocation at node <code>+48</code>. It unions appearance, image, visible-content, and animation bounds. <code>0x2F9018..0x2F904B</code> writes the local rectangle at cache <code>+24</code>, assigns/offsets the full <code>DMRect</code> at <code>+0</code>, and writes Z at <code>+36</code>. <code>sub_2F9330</code> returns cache <code>+24</code>; <code>sub_2FA7A0</code> uses the cache for spatial indexing.</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The Linux animation-slot accessor also confirms obj/mob <code>+44</code>, area/image<br/>
+<code>+32</code>, and client <code>+576</code>. The client slot differs from Windows <code>+608</code>;<br/>
+that is an owner-layout difference, not a <code>CellTrackingNode</code> difference.</p></div>
+<div class="el-h3"><h3 id="retirement-and-calling-conventions" data-heading="Retirement and calling conventions"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Retirement and calling conventions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#retirement-and-calling-conventions" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>cell_tracking_node_is_empty</code> performs the same checks, including releasing<br/>
+empty visibility vectors and requiring a null bounds cache. Its animation<br/>
+comparison is at <code>0x2F06C0..0x2F06E2</code>: negative head time keeps the node;<br/>
+otherwise the head time must be strictly less than the current clock minus<br/>
+3.5. <strong>The arithmetic is not instruction-identical:</strong> Linux keeps the<br/>
+subtraction in x87 registers (<code>fld</code> / <code>fsubr</code> / <code>fcomip</code>), while Windows uses<br/>
+single-precision SSE. This verifies the rule, not bit-for-bit rounding at<br/>
+every clock magnitude or floating-point control setting.</p></div>
+<div class="el-p"><p><code>cell_tracking_node_retire_if_empty</code> combines the check and retirement.<br/>
+At <code>0x30D966..0x30D98D</code> it clears the cell flag, unlinks the node, calls<br/>
+cleanup, and reuses <code>next</code> for the pool. Other callers inline retirement;<br/>
+no separate unconditional Linux <code>cell_tracking_node_retire</code> entry was<br/>
+established. Cleanup frees/recycles the same state as Windows, including<br/>
+the 40-byte bounds cache and the animation chain.</p></div>
+<div class="el-p"><p>Do not copy the Windows helper prototypes just because the struct matches:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Helper</th><th>Linux 516.1669 calling convention evidence</th></tr></thead><tbody><tr><td><code>cell_tracking_node_get_or_create</code></td><td>Cell ID arrives in EAX, preserved by <code>mov esi, eax</code> at <code>0x2D0AE3</code>; node pointer returns in EAX.</td></tr><tr><td><code>cell_tracking_node_lookup</code></td><td>Cell ID comes from the stack at entry; ordinary cdecl.</td></tr><tr><td><code>cell_tracking_node_is_empty</code></td><td>Node pointer comes from the stack, unlike Windows’ ECX <code>this</code>.</td></tr><tr><td><code>cell_tracking_node_cleanup</code></td><td>Node pointer arrives in EAX, as the retirement call at <code>0x30D974..0x30D976</code> confirms.</td></tr><tr><td><code>vis_contents_get_turf_origin</code></td><td>Caller pushes visibility-state pointer, then the hidden coordinate-return buffer. Callee ends in <code>ret 4</code>, popping that hidden pointer. Windows passes the state in ECX.</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="what-was-actually-checked" data-heading="What was actually checked"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What was actually checked<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-was-actually-checked" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The investigation covered all 13 allocator call sites and the 38 functions<br/>
+that directly reference the node bucket array, then followed the visibility,<br/>
+coordinate-cache, animation, and overlap helpers. Important widths, pointer<br/>
+bases, calling conventions, and the retirement branch were checked in<br/>
+disassembly. The large VM function was not decompiled as a whole; its two<br/>
+animation cases were checked through the dispatch table and instructions.</p></div>
+<div class="el-p"><p>The bounds-builder warnings were checked against the instructions:<br/>
+the allegedly undefined X/Y values are outputs of <code>sub_2D0FB0</code>, passed in<br/>
+EDX/ECX before the call at <code>0x2F8CFA</code>; the omitted null check at <code>0x2F91CE</code><br/>
+does not remove the subsequent node-field accesses. An existing invalid type<br/>
+on the imported sized-delete slot was not used as evidence for any field<br/>
+offset. This is still bounded static analysis, not proof that an aliased use<br/>
+of <code>unknown_24</code> cannot exist.</p></div>
+<div class="el-h2"><h2 id="version-scope-and-validation-limits" data-heading="Version scope and validation limits"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Version scope and validation limits<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#version-scope-and-validation-limits" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The 52-byte field map is verified on <strong>Windows and Linux 516.1669</strong> and the<br/>
+48-byte one on <strong>Windows and Linux 516.1687</strong>, both by decompilation and<br/>
+targeted disassembly.</p></div>
+<div class="el-p"><p><strong>The head is the same on every build read: 516.1659, 1669, 1679, 1687 and<br/>
+1689.</strong> The builds in between were not read. <code>cell_id</code> (<code>+0x00</code>), <code>next</code><br/>
+(<code>+0x04</code>), <code>vis_contents</code> (<code>+0x14</code>) and <code>vis_locs</code> (<code>+0x18</code>) were read on<br/>
+Windows and Linux 516.1659, 1679 and 1689 as well: the lookup’s chain walk, the<br/>
+visibility-block getter’s turf arm (Windows <code>add eax, 14h</code>, Linux an inline<br/>
+chain walk then <code>lea eax, [edx+14h]</code>), and <code>vis_contents_add</code>, which appends the<br/>
+member to block <code>[0]</code> and sorted-inserts the owner into the member’s block<br/>
+<code>[+4]</code>. On those three Linux builds <code>vis_locs</code> is shown by that insert, not by<br/>
+position. byond-runtime’s turf <code>vis_contents</code> walk reads only these four fields.</p></div>
+<div class="el-p"><p><strong>The tail past <code>+0x23</code> is only partly traced between 1669 and 1687.</strong> On<br/>
+Windows 1679 two bucket-lookup accessors read the overlap and animation slots at<br/>
+<code>+0x24</code>/<code>+0x28</code>, the 1687 positions, where 1659 reads <code>+0x28</code>/<code>+0x2C</code>. That is a<br/>
+position match, not a meaning check, and Linux 1679 and the allocation size were<br/>
+not read. Do not assume the rest; the 1669 -> 1687 change was already the<br/>
+opposite of the obvious guess once.</p></div>
+<div class="el-p"><p>A live check: datum-refscanner’s <code>test/tests/turfs.dm</code> finds an obj held only by<br/>
+a turf’s <code>vis_contents</code> through this table on 516.1687, Windows and Linux.</p></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#layout" data-for="layout">Layout</a></li><li class="depth-0"><a href="#layout-on-5161687-48-bytes" data-for="layout-on-5161687-48-bytes">Layout on 516.1687 (48 bytes)</a></li><li class="depth-0"><a href="#imagelistnode" data-for="imagelistnode">ImageListNode</a></li><li class="depth-0"><a href="#windows-evidence-for-the-names" data-for="windows-evidence-for-the-names">Windows evidence for the names</a></li><li class="depth-1"><a href="#cell-key-contents-and-images" data-for="cell-key-contents-and-images">Cell key, contents, and images</a></li><li class="depth-1"><a href="#visibility-lists-and-their-cached-state" data-for="visibility-lists-and-their-cached-state">Visibility lists and their cached state</a></li><li class="depth-1"><a href="#collision-overlap-registrations" data-for="collision-overlap-registrations">Collision overlap registrations</a></li><li class="depth-1"><a href="#animations-and-drawing-bounds" data-for="animations-and-drawing-bounds">Animations and drawing bounds</a></li><li class="depth-1"><a href="#the-remaining-unknown" data-for="the-remaining-unknown">The remaining unknown</a></li><li class="depth-0"><a href="#retirement-is-not-an-all-zero-test" data-for="retirement-is-not-an-all-zero-test">Retirement is not an all-zero test</a></li><li class="depth-0"><a href="#linux-5161669-verification" data-for="linux-5161669-verification">Linux 516.1669 verification</a></li><li class="depth-1"><a href="#retirement-and-calling-conventions" data-for="retirement-and-calling-conventions">Retirement and calling conventions</a></li><li class="depth-1"><a href="#what-was-actually-checked" data-for="what-was-actually-checked">What was actually checked</a></li><li class="depth-0"><a href="#version-scope-and-validation-limits" data-for="version-scope-and-validation-limits">Version scope and validation limits</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../memory/gc_erasure_analysis" class="internal">GC / Erasure / Hard Delete - BYOND 516.1669 Analysis</a></li><li><a href="../../memory/get_server_mem_usage_analysis" class="internal">DungServer::GetServerMemUsage - Analysis (516.1669 / 516.1685 Windows)</a></li><li><a href="../../reference/structs/animation_node" class="internal">AnimationNode</a></li><li><a href="../../reference/structs/atom_instances" class="internal">Atom Instance Structs (obj / mob / turf / area / image / client)</a></li><li><a href="../../reference/structs/view_calc" class="internal">The view calculator behind view(), viewers() and hearers()</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/symbols/globals" class="internal">Global Symbols</a></li><li><a href="../../reference/version_splits" class="internal">Version Split Points</a></li><li><a href="../../reference/vm/is_in" class="internal">x in container - the IsIn container switch</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

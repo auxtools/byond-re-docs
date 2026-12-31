@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>The regex engine</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="The regex engine"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-11-28T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="The regex engine"/><meta name="twitter:description" content="What runs when DM code calls regex(), R.Find(), R.Replace(), or passes a /regex to findtext, replacetext or splittext."/><meta property="og:description" content="What runs when DM code calls regex(), R.Find(), R.Replace(), or passes a /regex to findtext, replacetext or splittext."/><meta property="og:image:alt" content="What runs when DM code calls regex(), R.Find(), R.Replace(), or passes a /regex to findtext, replacetext or splittext."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/regex_engine"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/regex_engine"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/vm/regex_engine"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="What runs when DM code calls regex(), R.Find(), R.Replace(), or passes a /regex to findtext, replacetext or splittext."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/vm/regex_engine" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-79" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-79" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>The regex engine</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">The regex engine</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-11-28</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/opcodes" class="internal internal-link note-properties-link">reference/vm/opcodes.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../vm/dmeow_runtime_semantics" class="internal internal-link note-properties-link">vm/dmeow_runtime_semantics.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-11-28T00:00:00.000Z">Nov 28, 2026</time><span>33 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>What runs when DM code calls <code>regex()</code>, <code>R.Find()</code>, <code>R.Replace()</code>, or passes a<br/>
+<code>/regex</code> to <code>findtext</code>, <code>replacetext</code> or <code>splittext</code>. Read this before porting<br/>
+a pattern from another engine, before reimplementing any of those builtins, and<br/>
+when a pattern that works on regex101 does not work in game.</p></div>
+<div class="el-p"><p>Everything here was read in IDA on 516.1687 Windows. Rows marked <strong>measured</strong><br/>
+were also run in throwaway worlds on 516.1687 Windows and Linux. The two<br/>
+platforms gave the same answer on every row: 267 rows compare byte for byte,<br/>
+and one more reads the same but is split by a pager message in the Windows<br/>
+log. The PCRE2 answers come from <code>pcre2test</code> 10.49, not from memory.</p></div>
+<div class="el-h2"><h2 id="what-it-is" data-heading="What it is"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What it is<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-it-is" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>It is Henry Spencer’s 1986 <code>regexp.c</code> with features added. It is not PCRE, not<br/>
+POSIX, and not the later Spencer library that Tcl and PostgreSQL use.</p></div>
+<div class="el-p"><p>The evidence is in the binary’s own strings. Spencer’s internal error texts<br/>
+are there word for word (<code>regexp too big</code>, <code>corrupted pointers</code>,<br/>
+<code>internal error: bad call of regrepeat</code>, <code>internal error: strcspn 0</code>), each<br/>
+referenced from the function that plays the same part as in his source:<br/>
+<code>regcomp</code>, <code>reg</code>, <code>regbranch</code>, <code>regpiece</code>, <code>regatom</code>, <code>regexec</code>, <code>regtry</code>,<br/>
+<code>regmatch</code>, <code>regrepeat</code>. Beside them sit texts his code never had<br/>
+(<code>illegal lookbehind (too long)</code>, <code>invalid repeat {n,m}</code>,<br/>
+<code>illegal backreference</code>), one per added feature.</p></div>
+<div class="el-p"><p>What survives from the original:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A backtracking matcher.</strong> It tries one way to match, and on a mismatch it<br/>
+goes back and tries the next. There is no automaton and no guarantee about<br/>
+running time.</li>
+<li><span class="list-bullet"></span><strong>The compiled form.</strong> A flat byte array of nodes. A node is one opcode byte,<br/>
+a two-byte offset to the next node (high byte first), then its operand.</li>
+<li><span class="list-bullet"></span><strong>Two compile passes.</strong> The first only counts bytes, the second writes them.</li>
+<li><span class="list-bullet"></span><strong>A 32,767 byte cap</strong> on the compiled program, and the magic byte <code>0x9C</code><br/>
+(octal <code>0234</code>) in front of it.</li>
+<li><span class="list-bullet"></span><strong>Two shortcuts before matching</strong>: a string the match must contain, checked<br/>
+once with <code>strstr</code>, and a quick way to skip to places a match could start.<br/>
+Spencer kept the pattern’s first character for that; this engine keeps its<br/>
+first node.</li>
+</ul></div>
+<div class="el-p"><p>What was added: lazy repeats, <code>{n,m}</code>, non-capturing groups, lookahead,<br/>
+lookbehind, backreferences, <code>\b</code> <code>\B</code> <code>\A</code> <code>\Z</code>, the <code>\d \s \w \l</code> classes,<br/>
+<code>\x \u \U</code> escapes, UTF-8 aware classes and <code>.</code>, the <code>i</code> <code>g</code> <code>m</code> flags, a<br/>
+recursion limit, and capture bookkeeping that works while the match is still<br/>
+in progress.</p></div>
+<div class="el-h2"><h2 id="where-the-code-is" data-heading="Where the code is"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Where the code is<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#where-the-code-is" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Names and addresses: <a href="../../reference/symbols/functions#regex-engine-5161687" class="internal internal-link alias" data-slug="reference/symbols/functions">reference/symbols/functions.md > Regex engine (516.1687)</a>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Job</th><th>Function</th><th>Spencer’s name</th></tr></thead><tbody><tr><td>Compile a pattern</td><td><code>regex_compile</code></td><td><code>regcomp</code></td></tr><tr><td>A whole pattern or a parenthesized part</td><td><code>regex_parse_group</code></td><td><code>reg</code></td></tr><tr><td>One side of an alternation</td><td><code>regex_parse_branch</code></td><td><code>regbranch</code></td></tr><tr><td>One item and the repeat after it</td><td><code>regex_parse_piece</code></td><td><code>regpiece</code></td></tr><tr><td>One item</td><td><code>regex_parse_atom</code></td><td><code>regatom</code></td></tr><tr><td>A backslash escape, in or out of a class</td><td><code>regex_parse_escape</code></td><td>new</td></tr><tr><td>Search a text</td><td><code>regex_exec</code></td><td><code>regexec</code></td></tr><tr><td>Pick the next place worth trying</td><td><code>regex_next_start</code></td><td>new</td></tr><tr><td>Try to match at one place</td><td><code>regex_try_at</code></td><td><code>regtry</code></td></tr><tr><td>Match from one node onward</td><td><code>regex_match_node</code></td><td><code>regmatch</code></td></tr><tr><td>Count how often a one-character item repeats</td><td><code>regex_repeat_count</code></td><td><code>regrepeat</code></td></tr><tr><td>Undo captures when a try fails</td><td><code>regex_match_fail</code></td><td>new</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The DM-facing layer sits on top:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Job</th><th>Function</th></tr></thead><tbody><tr><td><code>regex(...)</code> and <code>new /regex(...)</code>, including the quote forms</td><td><code>regex_builtin</code></td></tr><tr><td>Make or refill a <code>/regex</code> from a pattern or from another <code>/regex</code></td><td><code>regex_new</code>, <code>regex_new_from_text</code></td></tr><tr><td>Compile and store the result on the datum</td><td><code>regex_compile_into_datum</code></td></tr><tr><td><code>Find</code>, <code>Find_char</code>, and <code>findtext</code> with a regex needle</td><td><code>regex_find</code></td></tr><tr><td><code>Replace</code>, <code>Replace_char</code>, and <code>replacetext</code> with a regex needle</td><td><code>regex_replace</code></td></tr><tr><td><code>splittext</code> with a regex delimiter</td><td><code>regex_split</code></td></tr><tr><td><code>REGEX_QUOTE</code> and <code>REGEX_QUOTE_REPLACEMENT</code></td><td><code>regex_quote</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>/regex/Find</code> and the other three procs are DM source embedded in the binary.<br/>
+Each is one line that calls <code>findtext</code> or <code>replacetext</code> with <code>src</code> as the<br/>
+needle, so <code>R.Find(text)</code> and <code>findtext(text, R)</code> run the same code. In a<br/>
+compiled world <code>/regex/proc/Find</code> is five instructions that turn a null<br/>
+<code>start</code> into 1 and one <code>FindText</code> (read with <code>dmb-dump</code>).<br/>
+The builtins tell a regex needle from a text one with <code>value_is_regex</code>.</p></div>
+<div class="el-p"><p><strong>Linux differs in shape, not behavior.</strong> GCC merged <code>regex_parse_piece</code> and<br/>
+<code>regex_parse_atom</code> into <code>regex_parse_branch</code> (10,452 bytes), and<br/>
+merged <code>regex_compile_into_datum</code>, <code>regex_new</code> and <code>regex_builtin</code> into<br/>
+<code>exec_proc</code>. <code>regex_try_at</code>, <code>regex_next_start</code> and <code>regex_match_fail</code> were not<br/>
+looked for there.</p></div>
+<div class="el-p"><p><strong>The exported C++ class <code>Regex</code></strong> (<code>Regex::Match</code>, <code>Regex::Group</code>,<br/>
+<code>Regex::SaveSearch</code>, listed in <a href="../../reference/symbols/cross_platform_export_pairs" class="internal internal-link" data-slug="reference/symbols/cross_platform_export_pairs">cross_platform_export_pairs.md</a>)<br/>
+wraps the same compiler and matcher. Nothing inside <code>byondcore.dll</code> calls it.<br/>
+<code>dreammaker.exe</code> and <code>byondwin.dll</code> import it. It keeps its own copy of the<br/>
+searched text and its own resume position, so nothing in the DM layer below<br/>
+applies to it.</p></div>
+<div class="el-h2"><h2 id="the-compiled-program" data-heading="The compiled program"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The compiled program<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-compiled-program" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>One heap block per <code>/regex</code> datum, held in the datum’s <code>_binobj</code> var. Nothing<br/>
+is shared or cached: every <code>regex(pattern)</code> call parses the pattern twice and<br/>
+allocates, so a regex built inside a loop is recompiled on every pass.<br/>
+<code>regex(R)</code> copies R’s block byte for byte and fixes nothing up, which is why<br/>
+<a href="#a-copy-depends-on-the-original-staying-alive" class="internal internal-link alias">A copy depends on the original staying alive</a>.</p></div>
+<div class="el-p"><p>Header, 516.1687 Windows. Linux checks the magic byte at the same offset; the<br/>
+other fields were not checked there.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Offset</th><th>Size</th><th>Holds</th></tr></thead><tbody><tr><td><code>+0x00</code></td><td>4 x 10</td><td>Where each group started in the last match. Slot 0 is the whole match</td></tr><tr><td><code>+0x28</code></td><td>4 x 10</td><td>Where each group ended</td></tr><tr><td><code>+0x50</code></td><td>1</td><td>Number of capturing groups</td></tr><tr><td><code>+0x54</code></td><td>4</td><td>Pointer to the string a match must contain, or null. It is an address inside this same block</td></tr><tr><td><code>+0x58</code></td><td>4</td><td>Offset of the node used to pick start positions, or 0</td></tr><tr><td><code>+0x5C</code></td><td>4</td><td>Size of the whole block (what <code>regex(R)</code> copies)</td></tr><tr><td><code>+0x60</code></td><td>1</td><td>Flags: <code>1</code> = <code>i</code>, <code>2</code> = <code>g</code>, <code>4</code> = <code>m</code>, <code>0x80</code> = the text being searched has multi-byte characters</td></tr><tr><td><code>+0x61</code></td><td>1</td><td>Magic <code>0x9C</code></td></tr><tr><td><code>+0x62</code></td><td>-</td><td>First node</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>The match result lives in this block</strong>, not in a per-search scratch area.<br/>
+That is why <a href="#using-a-regex-inside-its-own-replacement-proc-crashes" class="internal internal-link alias">Using a regex inside its own replacement proc crashes</a>.</p></div>
+<div class="el-p"><p>The <code>0x80</code> flag is rewritten by every search from the text’s own string entry.<br/>
+An all-ASCII text is matched byte by byte; anything else is matched one UTF-8<br/>
+character at a time.</p></div>
+<div class="el-p"><p>Nodes, by opcode:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Opcode</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td>End of the program, or of a sub-program (see <a href="#repeats" class="internal internal-link alias">Repeats</a>)</td></tr><tr><td>1, 2</td><td><code>^</code> and <code>$</code> when the <code>m</code> flag is on</td></tr><tr><td>3</td><td><code>.</code></td></tr><tr><td>4, 5</td><td>Class and negated class, stored as a list of ASCII bytes</td></tr><tr><td>6, 7</td><td>The same, stored as a list of UTF-8 characters</td></tr><tr><td>8, 9</td><td>The same, stored as low/high pairs. Used once a class holds 128 or more characters</td></tr><tr><td>10</td><td>One alternative of <code>a\|b</code>, and the two halves of <code>x?</code></td></tr><tr><td>11</td><td>Spencer’s backward jump. <code>regex_match_node</code> still handles it; nothing in the parser emits it</td></tr><tr><td>12</td><td>Literal text</td></tr><tr><td>13</td><td>Never written. <code>regex_parse_escape</code> returns it during the counting pass to say “one ASCII character”</td></tr><tr><td>14</td><td>Matches nothing, always succeeds</td></tr><tr><td>15, 16</td><td><code>*</code> and <code>+</code> on a one-character item</td></tr><tr><td>17, 18</td><td><code>*?</code> and <code>+?</code> on a one-character item</td></tr><tr><td>19, 20</td><td><code>\b</code> and <code>\B</code></td></tr><tr><td>21, 22</td><td>Start and end of the text: <code>\A</code>, <code>\Z</code>, and <code>^</code>, <code>$</code> without the <code>m</code> flag</td></tr><tr><td>23</td><td>Any repeat of a longer item. Operand: lazy flag, minimum, maximum, then the item as a sub-program</td></tr><tr><td>24</td><td><code>{n,m}</code> on a one-character item. Same operand</td></tr><tr><td>25, 26</td><td><code>(?=...)</code> and <code>(?!...)</code></td></tr><tr><td>27, 28</td><td><code>(?&lt;=...)</code> and <code>(?&lt;!...)</code>. Operand: length in characters (two bytes), then the sub-program</td></tr><tr><td>30, 40</td><td>Open and close of <code>(?:...)</code></td></tr><tr><td>31..39, 41..49</td><td>Open and close of capturing groups 1 to 9</td></tr><tr><td>51..59</td><td><code>\1</code> to <code>\9</code></td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="pattern-syntax" data-heading="Pattern syntax"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Pattern syntax<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#pattern-syntax" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>“Documented” means the DM reference’s Regular expressions page.</p></div>
+<div class="el-h3"><h3 id="what-the-reference-lists-and-what-the-code-adds-to-it" data-heading="What the reference lists, and what the code adds to it"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What the reference lists, and what the code adds to it<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-the-reference-lists-and-what-the-code-adds-to-it" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Syntax</th><th>Behavior</th><th></th></tr></thead><tbody><tr><td><code>a\|b</code></td><td>First alternative that leads to a full match wins, left to right</td><td>measured</td></tr><tr><td><code>.</code></td><td>Any character except <code>\n</code> and <code>\r</code>. No flag changes this</td><td>measured</td></tr><tr><td><code>^</code> <code>$</code></td><td>Start and end of the whole text. <code>$</code> does not match before a final newline</td><td>measured</td></tr><tr><td><code>^</code> <code>$</code> with <code>m</code></td><td>After and before a line break. <code>\n</code> and <code>\r</code> both count</td><td>measured</td></tr><tr><td><code>\A</code> <code>\Z</code></td><td>Start and end of the whole text, with or without <code>m</code></td><td>measured</td></tr><tr><td><code>[abc]</code> <code>[a-z]</code> <code>[^abc]</code></td><td>A leading <code>]</code> or <code>-</code> is literal. Classes like <code>\d</code> work inside</td><td>measured</td></tr><tr><td><code>\b</code> <code>\B</code></td><td>Word edge. A word character is ASCII <code>0-9 A-Z a-z _</code> only</td><td>measured</td></tr><tr><td><code>(x)</code></td><td>Capturing group. <strong>At most 9</strong>; a tenth is the error <code>too many ()</code></td><td>measured</td></tr><tr><td><code>(?:x)</code></td><td>Group without a capture</td><td>measured</td></tr><tr><td><code>\1</code>..<code>\9</code></td><td>What group N matched. A group that has not matched yet counts as empty, so <code>(a)?\1b</code> matches <code>b</code></td><td>measured</td></tr><tr><td><code>*</code> <code>+</code> <code>?</code> <code>{n}</code> <code>{n,}</code> <code>{n,m}</code></td><td>Greedy repeats</td><td>measured</td></tr><tr><td><code>*?</code> <code>+?</code> <code>??</code> <code>{n,m}?</code></td><td>Lazy repeats</td><td>measured</td></tr><tr><td><code>\xNN</code> <code>\uNNNN</code> <code>\UNNNNNN</code></td><td>One character by code point. Exactly 2, 4 or 6 hex digits</td><td>measured</td></tr><tr><td><code>\d</code> <code>\l</code> <code>\w</code></td><td>ASCII <code>0-9</code>; <code>A-Z a-z</code>; both plus <code>_</code></td><td>measured</td></tr><tr><td><code>\D</code> <code>\L</code> <code>\W</code> <code>\S</code></td><td>The opposite set, <strong>and never <code>\n</code> or <code>\r</code></strong> (documented as “or line break”)</td><td>measured</td></tr><tr><td><code>\s</code></td><td>Bytes <code>0x01</code>-<code>0x09</code>, <code>0x0B</code>, <code>0x0C</code>, <code>0x0E</code>-<code>0x20</code>. So it matches tab, space and control characters, and <strong>does not match <code>\n</code> or <code>\r</code></strong></td><td>measured</td></tr><tr><td><code>(?=x)</code> <code>(?!x)</code></td><td>Lookahead. A group captured inside a successful lookahead keeps its value</td><td>measured</td></tr><tr><td><code>(?&lt;=x)</code> <code>(?&lt;!x)</code></td><td>Lookbehind, see below</td><td>measured</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Not in the reference:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Syntax</th><th>Behavior</th><th></th></tr></thead><tbody><tr><td><code>\n</code> <code>\r</code> <code>\t</code></td><td>Newline, carriage return, tab</td><td>measured</td></tr><tr><td><code>{,m}</code></td><td>Same as <code>{0,m}</code></td><td>measured</td></tr><tr><td><code>{}</code></td><td>Same as <code>{0}</code>: matches empty</td><td>measured</td></tr><tr><td><code>{,}</code></td><td>Same as <code>*</code></td><td>measured</td></tr><tr><td>Flag <code>s</code></td><td>Turns <code>m</code> off again. It does not make <code>.</code> match newlines. Flags apply in order, so <code>&quot;ms&quot;</code> has no <code>m</code> and <code>&quot;sm&quot;</code> does</td><td>measured</td></tr><tr><td>Flag letters</td><td>Upper or lower case. Any other letter is ignored without an error</td><td>measured</td></tr><tr><td><code>\</code> before any other character</td><td>That character, literally. <code>\q</code> is <code>q</code>, <code>\&lt;</code> is <code>&lt;</code>, <code>\z</code> is <code>z</code>, <code>\0</code> is <code>0</code></td><td>measured</td></tr><tr><td><code>[\b]</code></td><td>A literal <code>b</code>. Inside a class <code>\A \B \Z \b</code> and digits lose their meaning</td><td>measured</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="things-that-are-errors-here" data-heading="Things that are errors here"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Things that are errors here<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#things-that-are-errors-here" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>A bad pattern raises the runtime error <code>Regex fail: &lt;reason></code> from <code>regex()</code>,<br/>
+which then returns nothing (measured).</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Pattern</th><th>Reason text</th></tr></thead><tbody><tr><td><code>(a?)*</code>, <code>(a*)+</code>, <code>(a\|)*</code>, <code>\b+</code>, <code>^*</code>, <code>(?=a)*</code></td><td><code>* + {} operand could be empty</code></td></tr><tr><td><code>a**</code>, <code>a++</code>, <code>a*+</code>, <code>a+?+</code></td><td><code>nested *?+</code></td></tr><tr><td><code>a{x</code>, <code>x{</code>, <code>a{1 }</code></td><td><code>expected comma or closing brace</code></td></tr><tr><td><code>{</code> at the start</td><td><code>? + * or { follows nothing</code></td></tr><tr><td><code>a{3,2}</code></td><td><code>invalid repeat {n,m}</code></td></tr><tr><td><code>(?&lt;n>a)</code>, <code>(?P&lt;n>a)</code>, <code>(?i)a</code>, <code>(?>a)</code>, <code>(?#c)a</code></td><td><code>? + * or { follows nothing</code></td></tr><tr><td>A tenth capturing group</td><td><code>too many ()</code></td></tr><tr><td><code>\2(a)(b)</code> (a group not opened yet)</td><td><code>illegal backreference</code></td></tr><tr><td><code>(?&lt;=a\|b)c</code>, <code>(?&lt;=a{2})c</code>, <code>(?&lt;=colou?r)x</code></td><td><code>illegal lookbehind (non-constant length)</code></td></tr><tr><td><code>\x00</code></td><td><code>bad character x00</code></td></tr><tr><td><code>\xZZ</code>, <code>\u12</code></td><td><code>bad escape ...</code></td></tr><tr><td><code>[z-a]</code></td><td><code>invalid [] range</code></td></tr><tr><td><code>[]</code>, <code>[a</code></td><td><code>unmatched []</code></td></tr><tr><td>A pattern ending in <code>\</code></td><td><code>trailing \</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>So <code>{</code> always starts a repeat count and has to be written <code>\{</code> to mean itself.<br/>
+<code>}</code> and <code>]</code> on their own are literal.</p></div>
+<div class="el-h3"><h3 id="classes" data-heading="Classes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Classes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#classes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A class is read as UTF-8 characters, so <code>[é]</code> is one character, not two bytes.</li>
+<li><span class="list-bullet"></span><strong><code>[^...]</code> under the <code>m</code> flag never matches <code>\n</code> or <code>\r</code>.</strong> Without <code>m</code> it<br/>
+does. <code>[^a]</code> finds a newline; the same class with <code>&quot;m&quot;</code> does not (measured).</li>
+<li><span class="list-bullet"></span><code>[\D]</code> inherits <code>\D</code>’s exclusion of line breaks, while <code>[^\d]</code> does not:<br/>
+the first misses <code>\n</code>, the second matches it (measured).</li>
+<li><span class="list-bullet"></span>POSIX names do not exist. <code>[[:digit:]]</code> is the class <code>[ : d i g t</code> followed<br/>
+by a literal <code>]</code>, so it matches <code>d]</code> and not <code>7</code> (measured).</li>
+<li><span class="list-bullet"></span><code>\x00</code> cannot be written, with one exception: as the low end of a range<br/>
+inside a class it is read as <code>\x01</code>, so <code>[\x00-\x1f]</code> compiles (measured).</li>
+</ul></div>
+<div class="el-h3"><h3 id="case-insensitive-matching-i" data-heading="Case-insensitive matching (i)"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Case-insensitive matching (<code>i</code>)<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#case-insensitive-matching-i" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>Literal text is compared after lowercasing both sides. For a text with<br/>
+multi-byte characters that uses BYOND’s own Unicode lowercase tables, so<br/>
+<code>É</code> matches <code>é</code> and <code>Σ</code> matches <code>σ</code> (measured).</li>
+<li><span class="list-bullet"></span>A class is expanded when the pattern is compiled: each character and each<br/>
+range is added once lowercased and once uppercased.</li>
+<li><span class="list-bullet"></span><strong>A range that crosses between the cases loses the characters in between.</strong><br/>
+<code>[A-z]</code> matches <code>_</code>. With <code>i</code> it is rebuilt as <code>a-z</code> plus <code>A-Z</code>, and <code>_</code> is<br/>
+gone (measured).</li>
+<li><span class="list-bullet"></span><strong>A repeat in front of a non-ASCII letter can make <code>i</code> fail.</strong> Before trying<br/>
+the rest of the pattern, a repeat peeks at the next byte of the text and<br/>
+compares it with the first byte of the literal that follows, using the C<br/>
+library’s byte <code>tolower</code>. <code>Σ</code> and <code>σ</code> start with different bytes, so<br/>
+<code>x*Σ</code> with <code>i</code> does not find <code>σ</code>, while plain <code>Σ</code> with <code>i</code> does (measured).</li>
+</ul></div>
+<div class="el-h3"><h3 id="lookbehind" data-heading="Lookbehind"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Lookbehind<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#lookbehind" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The compiler adds up the length of the lookbehind’s content and refuses<br/>
+anything it cannot count: alternation, any repeat (even <code>{2}</code>), a<br/>
+backreference, another lookaround. Literal text, <code>.</code>, classes, anchors, <code>\b</code><br/>
+and capturing groups are fine. The length is counted in characters, up to<br/>
+65,535, and at match time the matcher steps back that many UTF-8 characters.<br/>
+The reference says “fixed byte length”; <code>(?&lt;=é)x</code> and <code>(?&lt;=.)x</code> both find the<br/>
+<code>x</code> in <code>éx</code> (measured).</p></div>
+<div class="el-p"><p>Lookbehind reads text in front of the <code>Start</code> argument: <code>(?&lt;=a)b</code> with<br/>
+<code>Start=2</code> finds the <code>b</code> in <code>ab</code> (measured).</p></div>
+<div class="el-h2"><h2 id="how-matching-runs" data-heading="How matching runs"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How matching runs<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-matching-runs" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="start-positions" data-heading="Start positions"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Start positions<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#start-positions" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>regex_exec</code> first checks the must-contain string, if the pattern has one. A<br/>
+pattern gets one when it has a single top-level alternative and its first item<br/>
+is a <code>*</code>, <code>+</code> or <code>{n,m}</code> repeat (a leading group passes this on from its own<br/>
+first item). The string is the longest literal run at the top level, the later<br/>
+one on a tie. The check always searches from the start of the text, whatever<br/>
+<code>Start</code> is.</p></div>
+<div class="el-p"><p>Then it tries start positions in order, left to right, and takes the first one<br/>
+where the whole pattern matches. If the pattern begins with something<br/>
+recognizable (literal text, a class, <code>^</code>, <code>\A</code>), <code>regex_next_start</code> jumps<br/>
+straight to the next place that could begin a match; otherwise every position<br/>
+is tried. In a multi-byte text positions advance one character at a time.</p></div>
+<div class="el-p"><p><code>^</code> and <code>\A</code> are tied to the real start of the text, not to <code>Start</code>. <code>^b</code> with<br/>
+<code>Start=2</code> on <code>ab</code> finds nothing (measured).</p></div>
+<div class="el-h3"><h3 id="backtracking" data-heading="Backtracking"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Backtracking<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#backtracking" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>regex_match_node</code> walks the node list. Plain nodes are handled in a loop.<br/>
+Anything that might need a second attempt calls <code>regex_match_node</code> again for<br/>
+”the rest of the pattern” and looks at the answer:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>An alternation tries each side in turn, each time with the rest of the<br/>
+pattern attached. Inside a repeated group “the rest” stops at the end of<br/>
+that one pass, see <a href="#repeats" class="internal internal-link alias">Repeats</a>.</li>
+<li><span class="list-bullet"></span><code>x?</code> is an alternation between <code>x</code> and nothing.</li>
+<li><span class="list-bullet"></span>A repeat of a one-character item counts how many it can take, then tries the<br/>
+rest of the pattern with the most, then one fewer, and so on. Lazy repeats go<br/>
+the other way.</li>
+<li><span class="list-bullet"></span>A group opens, matches its content, closes, and carries on, all inside the<br/>
+same attempt, so a group that is <strong>not</strong> repeated backtracks fully:<br/>
+<code>(a|ab)c</code> finds <code>abc</code> (measured).</li>
+</ul></div>
+<div class="el-h3"><h3 id="repeats" data-heading="Repeats"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Repeats<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#repeats" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><strong>This is the largest difference from every mainstream engine.</strong> A <code>*</code>, <code>+</code> or<br/>
+<code>{n,m}</code> on anything longer than one character (a group, a multi-byte character,<br/>
+a non-ASCII class) is compiled as opcode 23, and the repeated item becomes a<br/>
+small program of its own that ends at its own End node.</p></div>
+<div class="el-p"><p>Each pass through the item is one call that returns as soon as the item has<br/>
+matched once. The matcher can drop whole passes off the end and retry the rest<br/>
+of the pattern. It cannot go back <strong>into</strong> a finished pass and make it match<br/>
+differently.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Pattern</th><th>Text</th><th>BYOND</th><th>PCRE2</th></tr></thead><tbody><tr><td><code>(a\|ab)c</code></td><td><code>abc</code></td><td><code>abc</code></td><td><code>abc</code></td></tr><tr><td><code>(a\|ab)?c</code></td><td><code>abc</code></td><td><code>abc</code></td><td><code>abc</code></td></tr><tr><td><code>(a\|ab)+c</code></td><td><code>abc</code></td><td>no match</td><td><code>abc</code></td></tr><tr><td><code>(a\|ab){1}c</code></td><td><code>abc</code></td><td>no match</td><td><code>abc</code></td></tr><tr><td><code>(a\|ab)*c</code></td><td><code>abc</code></td><td><code>c</code> at position 3</td><td><code>abc</code></td></tr><tr><td><code>(ab\|a)+c</code></td><td><code>abc</code></td><td><code>abc</code></td><td><code>abc</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Both columns measured. In the failing rows the first pass takes <code>a</code>, which is a<br/>
+complete match of the group, and there is no way back in to try <code>ab</code>. Writing<br/>
+the longer alternative first avoids it.</p></div>
+<div class="el-p"><p>Two side effects:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>No runaway backtracking from nested repeats.</strong> <code>(a+)+b</code> against 28 <code>a</code>s<br/>
+says “no match” with no measurable delay, and so does <code>(.+)+x</code> against 30<br/>
+(measured). That shape is the textbook slow case for a backtracking engine.</li>
+<li><span class="list-bullet"></span><strong>Dropping passes re-runs the survivors.</strong> After a failed attempt the loop<br/>
+goes back to where the repeat began and matches one pass fewer from scratch,<br/>
+so a long repeat that has to back off a long way costs the square of its<br/>
+length.</li>
+</ul></div>
+<div class="el-p"><p>Counts are stored in one byte each:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Written</th><th>Compiled as</th><th></th></tr></thead><tbody><tr><td><code>{n}</code> with n up to 254</td><td>Exactly n</td><td>measured</td></tr><tr><td><code>{n}</code> with n of 255 or more</td><td>254 or more, <strong>no upper limit</strong></td><td>measured: <code>^a{300}$</code> matches 254, 300 and 400 <code>a</code>s, and not 253</td></tr><tr><td><code>{n,m}</code> with m of 255 or more</td><td>n or more, no upper limit</td><td>measured: <code>^a{2,300}$</code> matches 400 <code>a</code>s</td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="captures" data-heading="Captures"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Captures<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#captures" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Spencer’s code recorded a group only after the whole match had succeeded,<br/>
+which is useless for backreferences. Here a group’s start is written when the<br/>
+group opens and its end when it closes, and both are put back if the attempt<br/>
+fails. On top of that, each call remembers which groups closed while it ran,<br/>
+and <code>regex_match_fail</code> clears those when the call fails.</p></div>
+<div class="el-p"><p>That clearing does not cover one case. When a repeat drops passes off the end<br/>
+and the match then succeeds, <strong>the groups keep what the dropped pass wrote</strong>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Pattern</th><th>Text</th><th><code>group</code> in BYOND</th><th>PCRE2</th></tr></thead><tbody><tr><td><code>(a)*ab</code></td><td><code>ab</code></td><td><code>&quot;a&quot;</code></td><td>unset</td></tr><tr><td><code>(?:(a)\|(b))*ab</code></td><td><code>ab</code></td><td><code>&quot;a&quot;</code>, <code>&quot;b&quot;</code></td><td>both unset</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Both measured. The match itself is right (<code>ab</code>); the group contents describe a<br/>
+pass that is not part of it.</p></div>
+<div class="el-h3"><h3 id="the-recursion-limit" data-heading="The recursion limit"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The recursion limit<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-recursion-limit" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Every call of <code>regex_match_node</code> adds one to a counter, and a call made at<br/>
+depth 101 fails at once. The limit of 100 is a constant in <code>regex_exec</code>, the<br/>
+same on both platforms.</p></div>
+<div class="el-p"><p>What costs depth is how many nested calls the pattern needs, not how long the<br/>
+text is:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Pattern piece</th><th>Depth it adds for the rest of the pattern</th></tr></thead><tbody><tr><td>Literal text, <code>.</code>, a class, an anchor</td><td>0</td></tr><tr><td>A <code>*</code>, <code>+</code>, <code>?</code> or <code>{n,m}</code></td><td>1</td></tr><tr><td>An alternation</td><td>1</td></tr><tr><td>A group, capturing or not</td><td>2 (one for the open, one for the close)</td></tr></tbody></table></div></div>
+<div class="el-p"><p>A repeated group’s passes each return before the next begins, so<br/>
+<code>^(ab){300}$</code> is fine (measured).</p></div>
+<div class="el-p"><p>Measured: 49 <code>(?:a)</code> in a row match and 50 do not. 99 <code>a*b</code> in a row match and<br/>
+100 do not. 99 <code>a?</code> in a row match. 150 literals or classes in a row match.</p></div>
+<div class="el-p"><p><strong>Running out of depth looks exactly like an ordinary mismatch.</strong> There is no<br/>
+error. Two consequences:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>A long pattern silently never matches text it should match. 40 <code>(?:b)</code><br/>
+followed by 20 <code>a?</code> says “no match” for a text it fits; with 30 groups in<br/>
+front it matches (measured).</li>
+<li><span class="list-bullet"></span>The search can stop answering. 100 <code>a?</code> in a row against 100 <code>a</code>s had not<br/>
+returned after 30 seconds on Windows or 5 minutes on Linux, where the<br/>
+server also ignored <code>SIGTERM</code> while stuck (measured). From reading: the<br/>
+matcher treats the depth failure as a mismatch and tries every other<br/>
+combination of the optional items above it.</li>
+</ul></div>
+<div class="el-h2"><h2 id="the-dm-layer" data-heading="The DM layer"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The DM layer<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-dm-layer" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="creating-one" data-heading="Creating one"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Creating one<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#creating-one" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>regex_builtin</code> looks at its last argument first:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Call</th><th>Result</th></tr></thead><tbody><tr><td><code>regex(text, 1)</code></td><td><code>REGEX_QUOTE</code>: the text with regex characters escaped</td></tr><tr><td><code>regex(text, 2)</code></td><td><code>REGEX_QUOTE_REPLACEMENT</code>: the text with <code>$</code> doubled</td></tr><tr><td><code>regex(x, n)</code> for any other non-zero number</td><td>Runtime error <code>Unknown regex operation</code> (measured)</td></tr><tr><td><code>regex(pattern)</code> or <code>regex(pattern, flags)</code></td><td>A new <code>/regex</code></td></tr><tr><td><code>regex(R)</code></td><td>A new <code>/regex</code> with R’s compiled program, <code>name</code> and <code>flags</code>, and nothing else. <code>text</code>, <code>index</code>, <code>match</code>, <code>group</code> and <code>next</code> start out null (measured)</td></tr><tr><td><code>regex(src, pattern, flags)</code> with <code>src</code> a <code>/regex</code></td><td>Fills in <code>src</code>. This is what <code>/regex/New</code> calls</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>name</code> holds the pattern and <code>flags</code> the flag text, or null when none was<br/>
+given. Flags that are not text are ignored.</p></div>
+<div class="el-p"><p><code>REGEX_QUOTE</code> puts a backslash in front of each of <code>\ ^ $ * + ? . ( ) | { } [ ]</code><br/>
+and turns newline, carriage return and tab into <code>\n</code>, <code>\r</code>, <code>\t</code>. It leaves<br/>
+<code>-</code> and <code>/</code> alone (measured).</p></div>
+<div class="el-h3"><h3 id="find" data-heading="Find"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Find<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#find" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>regex_find</code>. What it writes on the datum (all measured):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th>On a match</th><th>On no match</th></tr></thead><tbody><tr><td><code>index</code></td><td>Position of the match</td><td><strong>Left as it was</strong></td></tr><tr><td><code>match</code></td><td>The matched text</td><td><strong>Left as it was</strong></td></tr><tr><td><code>group</code></td><td>One entry per capturing group. A group that did not take part, <strong>or matched empty text</strong>, is null. No list at all when the pattern has no groups</td><td><strong>Left as it was</strong></td></tr><tr><td><code>text</code></td><td>The searched text, <code>g</code> only</td><td>The searched text, <code>g</code> only</td></tr><tr><td><code>next</code></td><td><code>index</code> plus the match length, or plus 1 for an empty match, <code>g</code> only</td><td>null, <code>g</code> only</td></tr></tbody></table></div></div>
+<div class="el-p"><p>So after a failed <code>Find</code>, <code>match</code>, <code>index</code> and <code>group</code> still describe the last<br/>
+success, and a regex without <code>g</code> never has <code>text</code> or <code>next</code> set by <code>Find</code>.</p></div>
+<div class="el-p"><p><strong>A <code>g</code> regex ignores <code>Start</code> when the text is the one it searched last.</strong> It<br/>
+continues from <code>next</code>. “The same text” means the same content, since BYOND<br/>
+keeps one copy of each distinct string.</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="dm" data-theme="github-light github-dark"><code data-language="dm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="keyword">var</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">regex</span><span data-token-type="punctuation">/</span>R <span data-token-type="operator">=</span> <span data-token-type="important">regex</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;a&quot;</span><span data-token-type="punctuation">,</span> <span data-token-type="string">&quot;g&quot;</span><span data-token-type="punctuation">)</span></span>
+<span data-line>R<span data-token-type="punctuation">.</span><span data-token-type="function">Find</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;aXa&quot;</span><span data-token-type="punctuation">)</span>       <span data-token-type="comment">// 1</span></span>
+<span data-line>R<span data-token-type="punctuation">.</span><span data-token-type="function">Find</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;aXa&quot;</span><span data-token-type="punctuation">,</span> <span data-token-type="value">1</span><span data-token-type="punctuation">)</span>    <span data-token-type="comment">// 3, not 1</span></span>
+<span data-line>R<span data-token-type="punctuation">.</span><span data-token-type="function">Find</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;aXa&quot;</span><span data-token-type="punctuation">)</span>       <span data-token-type="comment">// 0, and next becomes null</span></span>
+<span data-line>R<span data-token-type="punctuation">.</span><span data-token-type="function">Find</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;aXa&quot;</span><span data-token-type="punctuation">)</span>       <span data-token-type="comment">// 1 again</span></span></code></pre></figure></div>
+<div class="el-p"><p>The reference says <code>Start</code> wins when given. To restart early, set <code>R.next = 1</code><br/>
+or search a different text.</p></div>
+<div class="el-p"><p><code>Start</code> and <code>End</code>, for text positions counted from 1:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Argument</th><th>Meaning</th><th></th></tr></thead><tbody><tr><td><code>Start</code> negative</td><td>That many bytes back from the end</td><td>measured: <code>-2</code> on <code>abcabc</code> finds the <code>b</code> at 5 and not the <code>a</code> at 4</td></tr><tr><td><code>Start=0</code></td><td>The end of the text. Only an empty match fits there</td><td>measured: <code>$</code> gives 4 on <code>abc</code>, <code>c</code> gives 0</td></tr><tr><td><code>End</code></td><td>A match must start before <code>End</code>. It may run past it. An empty match may start exactly at <code>End</code></td><td>measured: <code>abc</code> in <code>abcabc</code> with <code>End=2</code> is found at 1; in <code>xabc</code> with <code>End=2</code> it is not found, with <code>End=3</code> it is; <code>(?=b)</code> in <code>ab</code> is found at 2 with <code>End=2</code> and not with <code>End=1</code></td></tr><tr><td><code>End=0</code></td><td>No limit</td><td></td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>Find_char</code> counts characters instead of bytes, and only changes anything for<br/>
+a text with multi-byte characters: <code>x</code> in <code>éx</code> is at 3 for <code>Find</code> and 2 for<br/>
+<code>Find_char</code> (measured).</p></div>
+<div class="el-p"><p>An empty match does not loop: <code>regex(&quot;a*&quot;,&quot;g&quot;)</code> on <code>b</code> returns 1, then 2, then<br/>
+0 (measured).</p></div>
+<div class="el-h3"><h3 id="replace" data-heading="Replace"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Replace<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#replace" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>regex_replace</code>. Without <code>g</code> it replaces the first match; with <code>g</code> it loops.</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>It never reads <code>next</code>.</strong> A <code>g</code> Replace starts at <code>Start</code>, every time.</li>
+<li><span class="list-bullet"></span>With <code>g</code> it writes nothing on the datum (measured with every field set<br/>
+beforehand).</li>
+<li><span class="list-bullet"></span>Without <code>g</code> it writes <code>text</code> = <strong>the result</strong>, <code>index</code> = where the match<br/>
+was, and <code>next</code> = the position just past the inserted replacement in the<br/>
+result. It leaves <code>match</code> and <code>group</code> as they were (measured).</li>
+<li><span class="list-bullet"></span><code>Replace_char</code> writes <code>index</code> and <code>next</code> <strong>in bytes</strong>, like <code>Replace</code><br/>
+(measured: replacing the <code>x</code> in <code>éxé</code> gives <code>index</code> 3).</li>
+<li><span class="list-bullet"></span>When nothing matches it returns the text it was given.</li>
+</ul></div>
+<div class="el-p"><p>A text replacement is scanned for <code>$</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>In the replacement</th><th>Becomes</th><th></th></tr></thead><tbody><tr><td><code>$1</code>..<code>$9</code></td><td>That group, or nothing if it did not match</td><td>measured</td></tr><tr><td><code>$0</code> or <code>$&amp;</code></td><td>The whole match</td><td>measured</td></tr><tr><td><code>$`</code></td><td>Everything before the match</td><td>measured</td></tr><tr><td><code>$'</code></td><td>Everything after the match</td><td>measured</td></tr><tr><td><code>$$</code></td><td><code>$</code></td><td>measured</td></tr><tr><td><code>$</code> at the very end</td><td><code>$</code></td><td>measured</td></tr><tr><td><code>$</code> then any other character</td><td><strong>That character, without the <code>$</code></strong>. <code>$x</code> becomes <code>x</code></td><td>measured</td></tr><tr><td><code>$10</code></td><td>Group 1, then <code>0</code></td><td>measured</td></tr><tr><td><code>\1</code></td><td>Unchanged, <code>\1</code></td><td>measured</td></tr></tbody></table></div></div>
+<div class="el-p"><p>A replacement that is neither text nor a proc is turned into text first: <code>7</code><br/>
+gives <code>7</code>, null gives an empty string (measured).</p></div>
+<div class="el-p"><p>A proc replacement is called once per match with the match as its first<br/>
+argument and the groups after it. Trailing groups that did not match are not<br/>
+passed: with three groups in the pattern the proc gets 4 arguments when the<br/>
+last group matched and 2 when only the first did (measured). A group in the<br/>
+middle that did not match arrives as null, and an empty group arrives as <code>&quot;&quot;</code><br/>
+here, where <code>Find</code> would store null (measured). Whatever the proc returns is<br/>
+turned into text: null gives an empty string, <code>42</code> gives <code>42</code> (measured). The<br/>
+proc runs with the caller’s <code>usr</code> (read, not run).</p></div>
+<div class="el-p"><p><strong>After a match that ends at the end of the text, the loop stops</strong>, so the<br/>
+empty match other engines find there is skipped:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Call</th><th>BYOND</th><th>PCRE2</th></tr></thead><tbody><tr><td><code>regex(&quot;a*&quot;,&quot;g&quot;).Replace(&quot;baaa&quot;,&quot;-&quot;)</code></td><td><code>-b-</code></td><td><code>-b--</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>An empty match moves the search on by one byte, even in a multi-byte text.</strong><br/>
+The next attempt then starts in the middle of a character:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Call</th><th>BYOND</th><th>PCRE2</th></tr></thead><tbody><tr><td><code>regex(&quot;x*&quot;,&quot;g&quot;).Replace(&quot;é&quot;,&quot;-&quot;)</code></td><td><code>-Ã-©-</code></td><td><code>-é-</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Both measured. The <code>é</code> is cut into its two bytes, <code>C3</code> and <code>A9</code>, with a <code>-</code><br/>
+between them. BYOND then stores each stray byte as a character of its own, so<br/>
+the result is 7 bytes long and the <code>é</code> is gone.</p></div>
+<div class="el-h3"><h3 id="splittext" data-heading="splittext"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>splittext<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#splittext" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p><code>regex_split</code>. The pieces between matches go in the list. An empty match at<br/>
+the current position is skipped, so <code>splittext(&quot;abc&quot;, regex(&quot;x*&quot;))</code> gives<br/>
+<code>a</code>, <code>b</code>, <code>c</code> and an empty string (measured).</p></div>
+<div class="el-p"><p>Capturing groups are always spliced into the result, between the pieces. A<br/>
+group that did not take part becomes null: <code>splittext(&quot;a,b&quot;, regex(&quot;(x)?,&quot;))</code><br/>
+gives <code>a</code>, null, <code>b</code> (measured). With the fifth argument (include delimiters)<br/>
+set, the whole match is added in front of the groups.</p></div>
+<div class="el-p"><p><strong>Each group’s text runs from the group’s start to the end of the whole<br/>
+match</strong>, not to the group’s own end:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="dm" data-theme="github-light github-dark"><code data-language="dm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="function">splittext</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;xAByz&quot;</span><span data-token-type="punctuation">,</span> <span data-token-type="important">regex</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;(A)(B)&quot;</span><span data-token-type="punctuation">))</span>   <span data-token-type="comment">// &quot;x&quot;, &quot;AB&quot;, &quot;B&quot;, &quot;yz&quot;</span></span></code></pre></figure></div>
+<div class="el-p"><p>Measured. Group 1 should be <code>A</code>. The code reads every group’s end from the<br/>
+whole match’s slot.</p></div>
+<div class="el-h2"><h2 id="differences-from-pcre2" data-heading="Differences from PCRE2"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Differences from PCRE2<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#differences-from-pcre2" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>BYOND column measured on 516.1687, PCRE2 column from <code>pcre2test</code> 10.49 with<br/>
+default options, plus <code>m</code> and <code>i</code> where the row has them and UTF mode for the<br/>
+one row with non-ASCII text.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Pattern</th><th>Text</th><th>BYOND</th><th>PCRE2</th></tr></thead><tbody><tr><td><code>(a\|ab)+c</code></td><td><code>abc</code></td><td>no match</td><td><code>abc</code></td></tr><tr><td><code>(a)*ab</code></td><td><code>ab</code></td><td>group 1 = <code>a</code></td><td>group 1 unset</td></tr><tr><td><code>(a?)*</code></td><td>-</td><td>compile error</td><td>compiles</td></tr><tr><td><code>a++</code></td><td>-</td><td>compile error</td><td>possessive repeat</td></tr><tr><td><code>^a{300}$</code></td><td>254 <code>a</code>s</td><td>match</td><td>no match</td></tr><tr><td><code>\s</code></td><td>newline</td><td>no match</td><td>match</td></tr><tr><td><code>\D</code></td><td>newline</td><td>no match</td><td>match</td></tr><tr><td><code>[^a]</code> with <code>m</code></td><td>newline</td><td>no match</td><td>match</td></tr><tr><td><code>a$</code></td><td><code>a</code> + newline</td><td>no match</td><td>match</td></tr><tr><td><code>a\Z</code></td><td><code>a</code> + newline</td><td>no match</td><td>match</td></tr><tr><td><code>(a)?\1b</code></td><td><code>b</code></td><td>match</td><td>no match</td></tr><tr><td><code>[[:digit:]]+</code></td><td><code>7</code></td><td>no match</td><td>match</td></tr><tr><td><code>(?&lt;=a\|b)c</code></td><td><code>ac</code></td><td>compile error</td><td>match</td></tr><tr><td><code>(?&lt;=a{2})c</code></td><td><code>aac</code></td><td>compile error</td><td>match</td></tr><tr><td><code>\n\b-</code> with <code>m</code></td><td>newline + <code>-</code></td><td>match</td><td>no match</td></tr><tr><td><code>[A-z]</code> with <code>i</code></td><td><code>_</code></td><td>no match</td><td>match</td></tr><tr><td><code>(a*)b</code></td><td><code>b</code></td><td>group 1 null</td><td>group 1 empty</td></tr><tr><td><code>a{}</code></td><td><code>aaa</code></td><td>empty match</td><td>no match (literal braces)</td></tr><tr><td><code>a{x</code></td><td><code>a{x</code></td><td>compile error</td><td>match (literal brace)</td></tr><tr><td><code>(?&lt;n>a)(?i)B</code></td><td><code>ab</code></td><td>compile error</td><td>match</td></tr><tr><td>Ten capturing groups</td><td>-</td><td>compile error</td><td>fine</td></tr><tr><td>50 <code>(?:a)</code> in a row</td><td>50 <code>a</code>s</td><td>no match</td><td>match</td></tr><tr><td><code>x*Σ</code> with <code>i</code></td><td><code>σ</code></td><td>no match</td><td>match</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The <code>\n\b-</code> row: under <code>m</code>, <code>\b</code> succeeds whenever the character before or<br/>
+after the position is a line break, and <code>\B</code> fails there.</p></div>
+<div class="el-p"><p>Missing entirely: named groups, inline flags, atomic groups and possessive<br/>
+repeats, comments, conditionals, recursion, <code>\K</code>, <code>\G</code>, <code>\R</code>, <code>\h</code>, <code>\v</code>,<br/>
+<code>\p{...}</code>, POSIX classes, <code>\Q...\E</code>, a dot-matches-newline mode, an extended<br/>
+(ignore whitespace) mode, octal escapes, <code>\z</code>, and groups past 9.</p></div>
+<div class="el-p"><p>Same as PCRE2 with default options: <code>\w</code>, <code>\d</code> and <code>\b</code> are ASCII only, so<br/>
+<code>\w</code> does not match <code>é</code> in either.</p></div>
+<div class="el-h2"><h2 id="running-byond-patterns-on-another-engine" data-heading="Running BYOND patterns on another engine"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Running BYOND patterns on another engine<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#running-byond-patterns-on-another-engine" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>No existing engine takes every valid BYOND pattern and gives BYOND’s answers.<br/>
+BYOND is not a subset of anything: other engines reject some of its syntax<br/>
+(<code>\l</code>, <code>\L</code>, a backslash before an arbitrary letter), and give a different<br/>
+answer for syntax they share (the tables above). A pattern has to be rewritten<br/>
+first.</p></div>
+<div class="el-p"><p>PCRE2 can express nearly all of it. Each row was run in <code>pcre2test</code> 10.49 and<br/>
+gives BYOND’s measured answer:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>BYOND</th><th>For PCRE2</th><th>Checked with</th></tr></thead><tbody><tr><td><code>(X)+</code>, <code>(X)*</code>, <code>(X){n,m}</code> on a group</td><td><code>(?:(?>(X)))+</code>: an atomic group around each pass, so a finished pass cannot be re-entered</td><td><code>(a\|ab)+c</code> on <code>abc</code>: no match. <code>(a\|ab)*c</code>: <code>c</code>. <code>(ab\|a)+c</code>: <code>abc</code>. <code>(a+b?)+c</code> on <code>aabac</code>: group 1 = <code>a</code></td></tr><tr><td>A backreference to a group that has not matched</td><td>Compile option <code>PCRE2_MATCH_UNSET_BACKREF</code></td><td><code>(a)?\1b</code> matches <code>b</code></td></tr><tr><td><code>\s</code></td><td><code>[\x01-\x09\x0B\x0C\x0E-\x20]</code></td><td>Does not match a newline</td></tr><tr><td><code>\Z</code>, and <code>$</code> without <code>m</code></td><td><code>\z</code>, or compile option <code>PCRE2_DOLLAR_ENDONLY</code> for <code>$</code></td><td><code>a\z</code> does not match <code>a</code> + newline</td></tr><tr><td><code>{,m}</code></td><td>Unchanged</td><td><code>a{,2}</code> on <code>aaa</code> gives <code>aa</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Not run, but they follow from <a href="#pattern-syntax" class="internal internal-link alias">Pattern syntax</a>:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>\l</code> becomes <code>[A-Za-z]</code>. <code>\L</code>, <code>\D</code> and <code>\W</code> become the negated class with<br/>
+<code>\n\r</code> added, for example <code>[^A-Za-z\n\r]</code>. PCRE2 rejects <code>\l</code> and <code>\L</code> as<br/>
+written (error 137) and rejects a backslash before a letter it does not know,<br/>
+such as <code>\q</code> (error 103).</li>
+<li><span class="list-bullet"></span><code>.</code> and line breaks under <code>m</code>: <code>PCRE2_NEWLINE_ANYCRLF</code> makes <code>\r</code> a line<br/>
+break as well as <code>\n</code>.</li>
+<li><span class="list-bullet"></span><code>\uNNNN</code>: <code>PCRE2_EXTRA_ALT_BSUX</code>.</li>
+<li><span class="list-bullet"></span>A <code>-</code> in front of a class escape inside brackets, as in <code>[?-\s]</code>, is a<br/>
+literal <code>-</code> in BYOND and an error in PCRE2. Write it <code>\-</code>.</li>
+<li><span class="list-bullet"></span><code>{n}</code> above 254 becomes <code>{254,}</code>, and <code>{}</code> becomes <code>{0}</code>.</li>
+</ul></div>
+<div class="el-p"><p>What a rewrite cannot copy: group contents left over from a dropped pass<br/>
+(<a href="#captures" class="internal internal-link alias">Captures</a>), <a href="#the-recursion-limit" class="internal internal-link alias">The recursion limit</a>, the <code>i</code> flag missing a non-ASCII<br/>
+letter after a repeat, and the crashes under <a href="#hazards" class="internal internal-link alias">Hazards</a>.</p></div>
+<div class="el-p"><p>JavaScript’s engine starts closer than PCRE2 does. Run in Node 24.22.3: <code>a$</code><br/>
+does not match <code>a</code> + newline, <code>(a)?\1b</code> matches <code>b</code>, <code>[?-\s]</code> matches <code>-</code>, and<br/>
+<code>^</code> under <code>m</code> matches after a <code>\r</code>. It still matches a newline with <code>\s</code>. Its<br/>
+trap is that it accepts <code>\l</code>, <code>\L</code>, <code>\A</code> and <code>\Z</code> and reads them as the plain<br/>
+letters <code>l</code>, <code>L</code>, <code>A</code>, <code>Z</code>, so a pattern using them compiles and matches the<br/>
+wrong thing.</p></div>
+<div class="el-p"><p>OpenDream runs BYOND patterns on .NET’s engine. Its<br/>
+<code>OpenDreamRuntime/Objects/Types/DreamObjectRegex.cs</code> (checkout read<br/>
+2026-11-23) rewrites <code>\l</code>, <code>\L</code> and <code>\_</code>, reads the flags <code>i</code>, <code>m</code> and <code>g</code>,<br/>
+and passes everything else through, so every other difference on this page<br/>
+shows up there as .NET’s answer.</p></div>
+<div class="el-h3"><h3 id="fancy-regex" data-heading="fancy-regex"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>fancy-regex<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#fancy-regex" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>The Rust crate <code>fancy-regex</code> adds lookaround, backreferences, atomic groups and conditionals on<br/>
+top of Rust’s <code>regex</code> crate, so it has every feature the SS13 code below uses. Rows below were<br/>
+run on <code>fancy-regex</code> 0.20.2 (<code>regex-syntax</code> 0.8.12) on Windows x64, with the BYOND answers from<br/>
+the sections above.</p></div>
+<div class="el-p"><p>Given a BYOND pattern as written, it compiles most of them and answers differently without an<br/>
+error:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>BYOND pattern</th><th>BYOND</th><th>fancy-regex as written</th></tr></thead><tbody><tr><td><code>\&lt;b\></code> on <code>&lt;b></code></td><td><code>&lt;b></code>, the escapes are literal</td><td><code>b</code>: <code>\&lt;</code> and <code>\></code> are word start and word end</td></tr><tr><td><code>\h</code></td><td>A literal <code>h</code></td><td>A hex digit</td></tr><tr><td><code>a\Z</code> on <code>a</code> + newline</td><td>No match</td><td><code>a</code>: <code>\Z</code> also matches before a final newline</td></tr><tr><td><code>\d</code> on <code>٣</code> (U+0663), <code>\w</code> on <code>é</code></td><td>No match</td><td>Match: the classes are Unicode by default</td></tr><tr><td><code>a\b</code> on <code>aé</code></td><td>Match</td><td>No match: <code>\b</code> is Unicode by default</td></tr><tr><td><code>\s</code> or <code>\D</code> on a newline</td><td>No match</td><td>Match</td></tr><tr><td><code>[^a]</code> with <code>m</code> on a newline</td><td>No match</td><td>Match</td></tr><tr><td><code>.</code> on <code>\r</code></td><td>No match</td><td>Match</td></tr><tr><td><code>^b</code> with <code>m</code> on <code>a\rb</code></td><td>Position 3</td><td>No match</td></tr><tr><td><code>[[:digit:]]+</code> on <code>7</code></td><td>No match</td><td><code>7</code>: a POSIX class</td></tr><tr><td><code>(a\|ab)+c</code> on <code>abc</code></td><td>No match</td><td><code>abc</code></td></tr><tr><td><code>(a)?\1b</code> on <code>b</code></td><td><code>b</code></td><td>No match</td></tr><tr><td><code>[\b]</code> on <code>b</code></td><td><code>b</code></td><td>No match</td></tr></tbody></table></div></div>
+<div class="el-p"><p>These fail to compile as written: <code>\l</code>, <code>\L</code> and <code>\q</code> (<code>Invalid escape</code>), <code>[?-\s]</code>, and<br/>
+<code>\U0000e9</code> (<code>Invalid hex escape</code>, because its <code>\U</code> takes 8 hex digits).</p></div>
+<div class="el-p"><p>These already give BYOND’s answer: <code>$</code> without <code>m</code> (end of text only), <code>\uNNNN</code>, <code>\xNN</code>, lazy<br/>
+repeats, <code>{,m}</code>, <code>(?&lt;=é)x</code> and <code>(?&lt;=.)x</code> on <code>éx</code>, a backslash before punctuation (<code>\/</code>, <code>\'</code>,<br/>
+<code>\-</code>, <code>\@</code>, <code>\_</code>, <code>\&quot;</code>, <code>\#</code>, <code>\%</code>, <code>\,</code>, <code>\=</code>, <code>\:</code>, <code>\!</code>), and <code>i</code> on <code>É</code>/<code>é</code> and <code>Σ</code>/<code>σ</code>.</p></div>
+<div class="el-p"><p>Each of these rewrites was run and gives BYOND’s measured answer:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>BYOND</th><th>For fancy-regex</th><th>Checked with</th></tr></thead><tbody><tr><td><code>(X)+</code>, <code>(X)*</code>, <code>(X){n,m}</code> on a group</td><td><code>(?:(?>(X)))+</code>, the same atomic group as for PCRE2</td><td><code>(a\|ab)+c</code> on <code>abc</code>: no match. <code>(a\|ab)*c</code>: <code>c</code> at position 3. <code>(ab\|a)+c</code>: <code>abc</code></td></tr><tr><td><code>\1</code>..<code>\9</code></td><td><code>(?(1)\1)</code>: only compare when the group has matched</td><td><code>(a)?\1b</code> matches <code>b</code></td></tr><tr><td><code>\Z</code></td><td><code>\z</code></td><td><code>a\z</code> does not match <code>a</code> + newline</td></tr><tr><td><code>.</code>, and <code>^</code> <code>$</code> with <code>m</code></td><td>Builder option <code>crlf(true)</code></td><td><code>.</code> does not match <code>\r</code>. <code>^b</code> with <code>m</code> finds the <code>b</code> in <code>a\rb</code></td></tr><tr><td><code>\UNNNNNN</code></td><td><code>\x{NNNNNN}</code></td><td><code>\x{e9}</code> matches <code>é</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Not run, but they follow from <a href="#pattern-syntax" class="internal internal-link alias">Pattern syntax</a>:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>\d</code>, <code>\w</code> and <code>\l</code> become <code>[0-9]</code>, <code>[0-9A-Za-z_]</code> and <code>[A-Za-z]</code>. <code>\s</code> becomes the class in<br/>
+the PCRE2 table. <code>\D</code>, <code>\W</code>, <code>\L</code> and <code>\S</code> become the negated class with <code>\n\r</code> added.</li>
+<li><span class="list-bullet"></span><code>\b</code> and <code>\B</code> become a lookaround on the ASCII word class, for example<br/>
+<code>(?:(?&lt;=[0-9A-Za-z_])(?![0-9A-Za-z_])|(?&lt;![0-9A-Za-z_])(?=[0-9A-Za-z_]))</code> for <code>\b</code>.</li>
+<li><span class="list-bullet"></span>A backslash before a letter BYOND does not know becomes that letter, so <code>\h</code> becomes <code>h</code>. A<br/>
+backslash before <code>&lt;</code> or <code>></code> stays, since BYOND reads it as the literal character either way.</li>
+<li><span class="list-bullet"></span>Inside a class, <code>[</code> gets a backslash, <code>\b</code> becomes <code>b</code>, and a <code>-</code> in front of a class escape<br/>
+becomes <code>\-</code>.</li>
+<li><span class="list-bullet"></span>Under <code>m</code>, <code>[^...]</code> gets <code>\n\r</code> added.</li>
+</ul></div>
+<div class="el-p"><p>The class rewrites cannot be avoided by turning Unicode off. Inside a pattern, <code>(?-u:\b)</code> is<br/>
+refused with <code>Changing Unicode mode inline is not supported</code>. For the whole pattern, the builder<br/>
+option <code>unicode_mode(false)</code> makes <code>.</code> and <code>\D</code> fail to compile against a <code>&amp;str</code>.</p></div>
+<div class="el-p"><p>A pattern that uses none of the added features runs on the <code>regex</code> crate, which does not<br/>
+backtrack. Lookaround, backreferences, atomic groups and conditionals put the whole pattern on<br/>
+<code>fancy-regex</code>’s own backtracking matcher instead. So the <code>\b</code> and repeated-group rewrites move a<br/>
+pattern onto the slower matcher. How much slower was not measured.</p></div>
+<div class="el-p"><p>After 1,000,000 backtracking steps a search returns <code>Error::BacktrackLimitExceeded</code> (builder<br/>
+option <code>backtrack_limit</code>). <code>(?:(?>(a|aa)))*(a?){25}\1b</code> against 40 <code>a</code>s hits it. <code>(a+)+b</code><br/>
+against 28 <code>a</code>s and <code>(.+)+x</code> against 30 return no match without hitting it. BYOND has no such<br/>
+error: it reports no match, or does not return (<a href="#the-recursion-limit" class="internal internal-link alias">The recursion limit</a>).</p></div>
+<div class="el-p"><p>What a rewrite does not copy:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><code>(a)*ab</code> on <code>ab</code> leaves group 1 unset, where BYOND gives <code>a</code> (<a href="#captures" class="internal internal-link alias">Captures</a>).</li>
+<li><span class="list-bullet"></span><a href="#the-recursion-limit" class="internal internal-link alias">The recursion limit</a>, so a pattern that never matches in BYOND can match here.</li>
+<li><span class="list-bullet"></span><code>\n\b-</code> with <code>m</code> on newline + <code>-</code> does not match. <code>[A-z]</code> with <code>i</code> matches <code>_</code>. <code>x*Σ</code> with <code>i</code><br/>
+matches <code>σ</code>.</li>
+<li><span class="list-bullet"></span>Patterns BYOND refuses compile: <code>(a?)*</code>, <code>a++</code> (a possessive repeat), ten capturing groups,<br/>
+<code>(?&lt;=a|b)c</code>. <code>a{x</code> is literal text, and <code>a{}</code> does not match <code>aaa</code>.</li>
+</ul></div>
+<div class="el-p"><p>Compared with PCRE2, the two need about the same set of rewrites. PCRE2’s <code>\d</code>, <code>\w</code> and <code>\b</code><br/>
+are ASCII with default options, so it needs no <code>\b</code> lookaround, and an unset backreference is a<br/>
+compile option there. <code>fancy-regex</code> gives BYOND’s <code>$</code> and <code>\uNNNN</code> with no option, and is pure<br/>
+Rust. Both read <code>\h</code> as something else: PCRE2 as horizontal whitespace (ripgrep 16.0.0 <code>-P</code><br/>
+matched a tab). PCRE2 reads <code>\&lt;</code> as <code>&lt;</code> (<code>\&lt;b\></code> matched <code>&lt;b></code> in the same ripgrep). ripgrep’s<br/>
+<code>-P</code> turns on Unicode <code>\b</code>, so <code>a\b</code> did not match <code>aé</code> there, and it does not show PCRE2’s<br/>
+default for <code>\b</code>.</p></div>
+<div class="el-h2"><h2 id="what-ss13-code-uses" data-heading="What SS13 code uses"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What SS13 code uses<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-ss13-code-uses" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Counted 2026-11-23 over every <code>.dm</code> file in three codebases: tgstation<br/>
+<code>6047e508640</code>, Monkestation <code>d5ea213efa0</code>, Paradise <code>bdcb76cb33</code>.</p></div>
+<div class="el-p"><p>288 <code>regex(...)</code> calls. 244 pass a plain string, 20 a string with an embedded<br/>
+expression, and 24 something built at run time. The first two kinds give 155<br/>
+distinct patterns (an embedded expression counted as a fixed word). The 24<br/>
+run-time ones are not in the figures below.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Used</th><th>Patterns out of 155</th></tr></thead><tbody><tr><td>Flag <code>g</code></td><td>88</td></tr><tr><td><code>a\|b</code></td><td>36</td></tr><tr><td><code>$</code></td><td>26</td></tr><tr><td>Flag <code>i</code></td><td>26</td></tr><tr><td><code>\d</code> or <code>\w</code></td><td>24</td></tr><tr><td><code>^</code></td><td>24</td></tr><tr><td><code>[^...]</code></td><td>24</td></tr><tr><td><code>.</code></td><td>22</td></tr><tr><td><code>\s</code> or <code>\S</code></td><td>20</td></tr><tr><td><code>\b</code> or <code>\B</code></td><td>14</td></tr><tr><td><code>{n,m}</code></td><td>11</td></tr><tr><td>A lazy repeat</td><td>10</td></tr><tr><td>Flag <code>m</code></td><td>8</td></tr><tr><td>Lookahead</td><td>6</td></tr><tr><td><code>\D</code> or <code>\W</code></td><td>5</td></tr><tr><td>A repeated group</td><td>5</td></tr><tr><td><code>\l</code> or <code>\L</code></td><td>3</td></tr><tr><td><code>\x</code> or <code>\u</code></td><td>3</td></tr><tr><td>Lookbehind</td><td>3</td></tr><tr><td><code>\A</code> or <code>\Z</code></td><td>2</td></tr><tr><td>A backreference</td><td>1</td></tr></tbody></table></div></div>
+<div class="el-p"><p>Not used at all: a count above 254, <code>{,m}</code>, <code>{}</code>, a <code>[^...]</code> together with<br/>
+<code>m</code>, a non-ASCII character in a class, a POSIX class name.</p></div>
+<div class="el-p"><p>The five repeated groups are <code>(com|org|net|mil|edu)+</code>, <code>([0-9]|[a-f]){6}</code>,<br/>
+<code>(#[0-9a-fA-F]{6})+</code> and <code>(-){3,}</code> twice. In none of them is one alternative<br/>
+the beginning of another, so <a href="#repeats" class="internal internal-link alias">Repeats</a> changes no answer in this code.</p></div>
+<div class="el-p"><p>Which engines compile the 155 as written:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Engine</th><th>Rejects</th><th>Which</th></tr></thead><tbody><tr><td>PCRE2, through ripgrep 16.0.0 <code>-P</code></td><td>5</td><td>The 3 with <code>\l</code> or <code>\L</code>, <code>[^zhrgbmna.!?-\s]</code>, and <code>([^ -耀]+)</code></td></tr><tr><td>Python 3.13 <code>re</code></td><td>4</td><td>The same without the <code>\u</code> one</td></tr><tr><td>JavaScript, Node 24.22.3</td><td>0</td><td>It misreads the 5 that use <code>\l</code>, <code>\L</code>, <code>\A</code> or <code>\Z</code></td></tr><tr><td>Rust <code>regex</code> crate, through ripgrep 16.0.0</td><td>19</td><td>The 10 with lookahead, lookbehind or a backreference, the <code>\l</code> ones, and classes holding an unescaped <code>[</code>. ripgrep also refuses a pattern that can match a newline, which is its own rule and not the crate’s</td></tr></tbody></table></div></div>
+<div class="el-p"><p>With <code>\l</code> and <code>\L</code> rewritten, PCRE2 rejects 2 and Python 1.</p></div>
+<div class="el-p"><p>So an engine without lookahead, lookbehind and backreferences (Rust’s <code>regex</code><br/>
+crate, RE2, Go) cannot run this code. PCRE2 can, with <code>\l</code>, <code>\L</code> and the one<br/>
+<code>[?-\s]</code> rewritten, <code>\Z</code> turned into <code>\z</code>, and the four options named above.<br/>
+<code>fancy-regex</code> has the features too, with the rewrites in <a href="#fancy-regex" class="internal internal-link alias">fancy-regex</a>. The 155 were not<br/>
+compiled with it.<br/>
+Rewriting <code>\s</code>, <code>\D</code> and <code>\W</code> to skip line breaks touches 25 patterns and only<br/>
+changes an answer when the searched text has a line break in it.</p></div>
+<div class="el-p"><p>This says which patterns compile, not that they return the same match on game<br/>
+text: no pattern was run against real input in both engines.</p></div>
+<div class="el-h2"><h2 id="hazards" data-heading="Hazards"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Hazards<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#hazards" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-h3"><h3 id="using-a-regex-inside-its-own-replacement-proc-crashes" data-heading="Using a regex inside its own replacement proc crashes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Using a regex inside its own replacement proc crashes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#using-a-regex-inside-its-own-replacement-proc-crashes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="dm" data-theme="github-light github-dark"><code data-language="dm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="keyword">var</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">regex</span><span data-token-type="punctuation">/</span>shared <span data-token-type="operator">=</span> <span data-token-type="important">regex</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;(b+)&quot;</span><span data-token-type="punctuation">,</span> <span data-token-type="string">&quot;g&quot;</span><span data-token-type="punctuation">)</span></span>
+<span data-line> </span>
+<span data-line><span data-token-type="punctuation">/</span><span data-token-type="keyword">proc</span><span data-token-type="punctuation">/</span><span data-token-type="function">reenter</span><span data-token-type="punctuation">(</span>match<span data-token-type="punctuation">,</span> g1<span data-token-type="punctuation">)</span></span>
+<span data-line>	shared<span data-token-type="punctuation">.</span><span data-token-type="function">Find</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;some other text with bb in it&quot;</span><span data-token-type="punctuation">)</span></span>
+<span data-line>	<span data-token-type="keyword">return</span> <span data-token-type="string">&quot;&lt;</span><span data-token-type="punctuation">[</span>match<span data-token-type="punctuation">]</span><span data-token-type="string">>&quot;</span></span>
+<span data-line> </span>
+<span data-line><span data-token-type="comment">// shared.Replace(&quot;abbcbd&quot;, /proc/reenter)</span></span></code></pre></figure></div>
+<div class="el-p"><p>This kills the server on Windows (segmentation fault) and on Linux<br/>
+(<code>BUG: Crashing due to an illegal operation!</code> inside <code>/regex/proc/Replace</code>),<br/>
+measured on 516.1687.</p></div>
+<div class="el-p"><p>From reading <code>regex_replace</code>: where the current match starts and ends is kept<br/>
+in the compiled program on the datum. The proc’s <code>Find</code> overwrites those with<br/>
+pointers into a different text, and when the proc returns, <code>Replace</code> copies<br/>
+”the text between the last match and this one” using them. <code>Replace</code> and<br/>
+<code>splittext</code> on the same datum write the same slots, so they should crash the<br/>
+same way; only <code>Find</code> was run.</p></div>
+<div class="el-p"><p>Searching with a copy inside the proc works: with<br/>
+<code>var/regex/mine = regex(shared)</code> and <code>mine.Find(...)</code> in the proc, the same<br/>
+call returns <code>a&lt;bb>c&lt;b>d</code> (measured).</p></div>
+<div class="el-h3"><h3 id="a-copy-depends-on-the-original-staying-alive" data-heading="A copy depends on the original staying alive"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>A copy depends on the original staying alive<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#a-copy-depends-on-the-original-staying-alive" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="dm" data-theme="github-light github-dark"><code data-language="dm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="keyword">var</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">regex</span><span data-token-type="punctuation">/</span>A <span data-token-type="operator">=</span> <span data-token-type="important">regex</span><span data-token-type="punctuation">(</span><span data-token-type="string">@&quot;x*foo&quot;</span><span data-token-type="punctuation">)</span></span>
+<span data-line><span data-token-type="keyword">var</span><span data-token-type="punctuation">/</span><span data-token-type="typepath">regex</span><span data-token-type="punctuation">/</span>B <span data-token-type="operator">=</span> <span data-token-type="important">regex</span><span data-token-type="punctuation">(</span>A<span data-token-type="punctuation">)</span></span>
+<span data-line>B<span data-token-type="punctuation">.</span><span data-token-type="function">Find</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;foo&quot;</span><span data-token-type="punctuation">)</span>    <span data-token-type="comment">// 1</span></span>
+<span data-line><span data-token-type="keyword">del</span><span data-token-type="punctuation">(</span>A<span data-token-type="punctuation">)</span>           <span data-token-type="comment">// or just A = null</span></span>
+<span data-line><span data-token-type="comment">// ... the freed memory gets reused, here by 4,000 other regexes ...</span></span>
+<span data-line>B<span data-token-type="punctuation">.</span><span data-token-type="function">Find</span><span data-token-type="punctuation">(</span><span data-token-type="string">&quot;foo&quot;</span><span data-token-type="punctuation">)</span>    <span data-token-type="comment">// 0</span></span></code></pre></figure></div>
+<div class="el-p"><p>Measured on both platforms, for <code>del(A)</code> and for dropping the last reference.</p></div>
+<div class="el-p"><p>From reading <code>regex_new</code>: the copy is a <code>memcpy</code> of the original’s block. The<br/>
+must-contain string’s address in the header still points into the original<br/>
+block. Once that block is freed and reused, the copy checks the text for<br/>
+whatever bytes are there now, finds them missing, and reports no match without<br/>
+trying. Reading freed memory can also crash; that was not seen.</p></div>
+<div class="el-p"><p>Only a pattern that has a must-contain string is affected: one top-level<br/>
+alternative whose first item is a repeat (see <a href="#start-positions" class="internal internal-link alias">Start positions</a>).<br/>
+<code>(b+)</code> has none, <code>x*foo</code> and <code>.*foo</code> do.</p></div>
+<div class="el-h3"><h3 id="the-rest-in-order-of-how-likely-they-are-to-bite" data-heading="The rest, in order of how likely they are to bite"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The rest, in order of how likely they are to bite<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-rest-in-order-of-how-likely-they-are-to-bite" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-ol"><ol>
+<li>A repeated group cannot re-pick an alternative: <a href="#repeats" class="internal internal-link alias">Repeats</a>.</li>
+<li><code>\s</code>, <code>\D</code>, <code>\W</code>, <code>\L</code>, <code>.</code> and (under <code>m</code>) <code>[^...]</code> all skip line breaks.</li>
+<li>A <code>g</code> regex resumes from <code>next</code> even when <code>Start</code> is given: <a href="#find" class="internal internal-link alias">Find</a>.</li>
+<li><code>match</code>, <code>index</code> and <code>group</code> are stale after a failed <code>Find</code>.</li>
+<li>Group contents can come from a dropped pass: <a href="#captures" class="internal internal-link alias">Captures</a>.</li>
+<li><code>splittext</code> group text is too long: <a href="#splittext" class="internal internal-link alias">splittext</a>.</li>
+<li>A <code>g</code> Replace with a pattern that can match empty breaks multi-byte text.</li>
+<li>A pattern with about 50 groups or 100 repeats in a row never matches, or<br/>
+never returns: <a href="#the-recursion-limit" class="internal internal-link alias">The recursion limit</a>.</li>
+<li><code>{n}</code> above 254 loses its upper limit.</li>
+<li><code>regex(pattern)</code> in a loop recompiles every time.</li>
+</ol></div>
+<div class="el-h2"><h2 id="not-checked" data-heading="Not checked"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Not checked<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#not-checked" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Older builds.</strong> Everything is 516.1687. The functions were not looked for<br/>
+on 516.1669 or any other build.</li>
+<li><span class="list-bullet"></span><strong>A possible write past the compiled program.</strong> For <code>\uNNNN</code> or <code>\xNN</code> at<br/>
+0x80 or above followed by a repeat, the counting pass decides between the<br/>
+short one-character form and the longer opcode 23 form by reading a byte of<br/>
+the compiler’s own stack frame that nothing wrote. If it guesses short and<br/>
+the writing pass goes long, the program is 6 bytes longer than the block<br/>
+sized for it, with 2 spare. Read in the Windows decompilation only. A world<br/>
+that compiled <code>é*</code> repeated 1 to 1,000 times, searched with each, and<br/>
+then built 2,000 more ran clean on both platforms, which does not rule it<br/>
+out.</li>
+<li><span class="list-bullet"></span><strong><code>Regex::Match</code></strong> and the rest of the exported class, beyond reading that it<br/>
+resumes after the last match by itself. Dream Maker’s use of it was not<br/>
+traced.</li>
+<li><span class="list-bullet"></span><strong><code>Replace</code> or <code>splittext</code> on a regex from inside its own replacement<br/>
+proc.</strong> Each needs a launch of its own, since the expected result is a<br/>
+crash.</li>
+</ul></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#what-it-is" data-for="what-it-is">What it is</a></li><li class="depth-0"><a href="#where-the-code-is" data-for="where-the-code-is">Where the code is</a></li><li class="depth-0"><a href="#the-compiled-program" data-for="the-compiled-program">The compiled program</a></li><li class="depth-0"><a href="#pattern-syntax" data-for="pattern-syntax">Pattern syntax</a></li><li class="depth-1"><a href="#what-the-reference-lists-and-what-the-code-adds-to-it" data-for="what-the-reference-lists-and-what-the-code-adds-to-it">What the reference lists, and what the code adds to it</a></li><li class="depth-1"><a href="#things-that-are-errors-here" data-for="things-that-are-errors-here">Things that are errors here</a></li><li class="depth-1"><a href="#classes" data-for="classes">Classes</a></li><li class="depth-1"><a href="#case-insensitive-matching-i" data-for="case-insensitive-matching-i">Case-insensitive matching (i)</a></li><li class="depth-1"><a href="#lookbehind" data-for="lookbehind">Lookbehind</a></li><li class="depth-0"><a href="#how-matching-runs" data-for="how-matching-runs">How matching runs</a></li><li class="depth-1"><a href="#start-positions" data-for="start-positions">Start positions</a></li><li class="depth-1"><a href="#backtracking" data-for="backtracking">Backtracking</a></li><li class="depth-1"><a href="#repeats" data-for="repeats">Repeats</a></li><li class="depth-1"><a href="#captures" data-for="captures">Captures</a></li><li class="depth-1"><a href="#the-recursion-limit" data-for="the-recursion-limit">The recursion limit</a></li><li class="depth-0"><a href="#the-dm-layer" data-for="the-dm-layer">The DM layer</a></li><li class="depth-1"><a href="#creating-one" data-for="creating-one">Creating one</a></li><li class="depth-1"><a href="#find" data-for="find">Find</a></li><li class="depth-1"><a href="#replace" data-for="replace">Replace</a></li><li class="depth-1"><a href="#splittext" data-for="splittext">splittext</a></li><li class="depth-0"><a href="#differences-from-pcre2" data-for="differences-from-pcre2">Differences from PCRE2</a></li><li class="depth-0"><a href="#running-byond-patterns-on-another-engine" data-for="running-byond-patterns-on-another-engine">Running BYOND patterns on another engine</a></li><li class="depth-1"><a href="#fancy-regex" data-for="fancy-regex">fancy-regex</a></li><li class="depth-0"><a href="#what-ss13-code-uses" data-for="what-ss13-code-uses">What SS13 code uses</a></li><li class="depth-0"><a href="#hazards" data-for="hazards">Hazards</a></li><li class="depth-1"><a href="#using-a-regex-inside-its-own-replacement-proc-crashes" data-for="using-a-regex-inside-its-own-replacement-proc-crashes">Using a regex inside its own replacement proc crashes</a></li><li class="depth-1"><a href="#a-copy-depends-on-the-original-staying-alive" data-for="a-copy-depends-on-the-original-staying-alive">A copy depends on the original staying alive</a></li><li class="depth-1"><a href="#the-rest-in-order-of-how-likely-they-are-to-bite" data-for="the-rest-in-order-of-how-likely-they-are-to-bite">The rest, in order of how likely they are to bite</a></li><li class="depth-0"><a href="#not-checked" data-for="not-checked">Not checked</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../vm/dmeow_runtime_semantics" class="internal">BYOND Runtime Semantics</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>

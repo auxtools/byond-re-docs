@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><title>The cache registers and how they are saved</title><meta charset="utf-8"/><link rel="preload" href="../../index-87dd3132.css" as="style"/><link rel="preload" href="../../prescript-5f9730b1.js" as="script"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta property="og:site_name" content="byond-re"/><meta property="og:title" content="The cache registers and how they are saved"/><meta property="og:type" content="article"/><meta property="article:modified_time" content="2026-10-10T00:00:00.000Z"/><meta name="twitter:card" content="summary_large_image"/><meta name="twitter:title" content="The cache registers and how they are saved"/><meta name="twitter:description" content="Two Values in the ExecutionContext hold the receiver of a member access while the interpreter evaluates the rest of the expression."/><meta property="og:description" content="Two Values in the ExecutionContext hold the receiver of a member access while the interpreter evaluates the rest of the expression."/><meta property="og:image:alt" content="Two Values in the ExecutionContext hold the receiver of a member access while the interpreter evaluates the rest of the expression."/><meta property="og:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:url" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta name="twitter:image" content="https://auxtools.github.io/byond-re-docs/static/og-image.png"/><meta property="og:image:type" content="image/.png"/><meta property="twitter:domain" content="auxtools.github.io/byond-re-docs"/><meta property="og:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/cache_registers"/><meta property="twitter:url" content="https://auxtools.github.io/byond-re-docs/reference/vm/cache_registers"/><link rel="canonical" href="https://auxtools.github.io/byond-re-docs/reference/vm/cache_registers"/><link rel="icon" href="../../static/icon.png"/><meta name="description" content="Two Values in the ExecutionContext hold the receiver of a member access while the interpreter evaluates the rest of the expression."/><meta name="generator" content="Quartz"/><link href="../../index-87dd3132.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../component-8db431f5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-f58522a5.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1c42656b.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-12ad65a1.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-cc3b757c.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-1f3a175f.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-666b58ee.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-249de615.css" rel="stylesheet" type="text/css" data-persist="true"/><link href="../../static/resource-style-4f13c5a8.css" rel="stylesheet" type="text/css" data-persist="true"/><script src="../../prescript-5f9730b1.js" type="application/javascript" data-persist="true"></script><script type="application/javascript" data-persist="true">const fetchData = fetch("../../static/contentIndex.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json() }).catch(e => { console.warn("[Quartz] Could not load ../../static/contentIndex.json (" + e.message + "); is configuration.contentIndex disabled?"); return {} });window.quartzStaticUrl = new URL("../../static/", location.href).href</script></head><body data-slug="reference/vm/cache_registers" data-basepath="/byond-re-docs"><div id="quartz-root" class="page" data-frame="default"><div id="quartz-body"><aside class="left sidebar" data-sidebar-mode="fit"><h2 class="page-title" data-quartz-plugin="page-title" data-quartz-component="PageTitle"><a href="../..">byond-re</a></h2><div class="mobile-only"><div class="spacer" data-quartz-plugin="spacer" data-quartz-component="Spacer"></div></div><div class="flex-component" style="flex-direction: row; flex-wrap: nowrap; gap: 0.5rem;"><div style="flex-grow: 1; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><div class="search" data-quartz-plugin="search" data-quartz-component="Search"><button class="search-button" aria-label="Search" aria-expanded="false"><svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19.9 19.7"><title>Search</title><g class="search-path" fill="none"><path stroke-linecap="square" d="M18.5 18.3l-5.4-5.4"></path><circle cx="8" cy="8" r="7"></circle></g></svg><p>Search</p></button><div class="search-container mod-dim"><div class="search-space" data-preview="true"><div class="search-preview popover hover-popover"></div><div class="search-prompt prompt"><input autocomplete="off" class="search-bar prompt-input" name="search" type="text" aria-label="Search for something..." placeholder="Search for something..."/><div class="search-layout" data-preview="true" data-field-priority="[&quot;title&quot;,&quot;content&quot;,&quot;tags&quot;]"></div></div></div></div></div></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="darkmode" aria-label="Dark mode" data-quartz-plugin="darkmode" data-quartz-component="Darkmode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="dayIcon" x="0px" y="0px" viewBox="0 0 35 35" style="enable-background:new 0 0 35 35" xml:space="preserve" aria-label="Dark mode"><title>Dark mode</title><path d="M6,17.5C6,16.672,5.328,16,4.5,16h-3C0.672,16,0,16.672,0,17.5    S0.672,19,1.5,19h3C5.328,19,6,18.328,6,17.5z M7.5,26c-0.414,0-0.789,0.168-1.061,0.439l-2,2C4.168,28.711,4,29.086,4,29.5    C4,30.328,4.671,31,5.5,31c0.414,0,0.789-0.168,1.06-0.44l2-2C8.832,28.289,9,27.914,9,27.5C9,26.672,8.329,26,7.5,26z M17.5,6    C18.329,6,19,5.328,19,4.5v-3C19,0.672,18.329,0,17.5,0S16,0.672,16,1.5v3C16,5.328,16.671,6,17.5,6z M27.5,9    c0.414,0,0.789-0.168,1.06-0.439l2-2C30.832,6.289,31,5.914,31,5.5C31,4.672,30.329,4,29.5,4c-0.414,0-0.789,0.168-1.061,0.44    l-2,2C26.168,6.711,26,7.086,26,7.5C26,8.328,26.671,9,27.5,9z M6.439,8.561C6.711,8.832,7.086,9,7.5,9C8.328,9,9,8.328,9,7.5    c0-0.414-0.168-0.789-0.439-1.061l-2-2C6.289,4.168,5.914,4,5.5,4C4.672,4,4,4.672,4,5.5c0,0.414,0.168,0.789,0.439,1.06    L6.439,8.561z M33.5,16h-3c-0.828,0-1.5,0.672-1.5,1.5s0.672,1.5,1.5,1.5h3c0.828,0,1.5-0.672,1.5-1.5S34.328,16,33.5,16z     M28.561,26.439C28.289,26.168,27.914,26,27.5,26c-0.828,0-1.5,0.672-1.5,1.5c0,0.414,0.168,0.789,0.439,1.06l2,2    C28.711,30.832,29.086,31,29.5,31c0.828,0,1.5-0.672,1.5-1.5c0-0.414-0.168-0.789-0.439-1.061L28.561,26.439z M17.5,29    c-0.829,0-1.5,0.672-1.5,1.5v3c0,0.828,0.671,1.5,1.5,1.5s1.5-0.672,1.5-1.5v-3C19,29.672,18.329,29,17.5,29z M17.5,7    C11.71,7,7,11.71,7,17.5S11.71,28,17.5,28S28,23.29,28,17.5S23.29,7,17.5,7z M17.5,25c-4.136,0-7.5-3.364-7.5-7.5    c0-4.136,3.364-7.5,7.5-7.5c4.136,0,7.5,3.364,7.5,7.5C25,21.636,21.636,25,17.5,25z"></path></svg><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="nightIcon" x="0px" y="0px" viewBox="0 0 100 100" style="enable-background:new 0 0 100 100" xml:space="preserve" aria-label="Light mode"><title>Light mode</title><path d="M96.76,66.458c-0.853-0.852-2.15-1.064-3.23-0.534c-6.063,2.991-12.858,4.571-19.655,4.571  C62.022,70.495,50.88,65.88,42.5,57.5C29.043,44.043,25.658,23.536,34.076,6.47c0.532-1.08,0.318-2.379-0.534-3.23  c-0.851-0.852-2.15-1.064-3.23-0.534c-4.918,2.427-9.375,5.619-13.246,9.491c-9.447,9.447-14.65,22.008-14.65,35.369  c0,13.36,5.203,25.921,14.65,35.368s22.008,14.65,35.368,14.65c13.361,0,25.921-5.203,35.369-14.65  c3.872-3.871,7.064-8.328,9.491-13.246C97.826,68.608,97.611,67.309,96.76,66.458z"></path></svg></button></div><div style="flex-grow: 0; flex-shrink: 1; flex-basis: auto; order: 0; align-self: center; justify-self: center;"><button class="readermode" aria-label="Reader mode" data-quartz-plugin="reader-mode" data-quartz-component="ReaderMode"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" class="readerIcon" fill="currentColor" stroke="currentColor" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round" width="64px" height="64px" viewBox="0 0 24 24" aria-label="Reader mode"><title>Reader mode</title><g transform="translate(-1.8, -1.8) scale(1.15, 1.2)"><path d="M8.9891247,2.5 C10.1384702,2.5 11.2209868,2.96705384 12.0049645,3.76669482 C12.7883914,2.96705384 13.8709081,2.5 15.0202536,2.5 L18.7549359,2.5 C19.1691495,2.5 19.5049359,2.83578644 19.5049359,3.25 L19.5046891,4.004 L21.2546891,4.00457396 C21.6343849,4.00457396 21.9481801,4.28672784 21.9978425,4.6528034 L22.0046891,4.75457396 L22.0046891,20.25 C22.0046891,20.6296958 21.7225353,20.943491 21.3564597,20.9931534 L21.2546891,21 L2.75468914,21 C2.37499337,21 2.06119817,20.7178461 2.01153575,20.3517706 L2.00468914,20.25 L2.00468914,4.75457396 C2.00468914,4.37487819 2.28684302,4.061083 2.65291858,4.01142057 L2.75468914,4.00457396 L4.50368914,4.004 L4.50444233,3.25 C4.50444233,2.87030423 4.78659621,2.55650904 5.15267177,2.50684662 L5.25444233,2.5 L8.9891247,2.5 Z M4.50368914,5.504 L3.50468914,5.504 L3.50468914,19.5 L10.9478955,19.4998273 C10.4513189,18.9207296 9.73864328,18.5588115 8.96709342,18.5065584 L8.77307039,18.5 L5.25444233,18.5 C4.87474657,18.5 4.56095137,18.2178461 4.51128895,17.8517706 L4.50444233,17.75 L4.50368914,5.504 Z M19.5049359,17.75 C19.5049359,18.1642136 19.1691495,18.5 18.7549359,18.5 L15.2363079,18.5 C14.3910149,18.5 13.5994408,18.8724714 13.0614828,19.4998273 L20.5046891,19.5 L20.5046891,5.504 L19.5046891,5.504 L19.5049359,17.75 Z M18.0059359,3.999 L15.0202536,4 L14.8259077,4.00692283 C13.9889509,4.06666544 13.2254227,4.50975805 12.7549359,5.212 L12.7549359,17.777 L12.7782651,17.7601316 C13.4923805,17.2719483 14.3447024,17 15.2363079,17 L18.0059359,16.999 L18.0056891,4.798 L18.0033792,4.75457396 L18.0056891,4.71 L18.0059359,3.999 Z M8.9891247,4 L6.00368914,3.999 L6.00599909,4.75457396 L6.00599909,4.75457396 L6.00368914,4.783 L6.00368914,16.999 L8.77307039,17 C9.57551536,17 10.3461406,17.2202781 11.0128313,17.6202194 L11.2536891,17.776 L11.2536891,5.211 C10.8200889,4.56369974 10.1361548,4.13636104 9.37521067,4.02745763 L9.18347055,4.00692283 L8.9891247,4 Z"></path></g></svg></button></div></div><div class="explorer" data-behavior="link" data-collapsed="collapsed" data-savestate="true" data-data-fns="{&quot;order&quot;:[&quot;filter&quot;,&quot;map&quot;,&quot;sort&quot;],&quot;sort&quot;:[{&quot;by&quot;:&quot;folder&quot;},{&quot;by&quot;:&quot;title&quot;}],&quot;filterFn&quot;:&quot;(node) => node.slugSegment !== \&quot;tags\&quot;&quot;,&quot;mapFn&quot;:&quot;(node) => {\n    return node;\n  }&quot;}" data-quartz-plugin="explorer" data-quartz-component="Explorer"><button type="button" class="explorer-toggle mobile-explorer hide-until-loaded" data-mobile="true" aria-controls="explorer-72" aria-label="Explorer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-menu"><line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line></svg></button><button type="button" class="title-button explorer-toggle desktop-explorer" data-mobile="false" aria-expanded="true"><h2>Explorer</h2><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div id="explorer-72" class="explorer-content" role="group"><ul class="explorer-ul nav-files-container overflow" id="explorer-list-0"><li class="overflow-end"></li></ul></div><template class="template-file"><li class="tree-item nav-file"><a href="#" class="nav-file-title tree-item-self tappable is-clickable"><span class="tree-item-inner nav-file-title-content"></span></a></li></template><template class="template-folder"><li class="tree-item nav-folder"><div class="folder-container nav-folder-title tree-item-self is-clickable mod-collapsible"><div class="folder-icon tree-item-icon collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="5 8 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><polyline points="6 9 12 15 18 9"></polyline></svg></div><div><button class="folder-button"><span class="folder-title tree-item-inner nav-folder-title-content"></span></button></div></div><div class="folder-outer"><ul class="content tree-item-children nav-folder-children"><li class="tree-item-spacer" aria-hidden="true"></li></ul></div></li></template></div></aside><main class="center"><div class="page-header"><div class="popover-hint"><nav class="breadcrumb-container" aria-label="breadcrumbs" data-quartz-plugin="breadcrumbs" data-quartz-component="Breadcrumbs"><div class="breadcrumb-element"><a href="../../">Home</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/">reference</a><p> ❯ </p></div><div class="breadcrumb-element"><a href="../../reference/vm/">vm</a><p> ❯ </p></div><div class="breadcrumb-element"><a href>The cache registers and how they are saved</a></div></nav><h1 class="article-title inline-title" data-quartz-plugin="article-title" data-quartz-component="ArticleTitle">The cache registers and how they are saved</h1><details class="note-properties metadata-container" open data-collapsed="false" data-property-count="4" data-quartz-plugin="note-properties" data-quartz-component="NotePropertiesComponent"><summary class="note-properties-header metadata-properties-heading"><div class="collapse-indicator collapse-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle" aria-hidden="true"><path d="M3 8L12 17L21 8"></path></svg></div><div class="note-properties-title metadata-properties-title">Properties</div><span class="note-properties-count">4</span></summary><div class="metadata-content"><div class="metadata-properties"><div class="note-properties-row metadata-property" data-property-key="type"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">type</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">reference</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="status"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-text"><path d='M21 5H3'/><path d='M15 12H3'/><path d='M17 19H3'/></svg></span><span class="metadata-property-key-input">status</span></div><div class="note-properties-value metadata-property-value" data-property-type="text"><div class="metadata-input-longtext"><span class="note-properties-text">authoritative</span></div></div></div><div class="note-properties-row metadata-property" data-property-key="updated"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-calendar"><path d='M8 2v3'/><path d='M16 2v3'/><rect x='3' y='3' width='18' height='18' rx='2'/><path d='M3 9h18'/></svg></span><span class="metadata-property-key-input">updated</span></div><div class="note-properties-value metadata-property-value" data-property-type="date"><div class="metadata-input metadata-input-text mod-date note-properties-text">2026-10-10</div></div></div><div class="note-properties-row metadata-property" data-property-key="related"><div class="note-properties-key metadata-property-key"><span class="metadata-property-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon lucide-list"><path d='M3 5h.01'/><path d='M3 12h.01'/><path d='M3 19h.01'/><path d='M8 5h13'/><path d='M8 12h13'/><path d='M8 19h13'/></svg></span><span class="metadata-property-key-input">related</span></div><div class="note-properties-value metadata-property-value" data-property-type="multitext"><div class="multi-select-container note-properties-list"><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/execution_context" class="internal internal-link note-properties-link">reference/structs/execution_context.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/structs/proc_instance" class="internal internal-link note-properties-link">reference/structs/proc_instance.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/opcodes" class="internal internal-link note-properties-link">reference/vm/opcodes.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/vm/execution_model" class="internal internal-link note-properties-link">reference/vm/execution_model.md</a></span></div></div><div class="multi-select-pill"><div class="multi-select-pill-content"><span class="note-properties-text"><a href="../../reference/symbols/functions" class="internal internal-link note-properties-link">reference/symbols/functions.md</a></span></div></div></div></div></div></div></div></details><p show-comma="true" class="content-meta" data-quartz-plugin="content-meta" data-quartz-component="ContentMeta"><time datetime="2026-10-10T00:00:00.000Z">Oct 10, 2026</time><span>30 min read</span></p></div></div><article class="popover-hint" data-quartz-plugin="content-page" data-quartz-component="ContentPage"><div class="markdown-preview-view markdown-rendered"><div class="el-p"><p>Two Values in the <code>ExecutionContext</code> hold the receiver of a member access while<br/>
+the interpreter evaluates the rest of the expression. Four opcodes save and<br/>
+restore them. This doc is what those four actually do, written for someone<br/>
+reimplementing them.</p></div>
+<div class="el-p"><p><strong>The headline: there is no separate cache stack.</strong> All four opcodes save into<br/>
+the <strong>operand stack array itself, at index 0</strong> - the bottom, farthest from the<br/>
+top - after shifting every live operand up one slot. The operand stack’s own<br/>
+<code>stack_size</code> counts the saved values like any other entry.</p></div>
+<div class="el-p"><p>dmasm’s source comment says the two stacks “share the same memory allocation”.<br/>
+That is literally true, and it is easy to read as “a separate stack that does<br/>
+not touch the operand stack”. It is not one.</p></div>
+<div class="el-hr"><hr/></div>
+<div class="el-h2"><h2 id="the-two-registers" data-heading="The two registers"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The two registers<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-two-registers" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Name</th><th>Where</th><th>What it holds</th></tr></thead><tbody><tr><td><code>cache</code></td><td>EC+0x1C Windows, EC+0x18 Linux</td><td>The container: the object or list whose member is being accessed</td></tr><tr><td><code>cache_key</code></td><td>EC+0x24 Windows, EC+0x20 Linux</td><td>The index into that container</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The canonical layout is <a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a>. The second<br/>
+register was formerly <code>cache2</code>; <code>cache_key</code> is the name to use: dmasm calls it<br/>
+that, and the identification is read off the binary rather than guessed.</p></div>
+<div class="el-p"><p>Bytecode reaches the pair through variable kinds, which are the operand words<br/>
+the two dispatchers below switch on. The four that matter here, with dmasm’s<br/>
+names from <code>src/access_modifiers.rs</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Variable kind</th><th>dmasm name</th><th>Refers to</th></tr></thead><tbody><tr><td><code>0xFFD8</code></td><td><code>Cache</code></td><td>the container register</td></tr><tr><td><code>0xFFDC</code></td><td><code>SetCache</code></td><td>the two-operand form that writes it</td></tr><tr><td><code>0xFFE3</code></td><td><code>CacheKey</code></td><td>the key register</td></tr><tr><td><code>0xFFE4</code></td><td><code>CacheIndex</code></td><td>the element <code>cache[cache_key]</code>, through the assoc-element helpers</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>0xFFE2</code> is <strong>not</strong> one of them - it sits in dmasm’s table as an explicit<br/>
+unknown.</p></div>
+<div class="el-p"><p>The reader and the writer cover <strong>different</strong> ranges, so do not carry a case<br/>
+count from one to the other (checked on Windows 516.1669, 2026-08-26):</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Dispatcher</th><th>Range test</th><th>Kinds</th><th>Cases</th></tr></thead><tbody><tr><td>writer <code>sub_12FF60</code></td><td><code>cmp eax, 22h</code> at 0x12FF88</td><td><code>0xFFCD..=0xFFEF</code></td><td>35</td></tr><tr><td>reader <code>sub_1305A0</code></td><td><code>cmp eax, 24h</code> at 0x1305CB</td><td><code>0xFFCD..=0xFFF1</code></td><td>37</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="why-the-bottom-of-the-stack" data-heading="Why the bottom of the stack"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Why the bottom of the stack<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#why-the-bottom-of-the-stack" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Every ordinary opcode addresses the top of the operand stack as<br/>
+<code>stack[stack_size - 1]</code>. Inserting at index 0 and shifting up leaves every<br/>
+top-relative index unchanged. Saved values therefore pile up at the bottom where<br/>
+the rest of the interpreter never sees them, at the cost of a shift loop per<br/>
+save.</p></div>
+<div class="el-p"><p>That is the whole design. It is also why a JIT does not need a second array: a<br/>
+saved value <em>is</em> a stack entry, and anything that already copies the operand<br/>
+stack already carries it.</p></div>
+<div class="el-h3"><h3 id="the-instructions-that-show-index-0-is-the-bottom" data-heading="The instructions that show index 0 is the bottom"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The instructions that show index 0 is the bottom<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-instructions-that-show-index-0-is-the-bottom" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Windows 516.1669. The save helper stores with <strong>no index at all</strong> - <code>mov [eax], edx</code> / <code>mov [eax+4], ecx</code> at <code>0x17A67A</code>/<code>0x17A67D</code>, where <code>eax</code> is <code>EC.stack</code>.<br/>
+The contrast is the ordinary capacity-checked push <code>sub_16E460</code>, which stores<br/>
+<code>mov [eax+esi*8], ecx</code> at <code>0x16E4DF</code> with <code>esi = stack_size</code>, and the peek at<br/>
+<code>0x145C07</code>, which reads <code>[eax+ecx*8-8]</code> with <code>ecx = stack_size</code>. Top of stack is<br/>
+the <strong>highest</strong> index, so an unindexed store is the bottom.</p></div>
+<div class="el-p"><p><code>stack_size</code> at EC+0x46 moves with the pair. The save does <code>movzx eax, word ptr [ebx+46h]</code> / <code>inc eax</code> / <code>mov [ebx+46h], ax</code> (<code>0x17A63B</code>..<code>0x17A642</code>). The<br/>
+restore does <code>mov eax, 0FFFFh</code> / <code>add [ebx+46h], ax</code> (<code>0x1770F8</code>/<code>0x1770FD</code>) -<br/>
+that <code>0xFFFF</code> is 16-bit <code>-1</code>, not a mask.</p></div>
+<div class="el-p"><p>Both shift loops are real and they run in opposite directions. The save<br/>
+(<code>0x17A651</code>..<code>0x17A66D</code>) loads <code>[edx-8]</code> and stores <code>[edx]</code>, walking top-down so<br/>
+data moves <strong>up</strong>. The restore (<code>0x177115</code>..<code>0x17712D</code>) loads <code>[edi+eax]</code> and<br/>
+stores <code>[edi+eax-8]</code>, walking bottom-up so data moves <strong>down</strong>.</p></div>
+<div class="el-p"><p>The Linux fields are <code>stack_size</code> at <strong>EC+0x42</strong> and the operand stack pointer<br/>
+at <strong>EC+0x3C</strong>. Neither was written down here before 2026-08-26, though both<br/>
+match what dmeow’s <code>EcOffsets</code> was already using - so the bridge was right and<br/>
+undocumented rather than lucky.</p></div>
+<div class="el-p"><p><strong>One trap if you ever reimplement the shift.</strong> On both platforms the counter is<br/>
+bumped <strong>before</strong> the shift loop runs, and the loop’s bound comes from the <em>old</em><br/>
+value still live in a register - never from re-reading the field. Increment the<br/>
+counter in memory and then read it back for the bound and you shift one slot too<br/>
+many, quietly corrupting whatever sits above the stack. Nothing in dmeow emits a<br/>
+shift loop, so this is a note for the next reader rather than a constraint on it.</p></div>
+<div class="el-h2"><h2 id="the-four-opcodes" data-heading="The four opcodes"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The four opcodes<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-four-opcodes" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Opcode numbers and dmasm names:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Opcode</th><th>dmasm name</th><th>Effect</th></tr></thead><tbody><tr><td><code>0x142</code></td><td><code>PushCache</code></td><td>save <code>cache</code> at stack index 0</td></tr><tr><td><code>0x143</code></td><td><code>PopCache</code></td><td>restore <code>cache</code> from stack index 0</td></tr><tr><td><code>0x15B</code></td><td><code>PushCacheKey</code></td><td>save <code>cache_key</code> at stack index 0</td></tr><tr><td><code>0x15C</code></td><td><code>PopCacheKey</code></td><td>restore <code>cache_key</code> from stack index 0</td></tr></tbody></table></div></div>
+<div class="el-p"><p>On both platforms the key pair is the value pair with the other register’s<br/>
+offset substituted. Same array, same index 0, same counter.</p></div>
+<div class="el-h3"><h3 id="windows-5161669" data-heading="Windows 516.1669"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Windows 516.1669<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#windows-5161669" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>All four handlers call one shared pair of helpers. Neither helper takes the<br/>
+context as an argument; both read <code>current_execution_context</code> themselves.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Opcode</th><th>Handler</th><th>Calls</th></tr></thead><tbody><tr><td><code>0x142</code> PushCache</td><td><code>0x145B98</code></td><td><code>sub_17A630</code>, insert at index 0</td></tr><tr><td><code>0x143</code> PopCache</td><td><code>0x145BB5</code></td><td><code>sub_1770E0</code>, remove from index 0</td></tr><tr><td><code>0x15B</code> PushCacheKey</td><td><code>0x145BCB</code></td><td><code>sub_17A630</code></td></tr><tr><td><code>0x15C</code> PopCacheKey</td><td><code>0x145BE8</code></td><td><code>sub_1770E0</code></td></tr></tbody></table></div></div>
+<div class="el-h3"><h3 id="windows-5161687" data-heading="Windows 516.1687"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Windows 516.1687<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#windows-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>Same shape as 1669, and the two helpers are instruction-for-instruction<br/>
+identical to it. Read fresh on 2026-08-26 rather than assumed, because dmeow’s<br/>
+test harness pins 1687 on both platforms while this doc had only ever covered<br/>
+1669. Addresses are RVAs; image base is <code>0x10000000</code>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Opcode</th><th>Handler</th><th>Calls</th></tr></thead><tbody><tr><td><code>0x142</code> PushCache</td><td><code>0x145E98</code></td><td><code>sub_17A890</code>, insert at index 0</td></tr><tr><td><code>0x143</code> PopCache</td><td><code>0x145EB5</code></td><td><code>sub_177310</code>, remove from index 0</td></tr><tr><td><code>0x15B</code> PushCacheKey</td><td><code>0x145ECB</code></td><td><code>sub_17A890</code></td></tr><tr><td><code>0x15C</code> PopCacheKey</td><td><code>0x145EE8</code></td><td><code>sub_177310</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The shared release tail is <code>0x145A0D</code>. ExecutionContext offsets are unchanged<br/>
+from 1669: <code>cache</code> +0x1C, <code>cache_key</code> +0x24, <code>stack_size</code> +0x46, operand stack<br/>
+pointer +0x40.</p></div>
+<div class="el-h3"><h3 id="linux-5161687" data-heading="Linux 516.1687"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Linux 516.1687<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#linux-5161687" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3></div>
+<div class="el-p"><p>GCC emitted four near-identical copies instead of sharing helpers. Each is its<br/>
+own complete region ending in its own jump back to the dispatch head at<br/>
+<code>0x379B78</code> (<code>exec_proc</code> is <code>0x3799B0</code>; the 397-entry jump table is <code>0x6877A8</code>).<br/>
+There are no shared tails.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Opcode</th><th>Region</th><th>Bytes</th></tr></thead><tbody><tr><td><code>0x142</code> PushCache</td><td><code>0x38CA6D</code>..<code>0x38CAE4</code></td><td>120</td></tr><tr><td><code>0x143</code> PopCache</td><td><code>0x38C9ED</code>..<code>0x38CA6C</code></td><td>128</td></tr><tr><td><code>0x15B</code> PushCacheKey</td><td><code>0x38CDED</code>..<code>0x38CE64</code></td><td>120</td></tr><tr><td><code>0x15C</code> PopCacheKey</td><td><code>0x38CD71</code>..<code>0x38CDEC</code></td><td>124</td></tr></tbody></table></div></div>
+<div class="el-h2"><h2 id="the-ownership-contract-and-it-is-not-symmetric" data-heading="The ownership contract, and it is not symmetric"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>The ownership contract, and it is not symmetric<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#the-ownership-contract-and-it-is-not-symmetric" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Get either half wrong and you leak or you double-free, so these are written as<br/>
+rules rather than as narrative.</p></div>
+<div class="el-p"><p><strong>Both platforms are read.</strong> The Windows side was read instruction by<br/>
+instruction, twice, and the disassembly is below. The Linux 516.1687 addresses<br/>
+for the same ordering:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Step</th><th>Linux 516.1687</th></tr></thead><tbody><tr><td>Save stores at index 0, no index register</td><td><code>0x38CAC4</code>, <code>movq [eax], xmm1</code></td></tr><tr><td>Save’s <code>inc_ref_count</code>, <strong>after</strong> the store</td><td><code>0x38CACD</code></td></tr><tr><td>Restore takes slot 0, plain load, no release</td><td><code>0x38C9F4</code></td></tr><tr><td>Restore captures the old register value</td><td><code>0x38CA35</code></td></tr><tr><td>Restore stores the new value</td><td><code>0x38CA3D</code></td></tr><tr><td>Restore’s single <code>dec_ref_count</code>, <strong>after</strong> the store</td><td><code>0x38CA55</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>Neither save region writes the register at all. The refcount helpers were<br/>
+identified from their own error strings rather than from an IDA name: Linux<br/>
+1687 inc <code>0x2EE230</code> / dec <code>0x30D700</code>, Windows 1687 inc <code>0x2250C0</code> / dec<br/>
+<code>0x224810</code>.</p></div>
+<div class="el-p"><p><strong>Save (<code>PushCache</code>, <code>PushCacheKey</code>):</strong></p></div>
+<div class="el-ol"><ol>
+<li>Copy the register’s Value into stack slot 0, shifting the existing entries up.</li>
+<li><strong>Add one reference</strong> to the copy.</li>
+<li><strong>Leave the register alone.</strong> It is not cleared and not zeroed.</li>
+</ol></div>
+<div class="el-p"><p>Between a save and its restore the Value is owned <strong>twice</strong>: once by the<br/>
+register, once by the stack slot.</p></div>
+<div class="el-p"><p><strong>Restore (<code>PopCache</code>, <code>PopCacheKey</code>):</strong></p></div>
+<div class="el-ol"><ol>
+<li>Take the Value out of stack slot 0 <strong>without releasing it</strong>. Ownership moves.</li>
+<li>Store it into the register.</li>
+<li><strong>Then</strong> release whatever the register held before.</li>
+</ol></div>
+<div class="el-p"><p><strong>How much the order in step 3 actually carries.</strong> The obvious reading is that<br/>
+releasing before the store would make a self-restore free the value it is about<br/>
+to keep. It would not. Step 2 of the <em>save</em> is what protects the value: the stack<br/>
+slot holds a reference of its own, so a restore that releases the register’s old<br/>
+value first still leaves the slot’s reference behind and the count never reaches<br/>
+zero - not even when the old value and the saved value are the same. Measured on<br/>
+the JIT side too, where swapping the two steps leaves the whole suite green.<br/>
+Mirror BYOND’s order anyway, because it is the one that stays correct if the<br/>
+save’s reference is ever revisited; just do not cite it as the thing preventing<br/>
+a double free. The save’s added reference is.</p></div>
+<div class="el-p"><p>The Windows <code>0x143</code> handler spells the order out. The restore helper<br/>
+<code>sub_1770E0</code> contains <strong>zero <code>call</code> instructions of any kind</strong> in its whole<br/>
+42-instruction body - a stronger and cheaper thing to check than “no<br/>
+<code>dec_ref_count</code>” - which is what “ownership moves” means concretely:</p></div>
+<div class="el-pre"><figure data-rehype-pretty-code-figure><pre tabindex="0" data-language="asm" data-theme="github-light github-dark"><code data-language="asm" data-theme="github-light github-dark" style="display:grid;"><span data-line><span data-token-type="address">0x145BB5</span>  <span data-token-type="mnemonic">call</span> <span data-token-type="function">sub_1770E0</span>        <span data-token-type="comment">; new value arrives in edx:eax</span></span>
+<span data-line><span data-token-type="address">0x145BBA</span>  <span data-token-type="mnemonic">mov</span>  <span data-token-type="register">esi</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">1Ch</span><span data-token-type="punctuation">]</span>    <span data-token-type="comment">; capture OLD cache.lo</span></span>
+<span data-line><span data-token-type="address">0x145BBD</span>  <span data-token-type="mnemonic">mov</span>  <span data-token-type="register">ecx</span><span data-token-type="punctuation">,</span> <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">20h</span><span data-token-type="punctuation">]</span>    <span data-token-type="comment">; capture OLD cache.hi</span></span>
+<span data-line><span data-token-type="address">0x145BC0</span>  <span data-token-type="mnemonic">mov</span>  <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">1Ch</span><span data-token-type="punctuation">],</span> <span data-token-type="register">eax</span>    <span data-token-type="comment">; store NEW</span></span>
+<span data-line><span data-token-type="address">0x145BC3</span>  <span data-token-type="mnemonic">mov</span>  <span data-token-type="punctuation">[</span><span data-token-type="register">edi</span><span data-token-type="punctuation">+</span><span data-token-type="value">20h</span><span data-token-type="punctuation">],</span> <span data-token-type="register">edx</span>    <span data-token-type="comment">; store NEW</span></span>
+<span data-line><span data-token-type="address">0x145BC6</span>  <span data-token-type="mnemonic">jmp</span>  <span data-token-type="function">loc_145708</span></span>
+<span data-line><span data-token-type="function">loc_145708</span><span data-token-type="punctuation">:</span></span>
+<span data-line><span data-token-type="address">0x145708</span>  <span data-token-type="mnemonic">push</span> <span data-token-type="register">ecx</span> / <span data-token-type="mnemonic">push</span> <span data-token-type="register">esi</span></span>
+<span data-line><span data-token-type="address">0x14570A</span>  <span data-token-type="mnemonic">call</span> <span data-token-type="function">dec_ref_count</span>     <span data-token-type="comment">; release OLD, strictly after the store</span></span></code></pre></figure></div>
+<div class="el-p"><p><code>0x15C</code> at <code>0x145BE8</code> is byte-identical with <code>+0x24</code>/<code>+0x28</code> substituted and<br/>
+shares the same <code>loc_145708</code> tail. That tail is <strong>not</strong> exclusive to the restore<br/>
+pair - it has a third inbound edge, the fallthrough from <code>0x145702</code> - so finding<br/>
+code at <code>loc_145708</code> says nothing on its own about which opcode reached it. On<br/>
+the save side, <code>sub_17A630</code> calls<br/>
+<code>inc_ref_count</code> at <code>0x17A680</code>, <strong>after</strong> its two stores, and neither <code>0x142</code> nor<br/>
+<code>0x15B</code> writes the register at all - they push, call, reload <code>edi</code>, bump<br/>
+<code>bytecode_offset</code> and return to dispatch.</p></div>
+<div class="el-h2"><h2 id="cache_key-is-the-index-into-cache" data-heading="cache_key is the index into cache"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span><code>cache_key</code> is the index into <code>cache</code><a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#cache_key-is-the-index-into-cache" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The struct file has described EC+0x24 as a “secondary cache register” whose<br/>
+DM-level use, “chained/compound member access”, was “a reasonable guess, not<br/>
+proven”. The hedge was right to be there. The guess is now settled and it was<br/>
+wrong in a way that matters: this is not a second <em>receiver</em> for a chain like<br/>
+<code>a.b.c</code>, it is the <strong>index</strong> half of <code>cache[cache_key]</code>.</p></div>
+<div class="el-p"><p><strong>One qualification, so the correction is not itself overstated.</strong> Being the<br/>
+index is what it is <em>for</em>, not all it can do. Variable kind <code>0xFFE4</code> uses the<br/>
+two registers as a container-and-index pair, but kind <code>0xFFE3</code> reads and writes<br/>
+<code>cache_key</code> on its own as a plain Value, with no reference to <code>cache</code>. It is a<br/>
+Value slot whose job is to hold an index.</p></div>
+<div class="el-p"><p>Both platforms resolve it through a pair of out-of-line variable-kind<br/>
+dispatchers that read the execution context themselves:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th></th><th>Windows 516.1669</th><th>Linux 516.1687</th></tr></thead><tbody><tr><td>getter</td><td><code>sub_1305A0</code>, switch at <code>0x1305D4</code></td><td><code>sub_3E1D40</code>, switch at <code>0x3E1D6B</code></td></tr><tr><td>reads <code>cache_key</code> (<code>0xFFE3</code>)</td><td><code>0x1306E9</code></td><td><code>0x3E1F60</code></td></tr><tr><td>setter</td><td><code>sub_12FF60</code></td><td><code>sub_3E27B0</code>, switch at <code>0x3E27D9</code></td></tr><tr><td>writes <code>cache_key</code> (<code>0xFFE3</code>)</td><td><code>0x130046</code></td><td><code>0x3E2A60</code></td></tr><tr><td><code>cache[cache_key]</code> (<code>0xFFE4</code>)</td><td><code>get_assoc_element</code> at <code>0x13070F</code>, <code>set_assoc_element</code> at <code>0x13007E</code></td><td><code>0x3E1F24</code>, <code>0x3E2A87</code></td></tr></tbody></table></div></div>
+<div class="el-p"><p>The <code>0xFFE4</code> case hands both registers to <code>get_assoc_element</code> /<br/>
+<code>set_assoc_element</code> as one container-then-index pair. Argument order is what<br/>
+pins which register is which, and cdecl pushes right to left:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Site</th><th>Pushes, in order</th><th>The call, left to right</th></tr></thead><tbody><tr><td><code>0x13070F</code> get</td><td><code>[edi+28h]</code>, <code>[edi+24h]</code>, <code>[edi+20h]</code>, <code>[edi+1Ch]</code></td><td><code>get_assoc_element(cache, cache_key)</code></td></tr><tr><td><code>0x13007E</code> set</td><td>new.hi, new.lo, <code>[ebx+28h]</code>, <code>[ebx+24h]</code>, <code>[ebx+20h]</code>, <code>[ebx+1Ch]</code></td><td><code>set_assoc_element(cache, cache_key, new)</code>, <code>add esp, 18h</code> = 6 dwords</td></tr></tbody></table></div></div>
+<div class="el-p"><p>So <code>cache</code> is the container argument and <code>cache_key</code> is the index argument.</p></div>
+<div class="el-p"><p>Opcode <code>0x13F</code> (<code>PushEval</code>) reaches this arm, but do <strong>not</strong> read that as its<br/>
+meaning. Its handler (<code>0x145C2D</code>) calls the <em>dispatcher</em>, <code>sub_1305A0</code>, having<br/>
+first rewound <code>EC.bytecode_offset</code> to the instruction before it - so it re-runs<br/>
+that instruction’s variable operand and pushes the answer. <code>cache[cache_key]</code> is<br/>
+what it does only when that operand is <code>0xFFE4</code>. After <code>obj.f += v</code>, where the<br/>
+operand is a plain field kind, it takes the default arm below and nothing in the<br/>
+sequence writes <code>cache_key</code> at all. dmeow believed the narrow reading and<br/>
+miscompiled every <code>(obj.f += v)</code> for it - see<br/>
+<a href="../../history/dmeow_auto_tier_widening" class="internal internal-link broken" data-slug="history/dmeow_auto_tier_widening">dmeow_auto_tier_widening.md</a>.</p></div>
+<div class="el-p"><p>Two things corroborate that this is a real container relationship rather than a<br/>
+coincidence of argument order at one call:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The getter’s <strong>default</strong> case (<code>0x13069C</code>) calls <code>get_variable(cache, kind)</code>.<br/>
+So <code>cache</code> holds the object whose member the kind operand names, throughout<br/>
+the dispatcher, not only in the <code>0xFFE4</code> arm.</li>
+<li><span class="list-bullet"></span>dmasm reached the same place first, and independently: its<br/>
+<code>src/access_modifiers.rs</code> carries <code>// Cache2 = list key</code> and <code>// Cache3 = reference to Cache[Cache2]</code> above the two constants, and its <code>Display</code> prints<br/>
+them as <code>cache_key</code> and <code>cache[cache_key]</code>. That is somebody else’s reverse<br/>
+engineering, not a second reading of the binary, so it corroborates the answer<br/>
+rather than supporting it.</li>
+</ul></div>
+<div class="el-p"><p><strong>A method note worth more than the result.</strong> The first pass over this concluded<br/>
+EC+0x24 had no reader or writer <em>anywhere in the image</em>. It swept <code>exec_proc</code><br/>
+and reasoned that operand decoding happens inside opcode handlers. It does not -<br/>
+these two dispatchers live outside <code>exec_proc</code>. A negative result is only as<br/>
+wide as its search, and this one was published as if it were image-wide.</p></div>
+<div class="el-h2"><h2 id="only-these-four-opcodes-matter-to-a-compiler" data-heading="Only these four opcodes matter to a compiler"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Only these four opcodes matter to a compiler<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#only-these-four-opcodes-matter-to-a-compiler" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>This is the claim a reimplementation actually rests on, so here is the evidence<br/>
+and its limit.</p></div>
+<div class="el-p"><p>Reading the Windows image turns up <strong>31 sites that insert at stack index 0<br/>
+against 9 that remove from it</strong>. Taken at face value that says ordinary opcodes<br/>
+leave saved values in the area across instruction boundaries, which would make<br/>
+any compiler modelling only the four opcodes silently wrong.</p></div>
+<div class="el-p"><p><strong>It is a compiler layout artifact, not a semantic one.</strong> MSVC inlined the save<br/>
+into 29 compound-assignment handlers and shared one restore tail between them -<br/>
+<code>0x143EAD</code> alone has 47 inbound jumps. Every inlined save stashes the operand’s<br/>
+bytecode offset and guards on <code>setcache_operand_needs_save</code>, a bytecode lookahead. The shared<br/>
+tail reloads that same slot and re-runs the same predicate, which is a pure<br/>
+function of a bytecode stream that cannot change mid-instruction. The dispatch<br/>
+loop is re-entered only after the restore.</p></div>
+<div class="el-p"><p>So the save area is empty at every instruction boundary outside an explicit<br/>
+<code>PushCache</code>/<code>PopCache</code> or <code>PushCacheKey</code>/<code>PopCacheKey</code> pair, and a compiler<br/>
+working at instruction granularity only has to model the four.</p></div>
+<div class="el-p"><p><strong>The limit: this was sampled, not exhausted.</strong> The save-and-restore pairing was<br/>
+read in <strong>3 of the 29</strong> compound-assignment handlers - opcodes <code>0x46</code>, <code>0xDF</code><br/>
+and <code>0xE2</code> - plus a jump-graph argument that the other 26 funnel into the same<br/>
+shared restore tail. That is sound reasoning, not 29 readings. Being wrong here<br/>
+is a silent wrong answer rather than a crash, so the count is stated rather than<br/>
+rounded up to “verified”.</p></div>
+<div class="el-h2"><h2 id="teardown-and-suspend-are-free" data-heading="Teardown and suspend are free"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Teardown and suspend are free<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#teardown-and-suspend-are-free" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Because the saves are ordinary stack entries counted by <code>stack_size</code>:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Teardown.</strong> The context destructor’s normal release of the operand stack<br/>
+covers them. There is no separate pointer to free and no depth-driven loop.<br/>
+See the owned-Value inventory in <a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a>.</li>
+<li><span class="list-bullet"></span><strong>Suspend.</strong> The frame clone deep-copies the stack array and adds a reference<br/>
+to every element, so a saved value survives a sleep with correct counts.</li>
+</ul></div>
+<div class="el-p"><p>Neither needed a special case, which is a second argument that the save area is<br/>
+not a separate structure: if it were, both would have to know about it.</p></div>
+<div class="el-h2"><h2 id="nothing-checks-capacity" data-heading="Nothing checks capacity"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Nothing checks capacity<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#nothing-checks-capacity" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong>Neither save handler bounds-checks, on either platform.</strong> They trust the DM<br/>
+compiler to have reserved the slot.</p></div>
+<div class="el-p"><p>On Windows the save helper <code>sub_17A630</code> has exactly one <code>call</code> in its whole<br/>
+38-instruction body, and it goes to <code>inc_ref_count</code>. It never reaches either<br/>
+capacity primitive and never reads or writes the pool’s counters at PI+0x84 or<br/>
+PI+0x88. The restore helper <code>sub_1770E0</code> is the same: it decrements <code>stack_size</code><br/>
+and touches neither counter.</p></div>
+<div class="el-p"><p>The capacity that is <em>not</em> being checked belongs to the ten-slot inline pool at<br/>
+PI+0x34, which supplies the args array, the locals array and the operand stack<br/>
+in that order (see <a href="../../reference/structs/proc_instance" class="internal internal-link" data-slug="reference/structs/proc_instance">proc_instance.md</a>, <code>arg_local_store</code>).<br/>
+Two primitives enforce the bound, both with a literal <code>cmp .., 0Ah</code>:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Address</th><th>Name</th><th>The bound</th></tr></thead><tbody><tr><td><code>0x22A810</code></td><td><code>Value_array_alloc(pool, block, new_count)</code></td><td><code>cmp eax, 0Ah</code> at <code>0x22A87B</code>; maintains PI+0x84 and PI+0x88</td></tr><tr><td><code>0x22A670</code></td><td><code>Value_stack_alloc(pool, count)</code></td><td><code>cmp esi, 0Ah</code> at <code>0x22A680</code>; maintains the same two</td></tr></tbody></table></div></div>
+<div class="el-p"><p><code>sub_16E460</code>, the ordinary checked push, is one of several callers rather than<br/>
+the enforcement itself - <code>Value_array_alloc</code> alone has seven callers, only two of<br/>
+them inside it.</p></div>
+<div class="el-p"><p><strong>The geometry of the overwrite.</strong> <code>ExecutionContext_init</code> (<code>0x1641D0</code>) draws<br/>
+args, then locals, then the stack via <code>Value_stack_alloc(PI+0x34, 0)</code> at<br/>
+<code>0x164652</code>, which returns <code>PI + 0x34 + used*8</code> with <code>used = args + locals</code>. So<br/>
+the condition is <strong><code>args + locals + stack_size == 10</code></strong>, and the store lands on<br/>
+the <strong>8 bytes at PI+0x84..0x8B</strong>, clobbering both pool counters rather than one.<br/>
+Two different instructions can be the one that does it: the shift loop’s first<br/>
+store (<code>0x17A665</code>/<code>0x17A667</code>) when <code>stack_size >= 1</code>, or the index-0 store<br/>
+(<code>0x17A67A</code>/<code>0x17A67D</code>) when <code>stack_size == 0</code> and the loop is skipped.</p></div>
+<div class="el-p"><p><strong>Probed 2026-08-24 and not reachable by any construction tried. This is a null<br/>
+result, not a proof.</strong> 82 procs on 516.1669, each with a real safe-dot save<br/>
+firing at the bottom of a right-nested arithmetic chain: a sweep of locals 0..3<br/>
+by pending-operand depth 4..13, plus single depths out to 16, plus controls with<br/>
+an ordinary dot instead of a safe dot. Every one returned the right answer and<br/>
+nothing crashed.</p></div>
+<div class="el-p"><p>Two things were done to stop this being a null result dressed as a negative one.</p></div>
+<div class="el-p"><p><strong>Checked for vacuity.</strong> dmeow’s compile census, run over the probe world’s own<br/>
+bytecode, reports that <strong>all 80 safe-dot procs really do contain <code>PushCache</code></strong>.<br/>
+Without that, the passes would equally well have meant “BYOND emits no save<br/>
+here”.</p></div>
+<div class="el-p"><p><strong>Run twice, with the pending operands produced two different ways.</strong> The first<br/>
+sweep built every operand from a proc call. That is a systematic risk rather<br/>
+than a sampling one: each call runs <code>exec_proc</code> on its own frame, and BYOND has<br/>
+a function whose job is pushing a callee’s result into the caller’s operand<br/>
+stack, so a nested call could move the caller’s stack out of the inline pool<br/>
+before the save ever fires. The second sweep uses plain global reads instead -<br/>
+one opcode each, no callee, no second frame, still non-constant so nothing<br/>
+folds. <strong>Both sweeps pass in full.</strong> So the null result covers both ways of<br/>
+getting operands onto the stack, not just the one that might have dodged the<br/>
+geometry.</p></div>
+<div class="el-p"><p><strong>The likely reason it is unreachable, stated as the inference it is.</strong> The<br/>
+ordinary push <em>is</em> checked, and it moves the stack out of the pool at ten slots<br/>
+(<code>Value_array_alloc</code> sets PI+0x88, and<br/>
+<a href="../../reference/structs/proc_instance" class="internal internal-link" data-slug="reference/structs/proc_instance">proc_instance.md</a> records that transition). So by the time<br/>
+<code>args + locals + stack_size</code> reaches 10, <code>EC.stack</code> no longer points into the<br/>
+pool and the unchecked save writes into a malloc’d buffer instead. The save is<br/>
+unchecked relative to a stack that something else has already sized. Nobody has<br/>
+watched that happen in a debugger; it is the reading that fits both the binary<br/>
+and the probe.</p></div>
+<div class="el-p"><p>So: the missing check is real and read off the binary; the overwrite geometry<br/>
+follows from confirmed arithmetic; and 52 attempts to reach it failed. Say “not<br/>
+reached by these constructions”, not “cannot happen”.</p></div>
+<div class="el-p"><p>One nearby worry, resolved so nobody reopens it: <code>sub_17A630</code> dereferences<br/>
+<code>EC.stack</code> unconditionally, so a null would fault. It cannot be null.<br/>
+<code>ExecutionContext_init</code> sets EC+0x40 at <code>0x164660</code>, and the count-0 path of<br/>
+<code>Value_stack_alloc</code> returns a non-null pointer into the pool, or mallocs 64<br/>
+bytes when <code>used > 10</code>.</p></div>
+<div class="el-p"><p>A JIT that hands the interpreter a resumed frame is a different matter, because<br/>
+it chooses the capacity itself. dmeow gives a resumed frame 512 spare slots and<br/>
+puts it in heap-growth mode (<code>DEOPT_STACK_HEADROOM</code>, <code>crates/dmeow/src/runtime/deopt.rs</code>),<br/>
+which is why the missing check has never bitten it. That is a deliberate margin,<br/>
+not a coincidence.</p></div>
+<div class="el-h2"><h2 id="what-a-jit-has-to-reproduce" data-heading="What a JIT has to reproduce"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What a JIT has to reproduce<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-a-jit-has-to-reproduce" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>A short list, so this file is enough to implement against.</p></div>
+<div class="el-ol"><ol>
+<li><strong>Model the save area as the bottom of the operand stack</strong>, not as a separate<br/>
+structure. A save inserts at index 0 and shifts up; a restore removes index 0<br/>
+and shifts down.</li>
+<li><strong>Follow the asymmetric ownership rules above exactly.</strong> Save adds a<br/>
+reference and leaves the register alone. Restore moves the reference in, then<br/>
+releases the register’s old value.</li>
+<li><strong>The saved values need no new snapshot field.</strong> They are stack entries, so<br/>
+whatever already copies the operand stack already carries them. This is not<br/>
+the same as saying the snapshot is complete - see the note below.</li>
+<li><strong>Reserve capacity yourself on any frame you build.</strong> The save path will not<br/>
+check it for you, even though BYOND’s ordinary push does.</li>
+<li><strong>Only the four opcodes need modelling</strong> at instruction granularity, subject<br/>
+to the sampling limit stated above.</li>
+</ol></div>
+<div class="el-p"><p><strong>Point 3 is about the saved values, not about the two registers.</strong> A snapshot<br/>
+still has to carry <code>cache</code> and <code>cache_key</code> themselves, and that is a separate<br/>
+field each. A snapshot that carries only <code>cache</code> makes a proc holding a live<br/>
+key resume with a <strong>null</strong> one, when the bridge builds a freshly zeroed frame<br/>
+rather than reusing the caller’s. dmeow’s snapshot carries both<br/>
+(<a href="../../history/dmeow_roadmap_2026_08_29" class="internal internal-link broken" data-slug="history/dmeow_roadmap_2026_08_29">dmeow_roadmap_2026_08_29.md</a> § 10k has the red-phased fix).</p></div>
+<div class="el-p"><p><strong>This is reachable. Measured 2026-08-24: 2,821 procs read or write the key<br/>
+register and dmeow compiled 775 of them.</strong> <code>GetCacheIndex</code>, <code>SetCacheIndex</code> and<br/>
+the <code>cache[cache_key]</code> compound assignment all deopt when the list access<br/>
+fails, which is exactly where the key has to be live.</p></div>
+<div class="el-p"><p><strong>Which DM source shapes reach the registers, dumped from 516.1669 rather than<br/>
+inferred.</strong> Only the compound form does:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>DM</th><th>Bytecode</th><th>Key register</th></tr></thead><tbody><tr><td><code>L[k] = v</code></td><td><code>ListSet</code></td><td>no</td></tr><tr><td><code>L[k]</code></td><td><code>ListGet</code></td><td>no</td></tr><tr><td><code>L[k] += v</code></td><td><code>SetVar(CacheKey)</code>, <code>SetVar(Cache)</code>, <code>AugAdd(CacheIndex)</code></td><td><strong>yes</strong></td></tr></tbody></table></div></div>
+<div class="el-p"><p>That is also why the save-opcode count below is zero while the register is used<br/>
+everywhere: the key is reached through variable kinds <code>0xFFE3</code>/<code>0xFFE4</code>, not<br/>
+through <code>PushCacheKey</code>/<code>PopCacheKey</code>. The two questions are separate, and only<br/>
+the second one has a zero answer.</p></div>
+<div class="el-p"><p>Two more things look alarming until you know why they are fine.</p></div>
+<div class="el-p"><p><strong>A save sits underneath everything a deopt site snapshots, and that is<br/>
+harmless.</strong> <a href="../../jit/dmeow_dmir_lowering" class="internal internal-link" data-slug="jit/dmeow_dmir_lowering">dmeow_dmir_lowering.md</a> records that a copy sitting <em>underneath</em><br/>
+a snapshot makes it one value too deep. A cache save underneath does not, for<br/>
+the same reason BYOND put it at the bottom: deopt sites index from the top<br/>
+(<code>depth_from_top</code>), and inserting at the bottom leaves every top-relative index<br/>
+unchanged.</p></div>
+<div class="el-p"><p><strong>The short-circuit jump does not leave a save outstanding on one edge.</strong><br/>
+<code>SetCacheJmpIfNull</code> (<code>0x13D</code>) jumps past the following save when the receiver<br/>
+is null (writing the cache register only when it is not), so the obvious worry is a merge where<br/>
+one incoming edge carries an outstanding save and the other does not. It does<br/>
+not happen: the jump target sits <em>after</em> the matching restore, so the<br/>
+short-circuit edge skips both halves of the pair.</p></div>
+<div class="el-p"><p>Measured rather than assumed, over OculisStation’s 109,956 procs on 516.1669<br/>
+(2026-08-24): <strong>22,941 short-circuit jumps, and zero of them land at a different<br/>
+save depth than they left from.</strong> dmasm’s own compiler agrees structurally - it<br/>
+binds the short-circuit label at the end of the whole expression<br/>
+(<code>src/compiler.rs</code>, <code>emit_expr</code>), which is after the <code>PopCache</code> emitted in<br/>
+<code>src/compiler/follow.rs</code>.</p></div>
+<div class="el-h2"><h2 id="how-deep-the-pairs-nest" data-heading="How deep the pairs nest"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>How deep the pairs nest<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#how-deep-the-pairs-nest" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Measured over the same 109,956 procs, by counting save depth in instruction<br/>
+order:</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Saves open at once</th><th style="text-align:right;">Procs</th></tr></thead><tbody><tr><td>1</td><td style="text-align:right;">5,336</td></tr><tr><td>2</td><td style="text-align:right;">3,777</td></tr><tr><td>3</td><td style="text-align:right;">11</td></tr><tr><td>4</td><td style="text-align:right;">4</td></tr></tbody></table></div></div>
+<div class="el-p"><p><strong>The maximum is 4.</strong> 9,128 procs use the four opcodes at all, and every one of<br/>
+them paired its saves and restores cleanly in instruction order - zero<br/>
+exceptions, which is what makes a linear count a usable instrument here.</p></div>
+<div class="el-p"><p>This is an <strong>upper bound</strong> on runtime depth, not the exact figure, because it<br/>
+counts in instruction order rather than along the control flow. An upper bound is<br/>
+what an emitter needs for sizing anyway.</p></div>
+<div class="el-p"><p><strong>The key pair does not appear at all.</strong> <code>PushCacheKey</code> and <code>PopCacheKey</code> occur<br/>
+zero times in those 109,956 procs. That is a surprise, because the construct<br/>
+expected to emit them - the list-element compound assignment, <code>L[k] += v</code> - is<br/>
+everywhere in that codebase: a rough grep for it matches in 421 files.</p></div>
+<div class="el-p"><p>The expectation traces to dmasm’s <strong>emitter</strong><br/>
+(<code>src/compiler/assignment.rs</code>), which emits the pair for that construct. dmasm<br/>
+is a reimplementation of <code>dm.exe</code>, not an observation of it, so its emitter is a<br/>
+hypothesis about what BYOND does rather than a record of it. Note this is<br/>
+narrower than doubting dmasm generally - its <em>identification</em> of the key<br/>
+register is cited above and holds up.</p></div>
+<div class="el-p"><p><strong>Compiling the construct and reading what comes out settles it.</strong><br/>
+<code>dm.exe</code> 516.1669 turns <code>L[k] += v</code> into <code>SetVar(CacheKey)</code>, <code>SetVar(Cache)</code>,<br/>
+<code>AugAdd(CacheIndex)</code> - the variable-kind form, with no save pair anywhere. So<br/>
+the zero is not an accident of one codebase: for this construct, BYOND writes<br/>
+the registers directly instead of saving them. dmasm’s emitter really does<br/>
+differ from <code>dm.exe</code> here.</p></div>
+<div class="el-p"><p><strong>The same holds across 27 hand-written shapes on 516.1687</strong>, chosen to cover<br/>
+every plausible producer: the four augmented-assignment forms through a plain<br/>
+list, a field list, a safe-dot field list and a nested list; a call-valued list<br/>
+key; safe-dot chains one to three levels deep; safe-dot calls with call-valued<br/>
+and arithmetic arguments; and all of those again inside a range-for. <strong>Not one<br/>
+emits <code>PushCacheKey</code> or <code>PopCacheKey</code>.</strong> Every aug-assign form uses the same<br/>
+<code>SetVar(CacheKey)</code> / <code>SetVar(Cache)</code> / <code>AugAdd(CacheIndex)</code> register writes.</p></div>
+<div class="el-p"><p>Two other things that sweep settled, both worth having:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>A plain (non-safe) call never saves.</strong> <code>a.b(x)</code>, <code>a.b(f() + g())</code> and<br/>
+<code>a.b(c.d(1))</code> emit no save at all. The save is tied to the safe-dot operator,<br/>
+not to argument evaluation.</li>
+<li><span class="list-bullet"></span><strong><code>SetCachePopJmpIfNull</code> (0x13E) is the safe-dot <em>write</em> form.</strong> Every<br/>
+<code>a?.b = v</code>, <code>a?.b += v</code> and <code>a?.L[k] += v</code> uses it where the read forms use<br/>
+<code>SetCacheJmpIfNull</code> (0x13D). It pops on both edges where 0x13D leaves the null<br/>
+on the stack as the expression result.</li>
+</ul></div>
+<div class="el-p"><p>So “<code>dm.exe</code> never emits the key pair” is still not proven - a sweep of 27<br/>
+shapes is not a proof over the whole language - but it is now a much wider zero<br/>
+than one construct on one build.</p></div>
+<div class="el-p"><p>Reproduce with dmeow’s compile sweep, which reports the table above directly:</p></div>
+<div class="el-pre"><pre><code>dd.exe tgstation.dmb -trusted -invisible -params &quot;dmeow-census=1&quot;
+</code></pre></div>
+<div class="el-h2"><h2 id="what-follows-a-safe-dot-jump" data-heading="What follows a safe-dot jump"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>What follows a safe-dot jump<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#what-follows-a-safe-dot-jump" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>The jump parks the receiver in <code>cache</code> and then the call names only the proc.<br/>
+So the call instruction that follows carries <strong>no receiver operand at all</strong> -<br/>
+it dispatches by name against whatever is currently in the register.</p></div>
+<div class="el-p"><p>That is <code>Call(DynamicProc(name), argc)</code> in value position and<br/>
+<code>CallStatement(DynamicProc(name), argc)</code> in statement position, as opposed to<br/>
+the <code>Call(SetCache(recv, DynamicProc(name)), argc)</code> that a plain <code>a.f(x)</code><br/>
+emits.</p></div>
+<div class="el-p"><p><strong>A bare <code>DynamicProc</code> does not mean safe-dot.</strong> It means “the receiver is<br/>
+already parked”, and <code>dm.exe</code> reaches that state three ways. All three dumps<br/>
+below are <code>dm.exe</code> 516.1687, read off dmeow’s test world on 2026-08-26.</p></div>
+<div class="el-p"><p><strong>Route A - the safe-dot method call.</strong> <code>a?.plus(v)</code>:</p></div>
+<div class="el-pre"><pre><code>offset  4: GetVar(Arg(0))
+offset  7: SetCacheJmpIfNull(LAB_0012)          [317, 18]
+offset  9: PushCache
+offset 10: GetVar(Arg(1))
+offset 13: PopCache
+offset 14: Call(DynamicProc(&quot;plus&quot;), 1)         [41, 65501, 4239, 1]
+LAB_0012:
+offset 18: Ret
+</code></pre></div>
+<div class="el-p"><p>Named arguments keep that same receiver-free call shape. The argument count is<br/>
+the <code>65535</code> marker that says the single stack value is an argument list. This<br/>
+516.1687 dump is from <code>dmeow_al_named_cached</code> on 2026-08-28:</p></div>
+<div class="el-pre"><pre><code>offset  7: SetCacheJmpIfNull(LAB_001B)
+offset  9: PushCache
+offset 10: PushVal(DMString(&quot;a&quot;))
+offset 13: PushInt(1)
+offset 15: PushVal(DMString(&quot;b&quot;))
+offset 18: PushInt(2)
+offset 20: NewAssocList(2)
+offset 22: PopCache
+offset 23: Call(DynamicProc(&quot;target&quot;), 65535)
+LAB_001B:
+</code></pre></div>
+<div class="el-p"><p>dmeow lowers this <code>Call</code> form, and the bare <code>CallStatement</code> form with the same<br/>
+marker (route B and C below produce it, and 659 call sites in the Monkestation<br/>
+census carry it). The bare <code>StaticProc</code> spelling of both is lowered too.</p></div>
+<div class="el-p"><p><strong>Statement position keeps the same jump, and keeps <code>Call</code>.</strong> <code>a?.bump(v)</code> as a<br/>
+bare statement emits <code>SetCacheJmpIfNull</code> (0x13D) again, and the call is still<br/>
+<code>Call</code> (0x29), not <code>CallStatement</code> (0x2A). The <code>Pop</code> sits <em>after</em> the merge<br/>
+label, so the same <code>Pop</code> discards the call’s result on one edge and the jump’s<br/>
+pushed null on the other:</p></div>
+<div class="el-pre"><pre><code>offset  7: SetCacheJmpIfNull(LAB_0012)          [317, 18]
+offset 14: Call(DynamicProc(&quot;bump&quot;), 1)         [41, 65501, 4327, 1]
+LAB_0012:
+offset 18: Pop
+</code></pre></div>
+<div class="el-p"><p>Two things fall out of that, and both are easy to get wrong:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span><strong>Safe-dot never emits <code>CallStatement</code>.</strong> The 0x29/0x2A split is not<br/>
+value-versus-statement position here. A consumer that treats the statement<br/>
+form of <code>a?.f()</code> as <code>CallStatement</code> will find no such instruction.</li>
+<li><span class="list-bullet"></span>It narrows the note further down about 0x13E being the safe-dot <em>write</em> form:<br/>
+a call in statement position is still a read form and still uses 0x13D. 0x13E<br/>
+is for <code>a?.b = v</code> and its augmented relatives, not for statement position as<br/>
+such.</li>
+</ul></div>
+<div class="el-p"><p>Bare <code>CallStatement(DynamicProc(name), argc)</code> is real, and routes B and C are<br/>
+where it comes from.</p></div>
+<div class="el-p"><p><strong>Route B - receiver reused across statements, no <code>?.</code> anywhere.</strong><br/>
+<code>L.Remove(key)</code> then <code>return L.Find(key)</code>:</p></div>
+<div class="el-pre"><pre><code>offset 32: CallStatement(SetCache(Local(0), DynamicProc(&quot;Remove&quot;)), 1)
+offset 39: Pop
+offset 42: GetVar(Arg(0))
+offset 45: Call(DynamicProc(&quot;Find&quot;), 1)         [41, 65501, 24, 1]
+</code></pre></div>
+<div class="el-p"><p>The second call omits the receiver because the first one left the same list in<br/>
+the register.</p></div>
+<div class="el-p"><p><strong>Route C - receiver set by a field read, reused across a conditional jump.</strong><br/>
+<code>if(sharer.gc_share) sharer.garbage_collect()</code>:</p></div>
+<div class="el-pre"><pre><code>offset 699: GetVar(SetCache(Arg(0), Initial(Field(&quot;gc_share&quot;))))
+offset 705: Test
+offset 706: Jz(LAB_02CB)
+offset 710: CallStatement(DynamicProc(&quot;garbage collect&quot;), 0)
+offset 714: Pop
+LAB_02CB:
+</code></pre></div>
+<div class="el-p"><p>Route C is the one that matters to anyone reimplementing this. The DM source<br/>
+writes <code>sharer.</code> explicitly on both lines, <code>dm.exe</code> still omits the receiver<br/>
+operand on the second, and <strong>the reuse crosses a branch</strong>. So a consumer cannot<br/>
+recognize these calls by looking for a preceding <code>SetCacheJmpIfNull</code>, or by any<br/>
+local pattern at all. It has to model the register.</p></div>
+<div class="el-h2"><h2 id="open-items" data-heading="Open items"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Open items<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#open-items" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Three things this file does not answer.</p></div>
+<div class="el-ol"><ol>
+<li>
+<p><strong>Is the missing capacity check reachable from DM?</strong> Needs a probe world that<br/>
+drives the operand stack to the pool’s ten slots while a save is outstanding -<br/>
+a deeply chained member access inside an expression already holding several<br/>
+operands. Watch for a wrong answer or a crash rather than a clean error, since<br/>
+there is no check to report one. Recipe in <a href="../../reference/vm/type_predicates" class="internal internal-link" data-slug="reference/vm/type_predicates">type_predicates.md</a><br/>
+§ “Reproducing the probe world”. If it turns out unreachable, record how far<br/>
+you pushed: “we could not get there” is a weaker claim than “it cannot<br/>
+happen”, and this file should carry the weaker one.</p>
+</li>
+<li>
+<p><strong>What does a suspend do to an implicit save?</strong> Between an inlined save and<br/>
+its restore, a compound-assignment handler calls the variable getter, which<br/>
+can evaluate an operand that calls a DM proc, which can sleep. Nothing leaks -<br/>
+the clone carries the saved value. What is unverified is whether the resumed<br/>
+handler re-enters at its prologue, running the guarded save a second time on a<br/>
+stack that already holds the first, or resumes at the shared tail. The<br/>
+<code>[ebp-0x2AC]</code> stash and opcode <code>0x13F</code>’s handler at <code>0x145C2D</code> are the resume<br/>
+machinery.</p>
+<p><strong>A JIT that hands control back is affected too.</strong> <code>[ebp-0x2AC]</code> is a slot in <code>exec_proc</code>’s own stack frame, so an<br/>
+interpreter re-entered on a fresh frame and pointed straight at a <code>0x13F</code> reads<br/>
+uninitialized stack, rewinds to an arbitrary bytecode word, and evaluates it as<br/>
+a variable operand. dmeow did exactly this and threw <code>undefined variable</code><br/>
+naming strings the proc never mentions. Do not resume onto that opcode.</p>
+<p>Two further cautions on the same slot: MSVC reuses it for unrelated values<br/>
+elsewhere in <code>exec_proc</code> (<code>0x1528D8</code> stores 0, <code>0x1529B8</code> stores 2), so it is<br/>
+shared scratch rather than a dedicated field; and the count of handlers that<br/>
+write it is unsettled - this file says 29, a second pass counted 24 and did<br/>
+not chase the gap.</p>
+</li>
+<li>
+<p><strong>Does <code>dm.exe</code> ever emit the key pair?</strong> Not for <code>L[k] += v</code>, and not for<br/>
+any of the 27 hand-written shapes above. Nobody has found a shape that does,<br/>
+so the general question is still open.</p>
+</li>
+</ol></div>
+<div class="el-h2"><h2 id="provenance" data-heading="Provenance"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Provenance<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#provenance" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p><strong><code>verified: ida-static</code> in the frontmatter is the <em>highest</em> tier present, not a<br/>
+rank for every claim in the file.</strong> Four rows below sit under it, and a reader<br/>
+who checks only the frontmatter would over-trust them. Same convention as the<br/>
+tier breakdown in <a href="../../reference/structs/execution_context" class="internal internal-link" data-slug="reference/structs/execution_context">execution_context.md</a>.</p></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="el-table"><div class="table-container"><table><thead><tr><th>Claim</th><th>Windows 516.1669 / 1687</th><th>Linux 516.1687</th><th>Measured over emitted bytecode</th></tr></thead><tbody><tr><td>Save area is the operand stack at index 0</td><td>read twice</td><td>read twice</td><td>-</td></tr><tr><td>Handler addresses</td><td>read twice</td><td>read twice</td><td>-</td></tr><tr><td>Asymmetric ownership contract</td><td>read twice, instruction by instruction</td><td>read once, instruction by instruction</td><td>-</td></tr><tr><td><code>cache_key</code> is the index into <code>cache</code></td><td>read twice</td><td>read once</td><td>-</td></tr><tr><td>No capacity check in the save path</td><td>read twice</td><td>read twice</td><td>-</td></tr><tr><td>Overwrite geometry (<code>args + locals + stack_size == 10</code>)</td><td><strong>derived</strong>, not read</td><td>-</td><td>-</td></tr><tr><td>Only the four opcodes matter</td><td><strong>sampled</strong>, 3 of 29</td><td>-</td><td>-</td></tr><tr><td>Short-circuit edges balance</td><td>-</td><td>-</td><td>22,960 sites, 0 imbalanced</td></tr><tr><td>Nesting depth, maximum 4</td><td>-</td><td>-</td><td>110,164 procs</td></tr><tr><td>Key pair unused in practice</td><td>-</td><td>-</td><td>110,164 procs, 27 hand-written shapes</td></tr><tr><td>Route A: safe-dot call emits bare <code>Call(DynamicProc)</code></td><td>-</td><td>-</td><td>dumped, 516.1687</td></tr><tr><td>Route A: statement position uses 0x13D and <code>Call</code>, <code>Pop</code> after the label</td><td>-</td><td>-</td><td>dumped, 516.1687</td></tr><tr><td>Route B: bare call reusing a previous statement’s receiver</td><td>-</td><td>-</td><td>dumped, 516.1687</td></tr><tr><td>Route C: bare call reusing a receiver across a branch</td><td>-</td><td>-</td><td>dumped, 516.1687</td></tr></tbody></table></div></div>
+<div class="el-p"><p>The Linux ownership row says “read once” on purpose. It has had one<br/>
+instruction-by-instruction pass; the other Linux read covered the regions, not<br/>
+the ordering inside them.</p></div>
+<div class="el-p"><p>Which rows are below <code>ida-static</code>:</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>The <strong>overwrite geometry</strong> is arithmetic over confirmed reads, not an<br/>
+instruction anyone watched execute. Its inputs are <code>ida-static</code>; the<br/>
+conclusion is <code>inferred</code>.</li>
+<li><span class="list-bullet"></span>The <strong>four-opcodes</strong> row is <code>inferred</code> too, and the sampling count is stated<br/>
+in its own section rather than hidden here.</li>
+<li><span class="list-bullet"></span>The <strong>seven measured rows</strong> read no binary at all. They say what BYOND’s<br/>
+compiler emitted into a <code>.dmb</code>, which is a different kind of evidence from<br/>
+the rest of this file and cannot be generalized past the code it compiled.<br/>
+The three counting rows come from one large codebase; the four route rows<br/>
+come from hand-written shapes in dmeow’s own test world, so they prove those<br/>
+routes exist, not that they are the only ones.</li>
+</ul></div>
+<div class="el-p"><p>“Read twice” means two separate Windows passes, the second sent specifically to<br/>
+refute the first rather than to restate it.</p></div>
+<div class="el-p"><p><strong>“Read once” on Linux means exactly that, and the difference matters.</strong> The<br/>
+Linux column is a real IDA read of <code>libbyond.so</code> 516.1687, not a carry-over from<br/>
+Windows - the handler regions, sizes and dispatch addresses are all<br/>
+Linux-specific and could not have been guessed from the other build. But it has<br/>
+had no second pass. So “the two builds agree” is agreement between one Windows<br/>
+reading confirmed twice and one Linux reading confirmed once, which is still<br/>
+worth a lot: Linux compiles the same source with a different compiler, so<br/>
+agreement across the two is agreement about the source rather than about one<br/>
+compiler’s output. It is not two independent confirmations on each side.</p></div>
+<div class="el-p"><p><strong>Two claims have a live witness; the rest do not.</strong> dmeow’s deopt<br/>
+bridge writes <code>cache_key</code> into a frame it hands the interpreter, and the<br/>
+interpreter then indexes the right element of the right list<br/>
+(<code>crates/dmeow/test/tests/cache_key.dm</code>). That runs green on <strong>both</strong> platforms -<br/>
+Windows 516.1669 at EC+0x24 and Linux 516.1687 at EC+0x20 - so the offset and<br/>
+”<code>cache_key</code> is the index into <code>cache</code>” each have a running confirmation on each<br/>
+build, not a transcribed one. It is red-phased: without the write the same test<br/>
+lands the value under a null key. Everything else here is still static reading,<br/>
+and the bottom seven rows measure what BYOND’s compiler <em>emits</em> rather than what<br/>
+the interpreter <em>does</em> with it.</p></div>
+<div class="el-p"><p><strong>The save area itself has a running witness.</strong> dmeow models<br/>
+these four opcodes, and its deopt bridge splices the open saves back in at<br/>
+the bottom of the operand stack it hands the interpreter. Two of the assertions<br/>
+in <code>crates/dmeow/test/tests/cache_save.dm</code> are red-phased against exactly the<br/>
+claims above: order the save area after the range-for state instead of before it<br/>
+and the resumed loop runs zero passes; build the area oldest-first instead of<br/>
+newest-first and a three-deep chain restores the wrong receiver. Both run green<br/>
+on Windows and Linux 516.1687. So “index 0, shifting everything up, newest<br/>
+first” has a live confirmation on each build rather than only a transcribed one.</p></div>
+<div class="el-h2"><h2 id="version-bound" data-heading="Version bound"><span class="heading-collapse-indicator collapse-indicator collapse-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon right-triangle"><path d="M3 8L12 17L21 8"></path></svg></span>Version bound<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover href="#version-bound" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2></div>
+<div class="el-p"><p>Read on Windows 516.1669, Windows 516.1687 and Linux 516.1687. Every address here is<br/>
+build-specific and none of it was checked on any other build. The mechanism is<br/>
+very likely stable across the 516 range - it is not the kind of thing that moves</p></div>
+<div class="el-ul"><ul class="has-list-bullet">
+<li><span class="list-bullet"></span>but “likely” is not a measurement, and <code>builds:</code> says what was actually read.</li>
+</ul></div></div></article><hr/><div class="page-footer"></div></main><aside class="right sidebar" data-sidebar-mode="fit"><div class="graph" data-quartz-plugin="graph" data-quartz-component="Graph"><h3>Graph View</h3><div class="graph-outer"><div class="graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:1,&quot;scale&quot;:1.1,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.3,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:false,&quot;enableRadial&quot;:false}"></div><button class="global-graph-icon" aria-label="Global Graph"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 55 55" fill="currentColor" xml:space="preserve"><path d="M49,0c-3.309,0-6,2.691-6,6c0,1.035,0.263,2.009,0.726,2.86l-9.829,9.829C32.542,17.634,30.846,17,29,17
+                s-3.542,0.634-4.898,1.688l-7.669-7.669C16.785,10.424,17,9.74,17,9c0-2.206-1.794-4-4-4S9,6.794,9,9s1.794,4,4,4
+                c0.74,0,1.424-0.215,2.019-0.567l7.669,7.669C21.634,21.458,21,23.154,21,25s0.634,3.542,1.688,4.897L10.024,42.562
+                C8.958,41.595,7.549,41,6,41c-3.309,0-6,2.691-6,6s2.691,6,6,6s6-2.691,6-6c0-1.035-0.263-2.009-0.726-2.86l12.829-12.829
+                c1.106,0.86,2.44,1.436,3.898,1.619v10.16c-2.833,0.478-5,2.942-5,5.91c0,3.309,2.691,6,6,6s6-2.691,6-6c0-2.967-2.167-5.431-5-5.91
+                v-10.16c1.458-0.183,2.792-0.759,3.898-1.619l7.669,7.669C41.215,39.576,41,40.26,41,41c0,2.206,1.794,4,4,4s4-1.794,4-4
+                s-1.794-4-4-4c-0.74,0-1.424,0.215-2.019,0.567l-7.669-7.669C36.366,28.542,37,26.846,37,25s-0.634-3.542-1.688-4.897l9.665-9.665
+                C46.042,11.405,47.451,12,49,12c3.309,0,6-2.691,6-6S52.309,0,49,0z M11,9c0-1.103,0.897-2,2-2s2,0.897,2,2s-0.897,2-2,2
+                S11,10.103,11,9z M6,51c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S8.206,51,6,51z M33,49c0,2.206-1.794,4-4,4s-4-1.794-4-4
+                s1.794-4,4-4S33,46.794,33,49z M29,31c-3.309,0-6-2.691-6-6s2.691-6,6-6s6,2.691,6,6S32.309,31,29,31z M47,41c0,1.103-0.897,2-2,2
+                s-2-0.897-2-2s0.897-2,2-2S47,39.897,47,41z M49,10c-2.206,0-4-1.794-4-4s1.794-4,4-4s4,1.794,4,4S51.206,10,49,10z"></path></svg></button></div><div class="global-graph-outer"><div class="global-graph-container" data-cfg="{&quot;drag&quot;:true,&quot;zoom&quot;:true,&quot;depth&quot;:-1,&quot;scale&quot;:0.9,&quot;repelForce&quot;:0.5,&quot;centerForce&quot;:0.2,&quot;linkDistance&quot;:30,&quot;fontSize&quot;:0.6,&quot;opacityScale&quot;:1,&quot;showTags&quot;:true,&quot;removeTags&quot;:[],&quot;focusOnHover&quot;:true,&quot;enableRadial&quot;:true}"></div></div></div><div class="toc" data-quartz-plugin="table-of-contents" data-quartz-component="TableOfContents"><button type="button" class="toc-header" aria-controls="toc-list-0" aria-expanded="true"><h3>Table of Contents</h3><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="fold"><polyline points="6 9 12 15 18 9"></polyline></svg></button><ul class="toc-content overflow" id="toc-list-0"><li class="depth-0"><a href="#the-two-registers" data-for="the-two-registers">The two registers</a></li><li class="depth-0"><a href="#why-the-bottom-of-the-stack" data-for="why-the-bottom-of-the-stack">Why the bottom of the stack</a></li><li class="depth-1"><a href="#the-instructions-that-show-index-0-is-the-bottom" data-for="the-instructions-that-show-index-0-is-the-bottom">The instructions that show index 0 is the bottom</a></li><li class="depth-0"><a href="#the-four-opcodes" data-for="the-four-opcodes">The four opcodes</a></li><li class="depth-1"><a href="#windows-5161669" data-for="windows-5161669">Windows 516.1669</a></li><li class="depth-1"><a href="#windows-5161687" data-for="windows-5161687">Windows 516.1687</a></li><li class="depth-1"><a href="#linux-5161687" data-for="linux-5161687">Linux 516.1687</a></li><li class="depth-0"><a href="#the-ownership-contract-and-it-is-not-symmetric" data-for="the-ownership-contract-and-it-is-not-symmetric">The ownership contract, and it is not symmetric</a></li><li class="depth-0"><a href="#cache_key-is-the-index-into-cache" data-for="cache_key-is-the-index-into-cache">cache_key is the index into cache</a></li><li class="depth-0"><a href="#only-these-four-opcodes-matter-to-a-compiler" data-for="only-these-four-opcodes-matter-to-a-compiler">Only these four opcodes matter to a compiler</a></li><li class="depth-0"><a href="#teardown-and-suspend-are-free" data-for="teardown-and-suspend-are-free">Teardown and suspend are free</a></li><li class="depth-0"><a href="#nothing-checks-capacity" data-for="nothing-checks-capacity">Nothing checks capacity</a></li><li class="depth-0"><a href="#what-a-jit-has-to-reproduce" data-for="what-a-jit-has-to-reproduce">What a JIT has to reproduce</a></li><li class="depth-0"><a href="#how-deep-the-pairs-nest" data-for="how-deep-the-pairs-nest">How deep the pairs nest</a></li><li class="depth-0"><a href="#what-follows-a-safe-dot-jump" data-for="what-follows-a-safe-dot-jump">What follows a safe-dot jump</a></li><li class="depth-0"><a href="#open-items" data-for="open-items">Open items</a></li><li class="depth-0"><a href="#provenance" data-for="provenance">Provenance</a></li><li class="depth-0"><a href="#version-bound" data-for="version-bound">Version bound</a></li><li class="overflow-end"></li></ul></div><div class="backlinks" data-quartz-plugin="backlinks" data-quartz-component="Backlinks"><h3>Backlinks</h3><ul id="backlinks-list-0" class="overflow"><li><a href="../../jit/dmeow_dmir_lowering" class="internal">DMIR, Lowering, And Ownership</a></li><li><a href="../../memory/refcount_builtin_visibility" class="internal">What DM's refcount() actually counts</a></li><li><a href="../../reference/structs/execution_context" class="internal">ExecutionContext (EC)</a></li><li><a href="../../reference/symbols/functions" class="internal">Function Symbols</a></li><li><a href="../../reference/vm/dmasm_spec" class="internal">DMASM and the DM bytecode instruction set</a></li><li><a href="../../reference/vm/execution_model" class="internal">DreamMaker VM Mental Model</a></li><li><a href="../../reference/vm/opcodes" class="internal">Opcodes</a></li><li><a href="../../structs/byond_proc_frame_layout" class="internal">BYOND ProcInstance / ExecutionContext Frame Layout (516.1669)</a></li><li><a href="../../vm/dreammaker_and_dreamdaemon_quirks" class="internal">What DreamMaker writes and DreamDaemon does that the source does not say</a></li><li><a href="../../vm/exec_proc_architecture" class="internal">exec_proc Architecture - BYOND 516.1669</a></li><li class="overflow-end"></li></ul></div></aside><footer class data-quartz-plugin="footer" data-quartz-component="Footer"><p>Created with <a href="https://quartz.jzhao.xyz/">Quartz v5.4.2</a> © 2026</p><p class="footer-message">Docs licensed under <a href="/byond-re-docs/license-docs">CC BY-SA 4.0</a></p><ul></ul></footer></div></div></body><script src="../../static/resource-after-b1b2a1d2.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-8b336f9a.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-1877f784.js" type="application/javascript" data-persist="true"></script><script src="../../static/resource-after-c74fce4e.js" type="module" data-persist="true"></script><script src="../../static/resource-after-beb8dbc6.js" type="application/javascript" data-persist="true"></script><script src="../../postscript-239b38fd.js" type="module" data-persist="true"></script></html>
